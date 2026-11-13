@@ -12,6 +12,7 @@ import { LIGHT_SURFACE } from "@/utils/theme";
 
 import { api } from "./app";
 import { addDevRoutes } from "./dev";
+import { addEventLinkRoute } from "./event-link";
 import {
   adminApiRefusal,
   hasSiteCookie,
@@ -50,6 +51,7 @@ web.use("*", async (c, next) => {
 });
 
 addDevRoutes(web, dispatchReminders);
+addEventLinkRoute(web);
 
 web.get("/api/health", (c) => c.json({ status: "ok" }));
 

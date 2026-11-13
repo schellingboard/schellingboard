@@ -34,6 +34,7 @@ export const RESERVED_EVENT_SLUGS = new Set([
   "admin",
   "api",
   "comments",
+  "e",
   "guests",
   "join",
   "legacy",
