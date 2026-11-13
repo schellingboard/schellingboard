@@ -15,6 +15,7 @@ import {
   publicProfileSchema,
 } from "@schellingboard/contracts/guest";
 
+import { readableEventIds } from "@/server/http/event-access";
 import { idempotencyHeaders } from "@/server/http/idempotency";
 import { pageOf } from "@/server/http/pagination";
 import {
@@ -72,6 +73,47 @@ const listAttendees = createRoute({
   request: { query: pageQuerySchema },
   responses: {
     200: json(attendeeListSchema, "The directory"),
+    ...problemDefault,
+  },
+});
+
+const slugParam = z.object({ slug: z.string().min(1) });
+const personParams = slugParam.extend({ id: z.string().min(1) });
+
+const listEventPeople = createRoute({
+  method: "get",
+  path: "/events/{slug}/people",
+  tags: ["people"],
+  description:
+    "The people directory of an event: its members with their public profile, in name order. For insiders of the event. Hosting and availability count only at events the viewer can read.",
+  request: { params: slugParam, query: pageQuerySchema },
+  responses: {
+    200: json(attendeeListSchema, "The event's people"),
+    ...problemDefault,
+  },
+});
+
+const getEventPerson = createRoute({
+  method: "get",
+  path: "/events/{slug}/people/{id}",
+  tags: ["people"],
+  description: "The public profile of a member of the event.",
+  request: { params: personParams },
+  responses: {
+    200: json(publicProfileSchema, "The public profile"),
+    ...problemDefault,
+  },
+});
+
+const getEventPersonActivity = createRoute({
+  method: "get",
+  path: "/events/{slug}/people/{id}/activity",
+  tags: ["people"],
+  description:
+    "What a member hosts and has proposed, at the events the viewer can read.",
+  request: { params: personParams },
+  responses: {
+    200: json(profileActivitySchema, "The member's sessions and proposals"),
     ...problemDefault,
   },
 });
@@ -258,6 +300,52 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
       { ...page.value, items: page.value.items.map(toAttendeeView) },
       200
     );
+  });
+
+  app.openapi(listEventPeople, async (c) => {
+    const { slug } = c.req.valid("param");
+    const { limit, cursor } = c.req.valid("query");
+    const result = await people().listEventPeople(
+      c.var.actor,
+      {
+        eventSlug: slug,
+        readableEventIds: await readableEventIds(c.req.raw),
+      },
+      c.var.now
+    );
+    if (!result.ok) return problem(result.error);
+    const page = pageOf(
+      result.value,
+      { limit, cursor },
+      `people:${slug}`,
+      (a) => [a.id]
+    );
+    if (!page.ok) return problem(page.error);
+    return c.json(
+      { ...page.value, items: page.value.items.map(toAttendeeView) },
+      200
+    );
+  });
+
+  app.openapi(getEventPerson, async (c) => {
+    const { slug, id } = c.req.valid("param");
+    const result = await people().getEventPerson(c.var.actor, {
+      eventSlug: slug,
+      guestId: id,
+    });
+    if (!result.ok) return problem(result.error);
+    return c.json(toProfileView(result.value), 200);
+  });
+
+  app.openapi(getEventPersonActivity, async (c) => {
+    const { slug, id } = c.req.valid("param");
+    const result = await people().getEventPersonActivity(c.var.actor, {
+      eventSlug: slug,
+      guestId: id,
+      readableEventIds: await readableEventIds(c.req.raw),
+    });
+    if (!result.ok) return problem(result.error);
+    return c.json(result.value, 200);
   });
 
   app.openapi(getProfile, async (c) => {

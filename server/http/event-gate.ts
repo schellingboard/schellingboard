@@ -69,6 +69,11 @@ const RULES: {
     tier: "insider",
     scope: ofProposal,
   },
+  {
+    path: /^\/events\/([^/]+)\/people(?:\/[^/]+(?:\/activity)?)?$/,
+    tier: "insider",
+    scope: (m) => eventBySlug(m[1]),
+  },
   { path: /^\/guests$/, tier: "insider", scope: ofQuery },
   {
     path: /^\/(?:meeting-candidates|host-clashes)$/,
