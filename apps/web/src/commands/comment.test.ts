@@ -75,13 +75,13 @@ describe("creating a comment", () => {
         body: "Hi",
       });
       await runner.run(createComment, {
-        subject: { kind: "profile", id: "g" },
+        subject: { kind: "profile", id: "g", slug: "conf" },
         body: "Hi",
       });
 
       expect(calls.map((c) => [c.path, c.body])).toEqual([
         ["/api/v1/proposals/p/comments", { parentId: "c0", body: "Hi" }],
-        ["/api/v1/guests/g/comments", { body: "Hi" }],
+        ["/api/v1/events/conf/people/g/comments", { body: "Hi" }],
       ]);
     }
   );
@@ -286,7 +286,12 @@ describe("a failed profile comment command", () => {
       newKey: () => "k",
       onFailure: ({ described }) => seen.push(described.failed),
     });
-    const subject = { kind: "profile", id: "g", name: "Ada" } as const;
+    const subject = {
+      kind: "profile",
+      id: "g",
+      slug: "conf",
+      name: "Ada",
+    } as const;
 
     await runner.run(createComment, { subject, body: "x" });
     await runner.run(editComment, { commentId: "c", body: "x", subject });

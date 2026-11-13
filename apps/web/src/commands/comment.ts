@@ -12,12 +12,16 @@ import { describeProposalIn, describeSessionIn } from "./subject";
 
 export type CommentView = (typeof commentViewSchema)["_output"];
 
-export type CommentSubject = {
-  kind: "session" | "proposal" | "profile";
-  id: string;
-  /** Names a profile in notices: a profile is not in the replica. */
-  name?: string;
-};
+export type CommentSubject =
+  | { kind: "session" | "proposal"; id: string }
+  | {
+      kind: "profile";
+      id: string;
+      /** The event the comments are in. */
+      slug: string;
+      /** Names a profile in notices: a profile is not in the replica. */
+      name?: string;
+    };
 
 type Input = { subject: CommentSubject; parentId?: string; body: string };
 
@@ -47,17 +51,26 @@ export const createComment: Command<Input, CommentView> = {
       : { refusal: "comment.invalid" },
   call: (api, { subject, parentId, body }, key) => {
     const options = {
-      params: { path: { id: subject.id } },
       body: { parentId, body },
       headers: { "Idempotency-Key": key },
     };
+    const path = { id: subject.id };
     switch (subject.kind) {
       case "session":
-        return api.POST("/api/v1/sessions/{id}/comments", options);
+        return api.POST("/api/v1/sessions/{id}/comments", {
+          ...options,
+          params: { path },
+        });
       case "proposal":
-        return api.POST("/api/v1/proposals/{id}/comments", options);
+        return api.POST("/api/v1/proposals/{id}/comments", {
+          ...options,
+          params: { path },
+        });
       case "profile":
-        return api.POST("/api/v1/guests/{id}/comments", options);
+        return api.POST("/api/v1/events/{slug}/people/{id}/comments", {
+          ...options,
+          params: { path: { ...path, slug: subject.slug } },
+        });
     }
   },
 };

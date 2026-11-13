@@ -33,19 +33,21 @@ export function createCommentsQuery({
   let inFlight: Promise<void> | undefined;
 
   const fetchPage = () => {
-    const options = {
-      params: {
-        path: { id: subject.id },
-        query: { limit: pageSize, cursor },
-      },
-    };
+    const query = { limit: pageSize, cursor };
+    const path = { id: subject.id };
     switch (subject.kind) {
       case "session":
-        return api.GET("/api/v1/sessions/{id}/comments", options);
+        return api.GET("/api/v1/sessions/{id}/comments", {
+          params: { path, query },
+        });
       case "proposal":
-        return api.GET("/api/v1/proposals/{id}/comments", options);
+        return api.GET("/api/v1/proposals/{id}/comments", {
+          params: { path, query },
+        });
       case "profile":
-        return api.GET("/api/v1/guests/{id}/comments", options);
+        return api.GET("/api/v1/events/{slug}/people/{id}/comments", {
+          params: { path: { ...path, slug: subject.slug }, query },
+        });
     }
   };
 

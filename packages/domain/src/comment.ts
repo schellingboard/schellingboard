@@ -15,7 +15,6 @@ export type AuthoredComment = {
   kind: "proposal" | "session" | "profile";
   subjectId: string;
   subjectTitle: string;
-  /** Profiles belong to no event. */
   event: { name: string; slug: string } | null;
   body: string;
   createdTime: Date;

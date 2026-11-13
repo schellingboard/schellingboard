@@ -700,8 +700,14 @@ export interface CommentsRepository {
  * proposal, session or profile id respectively.
  */
 export interface SubjectCommentsRepository {
-  /** All comments on the subject, oldest first, likes included. */
-  list(subjectId: string): Promise<Comment[]>;
+  /**
+   * All comments on the subject, oldest first, likes included. A profile's
+   * comments belong to an event: `eventId` narrows to one (no effect on
+   * proposals and sessions).
+   */
+  list(subjectId: string, eventId?: string): Promise<Comment[]>;
+  /** The event a profile comment was written in; undefined for other subjects. */
+  eventOf(commentId: string): Promise<string | undefined>;
   /**
    * The subject a comment is attached to, or undefined when the comment
    * doesn't exist or belongs to a subject of another kind.
@@ -709,6 +715,8 @@ export interface SubjectCommentsRepository {
   findSubjectId(commentId: string): Promise<string | undefined>;
   create(data: {
     subjectId: string;
+    /** Required for a profile comment, ignored otherwise. */
+    eventId?: string;
     authorId: string;
     parentId?: string;
     body: string;

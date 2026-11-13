@@ -93,6 +93,14 @@ describe("MyCommentsScreen", () => {
     expect(onOpen).toHaveBeenCalledWith("/guests/s-b#comment-b");
   });
 
+  it("opens a profile comment in the event it was written in @010-US9", async () => {
+    const { onOpen } = await show([row("b", "profile", "Alpha")]);
+    await userEvent
+      .setup()
+      .click(screen.getByRole("link", { name: /Profile/ }));
+    expect(onOpen).toHaveBeenCalledWith("/alpha/people/s-b#comment-b");
+  });
+
   it("says so when there is nothing yet @010-US9", async () => {
     await show([]);
     expect(

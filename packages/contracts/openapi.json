@@ -4067,11 +4067,17 @@
         "security": [{ "siteAuth": [] }]
       }
     },
-    "/api/v1/guests/{id}/comments": {
+    "/api/v1/events/{slug}/people/{id}/comments": {
       "get": {
         "tags": ["comments"],
-        "description": "The guest's profile's comments and replies, oldest first; `parentId` places a reply in its thread.",
+        "description": "The member's profile in the event's comments and replies, oldest first; `parentId` places a reply in its thread.",
         "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
           {
             "schema": { "type": "string", "minLength": 1 },
             "required": true,
@@ -4104,7 +4110,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The guest's profile's comments",
+            "description": "The member's profile in the event's comments",
             "content": {
               "application/json": {
                 "schema": {
@@ -4137,8 +4143,14 @@
       },
       "post": {
         "tags": ["comments"],
-        "description": "Comments on a guest's profile as the acting guest; its hosts or owner and earlier commenters are notified.",
+        "description": "Comments on a member's profile in the event as the acting guest; its hosts or owner and earlier commenters are notified.",
         "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
           {
             "schema": { "type": "string", "minLength": 1 },
             "required": true,

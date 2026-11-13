@@ -526,6 +526,13 @@
       "when": 1796993004635,
       "tag": "0074_host_members",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1797315661573,
+      "tag": "0075_profile_comment_events",
+      "breakpoints": true
     }
   ]
 }

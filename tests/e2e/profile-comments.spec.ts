@@ -206,7 +206,7 @@ test("says comments could not be loaded rather than showing an empty thread @010
 }) => {
   await login(page);
   await page.goto("/Hackathon/people");
-  await page.route("**/api/v1/guests/*/comments*", (route) =>
+  await page.route("**/api/v1/events/*/people/*/comments*", (route) =>
     route.fulfill({ status: 500, body: "{}" })
   );
 

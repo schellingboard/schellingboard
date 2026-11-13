@@ -5,7 +5,6 @@ import type { IdentityMode } from "@schellingboard/domain/event";
 import { actingGuest } from "@/server/kernel/acting-guest";
 import type { Actor } from "@/server/kernel/actor";
 import {
-  type Failure,
   forbidden,
   invalid,
   notFound,
@@ -29,20 +28,38 @@ function thread(repos: CommentDeps["repos"], kind: CommentSubject["kind"]) {
   }[kind];
 }
 
-async function missingSubject(
+async function subjectEventId(
   repos: CommentDeps["repos"],
-  { kind, id }: CommentSubject
-): Promise<Failure | null> {
-  if (kind === "proposal")
-    return (await repos.sessionProposals.findById(id))
-      ? null
+  { kind, id, eventSlug }: CommentSubject
+): Promise<Result<string | null>> {
+  if (kind === "proposal") {
+    const proposal = await repos.sessionProposals.findById(id);
+    return proposal
+      ? ok(proposal.eventId)
       : notFound("proposal.notFound", "Proposal not found");
-  if (kind === "session")
-    return (await repos.sessions.findById(id))
-      ? null
+  }
+  if (kind === "session") {
+    const session = await repos.sessions.findById(id);
+    return session
+      ? ok(session.eventId)
       : notFound("session.notFound", "Session not found");
-  return (await repos.guests.findById(id))
-    ? null
+  }
+  const event = await profileEventId(repos, id, eventSlug);
+  return event.ok ? event : notFound("profile.notFound", "Profile not found");
+}
+
+async function profileEventId(
+  repos: CommentDeps["repos"],
+  guestId: string,
+  eventSlug: string | undefined
+): Promise<Result<string>> {
+  const event = eventSlug
+    ? await repos.events.findBySlug(eventSlug)
+    : undefined;
+  if (!event) return notFound("event.notFound", "Event not found");
+  const attending = await repos.guests.listEventsByGuests([guestId]);
+  return attending.get(guestId)?.some((e) => e.id === event.id)
+    ? ok(event.id)
     : notFound("profile.notFound", "Profile not found");
 }
 
@@ -70,7 +87,11 @@ async function eventIdOfComment(
   commentId: string
 ): Promise<string | null> {
   const subject = await subjectOfComment(repos, commentId);
-  return subject ? eventIdOf(repos, subject) : null;
+  if (!subject) return null;
+  if (subject.kind === "profile")
+    return (await repos.profileComments.eventOf(commentId)) ?? null;
+  const event = await subjectEventId(repos, subject);
+  return event.ok ? event.value : null;
 }
 
 async function ownsSubject(
@@ -84,17 +105,6 @@ async function ownsSubject(
       ? await repos.sessionProposals.findById(id)
       : await repos.sessions.findById(id);
   return subject?.hosts.some((h) => h.id === guestId) ?? false;
-}
-
-async function eventIdOf(
-  repos: CommentDeps["repos"],
-  { kind, id }: CommentSubject
-): Promise<string | null> {
-  if (kind === "proposal")
-    return (await repos.sessionProposals.findById(id))?.eventId ?? null;
-  if (kind === "session")
-    return (await repos.sessions.findById(id))?.eventId ?? null;
-  return null;
 }
 
 const commentNotFound = () => notFound("comment.notFound", "Comment not found");
@@ -159,9 +169,19 @@ export const removableBy =
 
 export const listComments =
   ({ repos }: CommentDeps) =>
-  async (_actor: Actor, subject: CommentSubject): Promise<Result<Comment[]>> =>
-    (await missingSubject(repos, subject)) ??
-    ok(await thread(repos, subject.kind).list(subject.id));
+  async (
+    _actor: Actor,
+    subject: CommentSubject
+  ): Promise<Result<Comment[]>> => {
+    const event = await subjectEventId(repos, subject);
+    if (!event.ok) return event;
+    return ok(
+      await thread(repos, subject.kind).list(
+        subject.id,
+        event.value ?? undefined
+      )
+    );
+  };
 
 export const listMyComments =
   ({ repos }: CommentDeps) =>
@@ -181,9 +201,9 @@ export const createComment =
     return deps.uow.run(async (tx) => {
       const acting = await actingGuest(actor, tx.guests);
       if (!acting.ok) return acting;
-      const missing = await missingSubject(tx, subject);
-      if (missing) return missing;
-      const eventId = await eventIdOf(tx, subject);
+      const event = await subjectEventId(tx, subject);
+      if (!event.ok) return event;
+      const eventId = event.value;
       const inEvent = await actingGuest(
         actor,
         tx.guests,
@@ -191,7 +211,12 @@ export const createComment =
       );
       if (!inEvent.ok) return inEvent;
       const comments = thread(tx, subject.kind);
-      if (parentId && (await comments.findSubjectId(parentId)) !== subject.id)
+      const parentFits =
+        !parentId ||
+        ((await comments.findSubjectId(parentId)) === subject.id &&
+          (subject.kind !== "profile" ||
+            (await comments.eventOf(parentId)) === eventId));
+      if (!parentFits)
         return invalid(
           "comment.parentInvalid",
           "The comment being replied to is invalid"
@@ -199,6 +224,7 @@ export const createComment =
 
       const created = await comments.create({
         subjectId: subject.id,
+        eventId: eventId ?? undefined,
         authorId: acting.value,
         parentId,
         body,

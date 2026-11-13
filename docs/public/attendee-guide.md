@@ -510,7 +510,8 @@ it.
 A profile ends with the same comment section proposals and sessions have — a good place to say hi,
 find someone to share a ride with, or ask something before the event. Everything works as described
 under [Discuss a proposal](#discuss-a-proposal): threaded replies, likes, editing and deleting your
-own comments.
+own comments. Comments belong to the event you view the profile in; they do not show in the same
+person's profile in another event.
 
 ## Your profile
 

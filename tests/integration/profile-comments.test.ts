@@ -21,16 +21,20 @@ import {
 import { runJobs } from "../helpers/jobs";
 import { siteAuthenticate } from "../helpers/site-auth";
 
-const {
-  createProfileComment: createComment,
-  deleteComment,
-  updateComment,
-} = commentApi(cookieJar);
+const { createProfileComment, deleteComment, updateComment } =
+  commentApi(cookieJar);
+
+let eventSlug = "";
+const createComment = (
+  fields: { profileId: string; body: string; parentId?: string },
+  key?: string
+) => createProfileComment({ ...fields, eventSlug }, key);
 
 const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 async function setup() {
   const event = await createEvent({ phase: "scheduling" });
+  eventSlug = event.slug;
   const owner = await createGuest({ eventId: event.id });
   const commenter = await createGuest({ eventId: event.id });
   return { event, owner, commenter };
@@ -52,6 +56,7 @@ describe("profile comments", () => {
 
   it("emails the profile's owner about a new comment", async () => {
     const event = await createEvent({ phase: "scheduling" });
+    eventSlug = event.slug;
     const owner = await createGuest({
       eventId: event.id,
       email: "owner@test.example",
@@ -104,7 +109,7 @@ describe("profile comments", () => {
   });
 
   it("lists comments posted in the same millisecond in the order they were posted", async () => {
-    const { owner } = await setup();
+    const { event, owner } = await setup();
     const commenter = await createGuest();
     const { profileComments } = getRepositories();
     const sameMillisecond = new Date();
@@ -113,6 +118,7 @@ describe("profile comments", () => {
     for (const body of bodies) {
       await profileComments.create({
         subjectId: owner.id,
+        eventId: event.id,
         authorId: commenter.id,
         body,
         createdTime: sameMillisecond,
@@ -428,8 +434,8 @@ describe("threaded profile replies", () => {
   });
 
   it("rejects a reply to a comment on another profile", async () => {
-    const { commenter, owner } = await setup();
-    const elsewhere = await createGuest();
+    const { event, commenter, owner } = await setup();
+    const elsewhere = await createGuest({ eventId: event.id });
     act(commenter.id);
     await createComment({
       profileId: elsewhere.id,

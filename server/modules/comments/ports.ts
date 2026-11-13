@@ -6,6 +6,8 @@ export type CommentSubjectKind = "proposal" | "session" | "profile";
 export interface CommentSubject {
   kind: CommentSubjectKind;
   id: string;
+  /** The address segment of the event a profile's comments are in. */
+  eventSlug?: string;
 }
 
 export interface CommentDeps {

@@ -1,4 +1,4 @@
-import { createRoute } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   commentCreateSchema,
   commentEditSchema,
@@ -26,18 +26,24 @@ import { toCommentView } from "./view";
 const SUBJECTS = [
   ["proposal", "/proposals/{id}/comments"],
   ["session", "/sessions/{id}/comments"],
-  ["profile", "/guests/{id}/comments"],
+  ["profile", "/events/{slug}/people/{id}/comments"],
 ] as const satisfies [CommentSubjectKind, string][];
 
+const profileParams = z.object({
+  slug: z.string().min(1),
+  id: z.string().min(1),
+});
+
 function subjectRoutes(kind: CommentSubjectKind, path: string) {
-  const subject = kind === "profile" ? "guest's profile" : kind;
+  const subject = kind === "profile" ? "member's profile in the event" : kind;
+  const params = kind === "profile" ? profileParams : idParam;
   return {
     list: createRoute({
       method: "get",
       path,
       tags: ["comments"],
       description: `The ${subject}'s comments and replies, oldest first; \`parentId\` places a reply in its thread.`,
-      request: { params: idParam, query: pageQuerySchema },
+      request: { params, query: pageQuerySchema },
       responses: {
         200: json(commentListSchema, `The ${subject}'s comments`),
         ...problemDefault,
@@ -50,7 +56,7 @@ function subjectRoutes(kind: CommentSubjectKind, path: string) {
       description: `Comments on a ${subject} as the acting guest; its hosts or owner and earlier commenters are notified.`,
       request: {
         headers: idempotencyHeaders,
-        params: idParam,
+        params,
         body: body(commentCreateSchema),
       },
       responses: {
@@ -121,21 +127,25 @@ export function addCommentRoutes(app: App, comments: () => CommentUseCases) {
   for (const [kind, path] of SUBJECTS) {
     const routes = subjectRoutes(kind, path);
 
+    const subjectOf = (param: { id: string; slug?: string }) => ({
+      kind,
+      id: param.id,
+      eventSlug: param.slug,
+    });
+
     app.openapi(routes.list, async (c) => {
       const { id } = c.req.valid("param");
-      const result = await comments().listComments(c.var.actor, { kind, id });
+      const subject = subjectOf(c.req.valid("param"));
+      const result = await comments().listComments(c.var.actor, subject);
       if (!result.ok) return problem(result.error);
       const page = pageOf(
         result.value,
         c.req.valid("query"),
-        `${kind}Comments:${id}`,
+        `${kind}Comments:${subject.eventSlug ?? ""}:${id}`,
         (comment) => [comment.createdTime.toISOString(), comment.id]
       );
       if (!page.ok) return problem(page.error);
-      const canDelete = await comments().removableBy(c.var.actor, {
-        kind,
-        id,
-      });
+      const canDelete = await comments().removableBy(c.var.actor, subject);
       return c.json(
         {
           ...page.value,
@@ -152,7 +162,7 @@ export function addCommentRoutes(app: App, comments: () => CommentUseCases) {
         c.var.actor,
         {
           ...c.req.valid("json"),
-          subject: { kind, id: c.req.valid("param").id },
+          subject: subjectOf(c.req.valid("param")),
         },
         c.var.now
       );

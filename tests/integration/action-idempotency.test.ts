@@ -71,9 +71,12 @@ describe("create comment with an idempotency key", () => {
   });
 
   it("posts a profile comment once when sent twice", async () => {
-    const { guest } = await world();
+    const { event, guest } = await world();
     const send = () =>
-      createProfileComment({ profileId: guest.id, body: "Hi" }, "k1");
+      createProfileComment(
+        { profileId: guest.id, eventSlug: event.slug, body: "Hi" },
+        "k1"
+      );
     await send();
     await send();
     const list = await getRepositories().profileComments.list(guest.id);

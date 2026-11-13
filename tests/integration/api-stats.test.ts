@@ -1508,6 +1508,7 @@ describe(
         await comments.delete(c5.id);
         await profileComments.create({
           subjectId: ids.a,
+          eventId,
           authorId: ids.b,
           body: "nice profile",
           createdTime: day(9),

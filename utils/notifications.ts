@@ -603,27 +603,30 @@ export async function notifySessionCommented({
 
 export async function notifyProfileCommented({
   profileId,
+  eventId,
   comment,
   now,
 }: {
   profileId: string;
+  eventId: string;
   comment: CommentRef;
   now: Date;
 }): Promise<void> {
   await notifyCommented("profile", async () => {
-    const { profileComments, guests } = getRepositories();
+    const { profileComments, guests, events } = getRepositories();
     const owner = await guests.findById(profileId);
-    if (!owner) {
+    const event = await events.findById(eventId);
+    if (!owner || !event) {
       return;
     }
     await deliverCommentNotifications({
       subject: { kind: "profile", ownerName: owner.name },
       responsibleIds: [profileId],
       responsibleSetting: "profileComment",
-      earlier: await profileComments.list(profileId),
+      earlier: await profileComments.list(profileId, eventId),
       comment,
       now,
-      path: `/guests/${profileId}#comment-${comment.id}`,
+      path: `/${event.slug}/people/${profileId}#comment-${comment.id}`,
     });
   });
 }

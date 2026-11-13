@@ -439,13 +439,7 @@ export class SqliteStatsRepository implements StatsRepository {
           schema.comments,
           eq(schema.profileComments.commentId, schema.comments.id)
         )
-        .innerJoin(
-          schema.eventGuests,
-          and(
-            eq(schema.eventGuests.guestId, schema.profileComments.profileId),
-            eq(schema.eventGuests.eventId, eventId)
-          )
-        )
+        .where(eq(schema.profileComments.eventId, eventId))
         .all()
         .map((r) => ({ ...r, kind: "profile" as const })),
     ];

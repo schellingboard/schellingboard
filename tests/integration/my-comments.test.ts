@@ -104,15 +104,23 @@ describe("GET /api/v1/me/comments", () => {
       await comment(me.id, `/sessions/${session.id}/comments`, {
         body: "On the session",
       });
-      const gone = await comment(me.id, `/guests/${other.id}/comments`, {
-        body: "Deleted soon",
-      });
+      const gone = await comment(
+        me.id,
+        `/events/${event.slug}/people/${other.id}/comments`,
+        {
+          body: "Deleted soon",
+        }
+      );
       await DELETE(
         request("DELETE", `/comments/${gone.id}`, { cookie: asGuest(me.id) })
       );
-      await comment(me.id, `/guests/${other.id}/comments`, {
-        body: "On a profile",
-      });
+      await comment(
+        me.id,
+        `/events/${event.slug}/people/${other.id}/comments`,
+        {
+          body: "On a profile",
+        }
+      );
 
       const items = await mine(me.id);
       expect(items.map((i) => [i.kind, i.subjectTitle, i.body])).toEqual([
@@ -126,7 +134,10 @@ describe("GET /api/v1/me/comments", () => {
         replyCount: 1,
         likeCount: 1,
       });
-      expect(items[0]).toMatchObject({ subjectId: other.id, event: null });
+      expect(items[0]).toMatchObject({
+        subjectId: other.id,
+        event: { name: "Alpha Conf", slug: event.slug },
+      });
     }
   );
 

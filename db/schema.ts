@@ -634,10 +634,13 @@ export const profileComments = sqliteTable(
     profileId: text("profile_id")
       .notNull()
       .references(() => guests.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
   },
   (t) => [
     primaryKey({ columns: [t.commentId] }),
-    index("profile_comments_profile_idx").on(t.profileId),
+    index("profile_comments_profile_idx").on(t.profileId, t.eventId),
   ]
 );
 

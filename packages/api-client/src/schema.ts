@@ -1717,14 +1717,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/guests/{id}/comments": {
+  "/api/v1/events/{slug}/people/{id}/comments": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** @description The guest's profile's comments and replies, oldest first; `parentId` places a reply in its thread. */
+    /** @description The member's profile in the event's comments and replies, oldest first; `parentId` places a reply in its thread. */
     get: {
       parameters: {
         query?: {
@@ -1735,13 +1735,14 @@ export interface paths {
         };
         header?: never;
         path: {
+          slug: string;
           id: string;
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description The guest's profile's comments */
+        /** @description The member's profile in the event's comments */
         200: {
           headers: {
             [name: string]: unknown;
@@ -1766,7 +1767,7 @@ export interface paths {
       };
     };
     put?: never;
-    /** @description Comments on a guest's profile as the acting guest; its hosts or owner and earlier commenters are notified. */
+    /** @description Comments on a member's profile in the event as the acting guest; its hosts or owner and earlier commenters are notified. */
     post: {
       parameters: {
         query?: never;
@@ -1775,6 +1776,7 @@ export interface paths {
           "idempotency-key"?: string;
         };
         path: {
+          slug: string;
           id: string;
         };
         cookie?: never;

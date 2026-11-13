@@ -852,6 +852,11 @@ export const features = {
         actor: "organizer",
         priority: "P1",
       },
+      US5: {
+        title: "Profile comments belong to an event",
+        actor: "attendee",
+        priority: "P1",
+      },
     },
   },
   "024": {

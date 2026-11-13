@@ -1319,7 +1319,11 @@ describe("notifyProfileCommented", () => {
   // owner@test.example's profile, already carrying one comment by
   // earlier@test.example.
   async function setup() {
+    const event = await createEvent();
+    inEvent = event.id;
+    inSlug = event.slug;
     const owner = await createGuest({
+      eventId: event.id,
       name: "Amy Santiago",
       email: "owner@test.example",
     });
@@ -1328,9 +1332,13 @@ describe("notifyProfileCommented", () => {
     return { owner, earlier };
   }
 
+  let inEvent = "";
+  let inSlug = "";
+
   async function addComment(profileId: string, authorId: string, body: string) {
     return getRepositories().profileComments.create({
       subjectId: profileId,
+      eventId: inEvent,
       authorId,
       body,
       createdTime: new Date("2026-08-01T10:00:00Z"),
@@ -1351,6 +1359,7 @@ describe("notifyProfileCommented", () => {
 
     await notifyProfileCommented({
       profileId: owner.id,
+      eventId: inEvent,
       comment: posted,
       now: NOW,
     });
@@ -1365,7 +1374,7 @@ describe("notifyProfileCommented", () => {
     expect(ownerHtml).toContain("Rosa Diaz");
     expect(ownerHtml).not.toContain("Say");
     expect(ownerHtml).toContain(
-      `href="https://site.example/guests/${owner.id}#comment-${posted.id}"`
+      `href="https://site.example/${inSlug}/people/${owner.id}#comment-${posted.id}"`
     );
 
     const earlierMessage = messages.find(
@@ -1382,6 +1391,7 @@ describe("notifyProfileCommented", () => {
 
     await notifyProfileCommented({
       profileId: owner.id,
+      eventId: inEvent,
       comment: posted,
       now: NOW,
     });
@@ -1398,6 +1408,7 @@ describe("notifyProfileCommented", () => {
 
     await notifyProfileCommented({
       profileId: owner.id,
+      eventId: inEvent,
       comment: posted,
       now: NOW,
     });
@@ -1408,7 +1419,10 @@ describe("notifyProfileCommented", () => {
   });
 
   it("skips an owner who opted out of profile comment emails", async () => {
+    const event = await createEvent();
+    inEvent = event.id;
     const owner = await createGuest({
+      eventId: event.id,
       email: "owner-off@test.example",
       emailSettings: { profileComment: false },
     });
@@ -1417,6 +1431,7 @@ describe("notifyProfileCommented", () => {
 
     await notifyProfileCommented({
       profileId: owner.id,
+      eventId: inEvent,
       comment: posted,
       now: NOW,
     });
@@ -1432,7 +1447,12 @@ describe("notifyProfileCommented", () => {
     await getRepositories().guests.delete(owner.id);
 
     await expect(
-      notifyProfileCommented({ profileId: owner.id, comment: posted, now: NOW })
+      notifyProfileCommented({
+        profileId: owner.id,
+        eventId: inEvent,
+        comment: posted,
+        now: NOW,
+      })
     ).resolves.toBeUndefined();
     await deliverQueued();
     expect(sendMail).not.toHaveBeenCalled();

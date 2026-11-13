@@ -65,7 +65,7 @@ const world = async (readAccess: ReadAccess) => {
       `/attendees`,
       `/guests/${member.id}`,
       `/guests/${member.id}/activity`,
-      `/guests/${member.id}/comments`,
+      `/events/${event.slug}/people/${member.id}/comments`,
       `/sessions/${session.id}/rsvps`,
       `/sessions/${session.id}/comments`,
       `/proposals/${proposal.id}/comments`,

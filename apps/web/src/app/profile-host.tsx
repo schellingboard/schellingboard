@@ -103,8 +103,8 @@ function ProfileHost({
   const openComments = useCommentSource(api, runner, liker ?? null);
   const comments = useCallback(
     (guestId: string, name: string) =>
-      openComments({ kind: "profile", id: guestId, name }),
-    [openComments]
+      openComments({ kind: "profile", id: guestId, slug, name }),
+    [openComments, slug]
   );
   const activity = useCallback(
     (guestId: string) => createProfileActivityQuery({ api, slug, guestId }),

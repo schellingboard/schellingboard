@@ -25,6 +25,7 @@ describe("the comment source", () => {
       const { controller } = result.current({
         kind: "profile",
         id: "g",
+        slug: "conf",
         name: "Ada",
       });
       const outcome = await controller.setLiked("c", true);

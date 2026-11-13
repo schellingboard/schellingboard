@@ -11,9 +11,20 @@ export function commentApi(cookies: Map<string, string>) {
     ) =>
       callApi(cookies, "POST", `/sessions/${sessionId}/comments`, fields, key),
     createProfileComment: (
-      { profileId, ...fields }: Fields & { profileId: string },
+      {
+        profileId,
+        eventSlug,
+        ...fields
+      }: Fields & { profileId: string; eventSlug: string },
       key?: string
-    ) => callApi(cookies, "POST", `/guests/${profileId}/comments`, fields, key),
+    ) =>
+      callApi(
+        cookies,
+        "POST",
+        `/events/${eventSlug}/people/${profileId}/comments`,
+        fields,
+        key
+      ),
     updateComment: ({ commentId, ...fields }: Fields & { commentId: string }) =>
       callApi(cookies, "PUT", `/comments/${commentId}`, fields),
     deleteComment: ({ commentId }: { commentId: string }) =>

@@ -73,7 +73,7 @@ describe("/api/v1 comments", () => {
       const author = await createGuest({ eventId: event.id });
       const stranger = await createGuest({ eventId: event.id });
       await POST(
-        request("POST", `/guests/${owner.id}/comments`, {
+        request("POST", `/events/${event.slug}/people/${owner.id}/comments`, {
           cookie: asGuest(author.id),
           body: { body: "Hi" },
         })
@@ -81,7 +81,7 @@ describe("/api/v1 comments", () => {
 
       const canDelete = async (id: string) => {
         const res = await GET(
-          request("GET", `/guests/${owner.id}/comments`, {
+          request("GET", `/events/${event.slug}/people/${owner.id}/comments`, {
             cookie: asGuest(id),
           })
         );
@@ -192,7 +192,7 @@ describe("/api/v1 comments", () => {
 
       for (const path of [
         `/sessions/${session.id}/comments`,
-        `/guests/${guest.id}/comments`,
+        `/events/${event.slug}/people/${guest.id}/comments`,
       ]) {
         const parent = (await (
           await POST(
@@ -231,7 +231,7 @@ describe("/api/v1 comments", () => {
     async () => {
       const event = await createEvent({ phase: "scheduling" });
       const guest = await createGuest({ eventId: event.id });
-      const path = `/guests/${guest.id}/comments`;
+      const path = `/events/${event.slug}/people/${guest.id}/comments`;
       const posted: CommentBody[] = [];
       for (const body of ["One", "Two", "Three"]) {
         posted.push(
@@ -274,7 +274,7 @@ describe("/api/v1 comments", () => {
       const foreign = await GET(
         request(
           "GET",
-          `/guests/${other.id}/comments?cursor=${first.nextCursor}`,
+          `/events/${event.slug}/people/${other.id}/comments?cursor=${first.nextCursor}`,
           { cookie: asGuest(guest.id) }
         )
       );
@@ -299,7 +299,11 @@ describe("/api/v1 comments", () => {
       });
 
       const cases = [
-        [GET(request("GET", "/guests/nope/comments")), 404, "profile.notFound"],
+        [
+          GET(request("GET", `/events/${event.slug}/people/nope/comments`)),
+          404,
+          "profile.notFound",
+        ],
         [
           POST(
             request("POST", `/proposals/${proposal.id}/comments`, {

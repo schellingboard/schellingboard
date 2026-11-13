@@ -70,7 +70,7 @@ const RULES: {
     scope: ofProposal,
   },
   {
-    path: /^\/events\/([^/]+)\/people(?:\/[^/]+(?:\/activity)?)?$/,
+    path: /^\/events\/([^/]+)\/people(?:\/[^/]+(?:\/(?:activity|comments))?)?$/,
     tier: "insider",
     scope: (m) => eventBySlug(m[1]),
   },
@@ -86,7 +86,7 @@ const RULES: {
     scope: allEvents,
   },
   {
-    path: /^\/guests\/([^/]+)(?:\/(?:activity|comments|votes))?$/,
+    path: /^\/guests\/([^/]+)(?:\/(?:activity|votes))?$/,
     tier: "insider",
     scope: ofGuest,
     self: true,

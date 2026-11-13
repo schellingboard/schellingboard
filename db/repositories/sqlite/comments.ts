@@ -192,11 +192,17 @@ export class SqliteCommentsRepository implements CommentsRepository {
         id: schema.profileComments.commentId,
         subjectId: schema.guests.id,
         title: schema.guests.name,
+        eventName: schema.events.name,
+        eventSlug: schema.events.slug,
       })
       .from(schema.profileComments)
       .innerJoin(
         schema.guests,
         eq(schema.profileComments.profileId, schema.guests.id)
+      )
+      .innerJoin(
+        schema.events,
+        eq(schema.profileComments.eventId, schema.events.id)
       )
       .where(inArray(schema.profileComments.commentId, ids))
       .all();
@@ -403,7 +409,14 @@ type CommentJoin = {
   table: SQLiteTable;
   commentId: AnySQLiteColumn;
   subjectId: AnySQLiteColumn;
-  attach: (tx: Tx, commentId: string, subjectId: string) => void;
+  /** Only a profile's thread is split by event. */
+  eventId?: AnySQLiteColumn;
+  attach: (
+    tx: Tx,
+    commentId: string,
+    subjectId: string,
+    eventId: string | undefined
+  ) => void;
 };
 
 const JOINS: Record<"proposal" | "session" | "profile", CommentJoin> = {
@@ -428,8 +441,13 @@ const JOINS: Record<"proposal" | "session" | "profile", CommentJoin> = {
     table: schema.profileComments,
     commentId: schema.profileComments.commentId,
     subjectId: schema.profileComments.profileId,
-    attach: (tx, commentId, profileId) =>
-      tx.insert(schema.profileComments).values({ commentId, profileId }).run(),
+    eventId: schema.profileComments.eventId,
+    attach: (tx, commentId, profileId, eventId) => {
+      if (!eventId) throw new Error("A profile comment needs an event");
+      tx.insert(schema.profileComments)
+        .values({ commentId, profileId, eventId })
+        .run();
+    },
   },
 };
 
@@ -439,13 +457,20 @@ class SqliteSubjectCommentsRepository implements SubjectCommentsRepository {
     private readonly join: CommentJoin
   ) {}
 
-  async list(subjectId: string): Promise<Comment[]> {
+  async list(subjectId: string, eventId?: string): Promise<Comment[]> {
     const rows = this.db
       .select(commentColumns)
       .from(this.join.table)
       .innerJoin(schema.comments, eq(this.join.commentId, schema.comments.id))
       .leftJoin(schema.guests, eq(schema.comments.authorId, schema.guests.id))
-      .where(eq(this.join.subjectId, subjectId))
+      .where(
+        and(
+          eq(this.join.subjectId, subjectId),
+          eventId && this.join.eventId
+            ? eq(this.join.eventId, eventId)
+            : undefined
+        )
+      )
       .orderBy(
         asc(schema.comments.createdTime),
         asc(insertionOrder(schema.comments))
@@ -462,8 +487,19 @@ class SqliteSubjectCommentsRepository implements SubjectCommentsRepository {
       .get()?.subjectId as string | undefined;
   }
 
+  async eventOf(commentId: string): Promise<string | undefined> {
+    const column = this.join.eventId;
+    if (!column) return undefined;
+    return this.db
+      .select({ eventId: column })
+      .from(this.join.table)
+      .where(eq(this.join.commentId, commentId))
+      .get()?.eventId as string | undefined;
+  }
+
   async create(data: {
     subjectId: string;
+    eventId?: string;
     authorId: string;
     parentId?: string;
     body: string;
@@ -480,7 +516,7 @@ class SqliteSubjectCommentsRepository implements SubjectCommentsRepository {
           createdTime: data.createdTime.toISOString(),
         })
         .run();
-      this.join.attach(tx, id, data.subjectId);
+      this.join.attach(tx, id, data.subjectId, data.eventId);
     });
     return createdComment(this.db, id, data);
   }

@@ -116,8 +116,13 @@ export const changeNotifications = reaction(
         await notifyProposalCommented({ proposalId: subject.id, comment, now });
       else if (subject.kind === "session")
         await notifySessionCommented({ sessionId: subject.id, comment, now });
-      else
-        await notifyProfileCommented({ profileId: subject.id, comment, now });
+      else if (change.eventId)
+        await notifyProfileCommented({
+          profileId: subject.id,
+          eventId: change.eventId,
+          comment,
+          now,
+        });
       return;
     }
     if (change.type !== "session.changed" && change.type !== "session.deleted")

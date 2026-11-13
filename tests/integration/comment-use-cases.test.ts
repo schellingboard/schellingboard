@@ -56,7 +56,11 @@ async function subjects() {
     guest,
     proposal: { kind: "proposal", id: proposal.id } as CommentSubject,
     session: { kind: "session", id: session.id } as CommentSubject,
-    profile: { kind: "profile", id: guest.id } as CommentSubject,
+    profile: {
+      kind: "profile",
+      id: guest.id,
+      eventSlug: event.slug,
+    } as CommentSubject,
   };
 }
 
@@ -101,6 +105,7 @@ describe("listing comments", () => {
     "answers not found for a subject that does not exist",
     { tags: ["010-US1", "010-US2", "010-US3"] },
     async () => {
+      const { profile } = await subjects();
       for (const [kind, code] of [
         ["proposal", "proposal.notFound"],
         ["session", "session.notFound"],
@@ -109,6 +114,7 @@ describe("listing comments", () => {
         const listed = await comments().listComments(NOBODY, {
           kind,
           id: "nope",
+          eventSlug: profile.eventSlug,
         });
         expect(!listed.ok && listed.error).toMatchObject({
           kind: "notFound",
@@ -187,11 +193,18 @@ describe("posting a comment", () => {
     "refuses a comment on a subject that does not exist",
     { tags: ["010-US3"] },
     async () => {
-      const guest = await createGuest();
+      const { guest, profile } = await subjects();
 
       const result = await comments().createComment(
         open(guest.id),
-        { subject: { kind: "profile", id: "nope" }, body: "Hi" },
+        {
+          subject: {
+            kind: "profile",
+            id: "nope",
+            eventSlug: profile.eventSlug,
+          },
+          body: "Hi",
+        },
         now()
       );
 

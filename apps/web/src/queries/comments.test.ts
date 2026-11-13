@@ -72,13 +72,13 @@ describe("paged comments", () => {
     expect(calls[0].path).toBe("/api/v1/proposals/p/comments?limit=50");
   });
 
-  it("reads a profile's comments from the guest's endpoint", async () => {
+  it("reads a profile's comments from the event's endpoint", async () => {
     const { api, calls } = fakeApi(serve);
     await createCommentsQuery({
       api,
-      subject: { kind: "profile", id: "g" },
+      subject: { kind: "profile", id: "g", slug: "conf" },
     }).loadMore();
-    expect(calls[0].path).toContain("/api/v1/guests/g/comments");
+    expect(calls[0].path).toContain("/api/v1/events/conf/people/g/comments");
   });
 
   it("keeps what it has on a failure and tries the same page again", async () => {
