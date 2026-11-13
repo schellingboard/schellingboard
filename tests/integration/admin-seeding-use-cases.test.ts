@@ -428,6 +428,7 @@ describe("admin seeding: proposals and RSVPs", () => {
             description: "",
             durationMinutes: null,
             hostIds: [host.id],
+            addToEvent: true,
             event: { id: event.id },
           },
           NOW
@@ -452,6 +453,7 @@ describe("admin seeding: proposals and RSVPs", () => {
         description: "",
         durationMinutes: 45,
         hostIds: [host.id, host.id],
+        addToEvent: true,
       };
       expect(
         code(

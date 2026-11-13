@@ -3,6 +3,7 @@ import type { SessionProposal } from "@schellingboard/domain/session";
 
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
+import { requireHostsAreMembers } from "@/server/kernel/host-members";
 import {
   type Failure,
   forbidden,
@@ -11,7 +12,6 @@ import {
   ok,
   type Result,
 } from "@/server/kernel/result";
-import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import { recordingVoteLoss } from "@/server/kernel/vote-cascade";
 
 import type { ProposalDeps } from "../ports";
@@ -29,6 +29,7 @@ export interface AdminUpdateProposalInput {
   description: string;
   durationMinutes: number | null;
   hostIds: string[];
+  addToEvent?: boolean;
   expectedVersion: number;
 }
 
@@ -38,6 +39,7 @@ export interface AdminCreateProposalInput {
   description: string;
   durationMinutes: number | null;
   hostIds: string[];
+  addToEvent?: boolean;
 }
 
 type ProposalFields = Pick<
@@ -74,8 +76,7 @@ async function unknownHost(
   return null;
 }
 
-// For seeding scripts: no phase gate, and the hosts join the event so they
-// show up in its guest list.
+// For seeding scripts: no phase gate.
 export const adminCreateProposal =
   ({ repos, uow }: ProposalDeps) =>
   async (
@@ -96,13 +97,14 @@ export const adminCreateProposal =
       const refused = await unknownHost(tx, hostIds);
       if (refused) return refused;
 
-      if (hostIds.length > 0)
-        await recordingShownGuests(
-          tx,
-          [event.id],
-          () => tx.guests.assignToEvent(event.id, hostIds),
-          byAdmin(actor, now)
-        );
+      const notMembers = await requireHostsAreMembers(
+        tx,
+        event.id,
+        hostIds,
+        input.addToEvent ?? false,
+        byAdmin(actor, now)
+      );
+      if (notMembers) return notMembers;
       const created = await tx.sessionProposals.create({
         eventId: event.id,
         title,
@@ -138,6 +140,14 @@ export const adminUpdateProposal =
       if (refused) return refused;
 
       const by = byAdmin(actor, now);
+      const notMembers = await requireHostsAreMembers(
+        tx,
+        proposal.eventId,
+        hostIds,
+        input.addToEvent ?? false,
+        by
+      );
+      if (notMembers) return notMembers;
       const updated = await recordingVoteLoss(
         tx,
         proposal,

@@ -108,7 +108,7 @@ const adminCreateProposal = createRoute({
   path: "/admin/proposals",
   tags: ["admin"],
   description:
-    "Creates a proposal in any phase; its hosts are added to the event.",
+    "Creates a proposal in any phase. Hosts who are not members of the event are refused with `host.notMember` unless `addToEvent` is set.",
   request: {
     headers: idempotencyHeaders,
     body: body(adminProposalCreateSchema),

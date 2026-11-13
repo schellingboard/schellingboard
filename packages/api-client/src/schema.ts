@@ -428,6 +428,11 @@ export interface paths {
             hostIds?: string[];
             /** @default [] */
             locationIds?: string[];
+            /**
+             * @description Makes hosts who are not members members of the event; without it they are refused with `host.notMember`.
+             * @default false
+             */
+            addToEvent?: boolean;
             eventId: string;
             proposalId?: string;
           };
@@ -495,6 +500,11 @@ export interface paths {
             closed: boolean;
             hostIds: string[];
             locationIds: string[];
+            /**
+             * @description Makes hosts who are not members members of the event; without it they are refused with `host.notMember`.
+             * @default false
+             */
+            addToEvent?: boolean;
             /** @description The version the edit was made from; a later change refuses it with `<subject>.versionConflict` */
             expectedVersion: number;
           };
@@ -1195,7 +1205,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Creates a proposal in any phase; its hosts are added to the event. */
+    /** @description Creates a proposal in any phase. Hosts who are not members of the event are refused with `host.notMember` unless `addToEvent` is set. */
     post: {
       parameters: {
         query?: never;
@@ -1216,6 +1226,11 @@ export interface paths {
             durationMinutes?: number | null;
             /** @default [] */
             hostIds?: string[];
+            /**
+             * @description Makes hosts who are not members members of the event; without it they are refused with `host.notMember`.
+             * @default false
+             */
+            addToEvent?: boolean;
             eventId: string;
           };
         };
@@ -1277,6 +1292,11 @@ export interface paths {
             durationMinutes?: number | null;
             /** @default [] */
             hostIds?: string[];
+            /**
+             * @description Makes hosts who are not members members of the event; without it they are refused with `host.notMember`.
+             * @default false
+             */
+            addToEvent?: boolean;
             /** @description The version the edit was made from; a later change refuses it with `<subject>.versionConflict` */
             expectedVersion: number;
           };

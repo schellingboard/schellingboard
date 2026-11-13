@@ -9,6 +9,7 @@ import type { z } from "zod";
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
 import { credentialsChanged } from "@/server/kernel/credential-changes";
+import { refuseRemovingHosts } from "@/server/kernel/host-members";
 import { makePerson } from "@/server/kernel/make-person";
 import { recordingProposalCascade } from "@/server/kernel/proposal-cascade";
 import {
@@ -253,6 +254,12 @@ export const updateGuest =
       const memberOf = (await tx.guests.listEventsByGuests([id]))
         .get(id)
         ?.map((e) => e.id);
+      for (const eventId of memberOf ?? []) {
+        if (wanted && !wanted.includes(eventId)) {
+          const hosting = await refuseRemovingHosts(tx, eventId, [id]);
+          if (hosting) return hosting;
+        }
+      }
       const by = byAdmin(actor, now);
       let taken = false;
       const updated = await recordingShownGuests(

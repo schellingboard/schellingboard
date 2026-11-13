@@ -519,6 +519,13 @@
       "when": 1796993003635,
       "tag": "0073_event_break_placement",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1796993004635,
+      "tag": "0074_host_members",
+      "breakpoints": true
     }
   ]
 }

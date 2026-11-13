@@ -52,7 +52,12 @@ describe("/api/v1/admin seeding", () => {
     async () => {
       const event = await createEvent({ phase: "scheduling" });
       const host = await createGuest();
-      const body = { eventId: event.id, title: "Seeded", hostIds: [host.id] };
+      const body = {
+        eventId: event.id,
+        title: "Seeded",
+        hostIds: [host.id],
+        addToEvent: true,
+      };
 
       const refused = await call("POST", "/admin/proposals", {
         body,
