@@ -1,5 +1,5 @@
 import type { StoredEvent } from "@schellingboard/domain/event";
-import { eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import { eq, getTableColumns, inArray, or, sql } from "drizzle-orm";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { nanoid } from "nanoid";
 
@@ -114,6 +114,26 @@ export class SqliteEventsRepository implements EventsRepository {
       .where(eq(schema.events.slug, slug))
       .get();
     return row ? rowToEvent(row) : undefined;
+  }
+
+  async findByToken(
+    token: string
+  ): ReturnType<EventsRepository["findByToken"]> {
+    const row = this.db
+      .select(eventColumns)
+      .from(schema.events)
+      .where(
+        or(
+          eq(schema.events.linkToken, token),
+          eq(schema.events.kioskToken, token)
+        )
+      )
+      .get();
+    if (!row) return undefined;
+    return {
+      event: rowToEvent(row),
+      kind: row.linkToken === token ? "link" : "kiosk",
+    };
   }
 
   async create(
