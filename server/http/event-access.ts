@@ -5,6 +5,9 @@ import { parse } from "hono/utils/cookie";
 
 import { getRepositories } from "@/db/container";
 import { actorOf } from "@/server/kernel/session-actor";
+import { isPasswordProtectionEnabled } from "@/utils/auth";
+
+import { hasSiteCookie } from "./gates";
 
 /** What a request may read of an event: nothing, the program, or the people too. */
 export type EventAccess = "none" | "program" | "insider";
@@ -21,40 +24,69 @@ const matches = (given: string | undefined, token: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-export async function eventAccess(
-  req: Request,
-  event: StoredEvent
-): Promise<EventAccess> {
+/** Resolves access per event for one request; the actor and memberships load once. */
+export function eventAccessOf(req: Request) {
   const cookies = parse(req.headers.get("cookie") ?? "");
-  const linkHeld =
-    event.readAccess === "link" &&
-    matches(cookies[eventLinkCookieName(event.id)], event.linkToken);
-  if (linkHeld) return "insider";
+  let who:
+    | Promise<{
+        admin: boolean;
+        guest: NonNullable<Awaited<ReturnType<typeof actorOf>>["guest"]>;
+        shown: string[];
+      } | null>
+    | undefined;
+  const actor = () =>
+    (who ??= actorOf({
+      get: (name) =>
+        cookies[name] === undefined ? undefined : { value: cookies[name] },
+    }).then(async (a) =>
+      a.guest
+        ? {
+            admin: a.admin,
+            guest: a.guest,
+            shown: await getRepositories().guests.listShownEventIds(a.guest.id),
+          }
+        : null
+    ));
 
-  const actor = await actorOf({
-    get: (name) =>
-      cookies[name] === undefined ? undefined : { value: cookies[name] },
-  });
-  if (actor.admin) return "insider";
-  // A claimed session is a picked name: it proves membership only where the
-  // event is public and open. On a link event the link itself must be held.
-  const trusted =
-    actor.guest &&
-    (actor.guest.level === "verified" ||
-      (event.identityMode === "open" && event.readAccess === "public"));
-  if (
-    actor.guest &&
-    trusted &&
-    (await getRepositories().guests.listShownEventIds(actor.guest.id)).includes(
-      event.id
+  // Until the site password is retired the password is the link to every event.
+  const siteHeld = () =>
+    isPasswordProtectionEnabled() ? hasSiteCookie(req) : false;
+  return async (event: StoredEvent): Promise<EventAccess> => {
+    const linkHeld =
+      event.readAccess === "link" &&
+      (matches(cookies[eventLinkCookieName(event.id)], event.linkToken) ||
+        (await siteHeld()));
+    if (linkHeld) return "insider";
+
+    // Anyone can pick any name on a public, open event and so become a member.
+    if (event.readAccess === "public" && event.identityMode === "open")
+      return "insider";
+
+    const me = await actor();
+    if (me?.admin) return "insider";
+    // A claimed session is a picked name: it proves membership only where the
+    // event is public and open. On a link event the link itself must be held.
+    const trusted =
+      me?.guest.level === "verified" ||
+      (event.identityMode === "open" && event.readAccess === "public");
+    if (me && trusted && me.shown.includes(event.id)) return "insider";
+
+    if (
+      event.readAccess === "public" ||
+      matches(cookies[eventLinkCookieName(event.id, "kiosk")], event.kioskToken)
     )
-  )
-    return "insider";
+      return "program";
+    return "none";
+  };
+}
 
-  if (
-    event.readAccess === "public" ||
-    matches(cookies[eventLinkCookieName(event.id, "kiosk")], event.kioskToken)
-  )
-    return "program";
-  return "none";
+export const eventAccess = (req: Request, event: StoredEvent) =>
+  eventAccessOf(req)(event);
+
+export async function readableEventIds(req: Request): Promise<Set<string>> {
+  const accessOf = eventAccessOf(req);
+  const ids = new Set<string>();
+  for (const event of await getRepositories().events.list())
+    if ((await accessOf(event)) !== "none") ids.add(event.id);
+  return ids;
 }

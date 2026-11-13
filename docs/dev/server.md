@@ -106,6 +106,16 @@ verified as that guest (`people/application/join-links.ts`).
 `POST /admin/events/{id}/guests/{guestId}/join-link` returns the token once;
 `POST /admin/events/{id}/join-links/mail` mails new links.
 
+## Event access
+
+[ADR 0022](adr/0022-event-access-and-people-scope.md) has the decisions.
+`eventAccess(request, event)` (`server/http/event-access.ts`) answers `none`, `program` or `insider`
+from the read setting, the `/e/<token>` cookies and membership. `eventGate`
+(`server/http/event-gate.ts`) is the one place that applies it to `GET`s: a rule per path says which
+event it is about and which tier it needs, and a refusal is `403` `event.noAccess` or
+`event.peopleHidden`. A new read route that shows the program or people needs a rule there, and a
+test per role. `GET /events` lists only readable events.
+
 ## The feed and the snapshot
 
 [ADR 0014](adr/0014-change-feed-and-snapshot.md) has the decisions.

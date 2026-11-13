@@ -842,6 +842,11 @@ export const features = {
         actor: "attendee",
         priority: "P1",
       },
+      US3: {
+        title: "Outsiders cannot read an event's schedule or people",
+        actor: "attendee",
+        priority: "P1",
+      },
     },
   },
   "024": {

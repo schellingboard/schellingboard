@@ -30,6 +30,11 @@ import { createImageFile } from "../helpers/utils";
 const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const HANDLERS = { GET, POST, PUT, DELETE } as const;
 
+const adminCookie = async () => {
+  const admin = await createAdminAuthCookie();
+  return `${admin.name}=${admin.value}`;
+};
+
 function call(
   method: keyof typeof HANDLERS,
   urlPath: string,
@@ -152,7 +157,9 @@ describe("/api/v1 profiles", () => {
     async () => {
       const ada = await createGuest({ name: "Ada", email: "ada@example.com" });
 
-      const res = await call("GET", `/guests/${ada.id}`);
+      const res = await call("GET", `/guests/${ada.id}`, {
+        cookie: await adminCookie(),
+      });
       expect(res.status).toBe(200);
       const text = await res.text();
       expect(JSON.parse(text)).toMatchObject({
@@ -199,7 +206,9 @@ describe("/api/v1 profiles", () => {
         [new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)]
       );
 
-      const res = await call("GET", "/attendees?limit=1");
+      const res = await call("GET", "/attendees?limit=1", {
+        cookie: await adminCookie(),
+      });
       expect(res.status).toBe(200);
       type Page = {
         items: {
@@ -216,7 +225,8 @@ describe("/api/v1 profiles", () => {
 
       const rest = await call(
         "GET",
-        `/attendees?cursor=${encodeURIComponent(first.nextCursor)}`
+        `/attendees?cursor=${encodeURIComponent(first.nextCursor)}`,
+        { cookie: await adminCookie() }
       );
       const text = await rest.text();
       const all = [...first.items, ...(JSON.parse(text) as Page).items];
@@ -250,7 +260,9 @@ describe("/api/v1 profiles", () => {
         title: "Proposed talk",
       });
 
-      const res = await call("GET", `/guests/${ada.id}/activity`);
+      const res = await call("GET", `/guests/${ada.id}/activity`, {
+        cookie: await adminCookie(),
+      });
 
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({
