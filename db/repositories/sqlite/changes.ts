@@ -13,6 +13,7 @@ import type {
   VoteCast,
   VoteWithdrawn,
 } from "@schellingboard/domain/change";
+import { legacyEventAudience } from "@schellingboard/domain/change";
 import type { Day, Event, SharedMoment } from "@schellingboard/domain/event";
 import type { Guest } from "@schellingboard/domain/guest";
 import type {
@@ -114,6 +115,14 @@ function actorOf(row: ChangeRow): Actor {
 }
 
 function toRecordedChange(row: ChangeRow): RecordedChange {
+  const recorded = recordedChangeOf(row);
+  const stored = row.audience as { kind: string } | null;
+  return stored?.kind === "event"
+    ? { ...recorded, audience: legacyEventAudience(recorded.type) }
+    : recorded;
+}
+
+function recordedChangeOf(row: ChangeRow): RecordedChange {
   const common = {
     seq: row.seq,
     id: row.id,

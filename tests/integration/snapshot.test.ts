@@ -28,7 +28,13 @@ const openGuest = (id: string): Actor => ({
 });
 
 async function read(slug: string, actor: Actor) {
-  const result = await snapshotFor(unitOfWork, actor, slug, new Date());
+  const result = await snapshotFor(
+    unitOfWork,
+    actor,
+    slug,
+    new Date(),
+    "insider"
+  );
   return result.ok ? result.value : undefined;
 }
 

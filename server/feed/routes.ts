@@ -1,7 +1,10 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { feedMessageSchema } from "@schellingboard/contracts/feed";
 import { snapshotSchema } from "@schellingboard/contracts/snapshot";
+import type { Viewer } from "@schellingboard/domain/change";
 
+import type { EventAccess } from "@/server/http/event-access";
+import { eventAccess } from "@/server/http/event-access";
 import { problem, problemDefault } from "@/server/http/problem";
 import { type App, json } from "@/server/http/route-parts";
 import { actingGuest } from "@/server/kernel/acting-guest";
@@ -58,6 +61,9 @@ const getFeed = createRoute({
   },
 });
 
+const tierOf = (access: EventAccess): Viewer["tier"] =>
+  access === "insider" ? "insider" : "program";
+
 const SEQ = /^\d+$/;
 
 function resumePoint(
@@ -78,12 +84,22 @@ const MAX_UNSENT_BYTES = 1_000_000;
 const encoder = new TextEncoder();
 
 export function addFeedRoutes(app: App, deps: { uow: UnitOfWork }): void {
+  const tierFor = async (req: Request, slug: string) => {
+    const event = await deps.uow.read((q) => q.events.findBySlug(slug));
+    return event && tierOf(await eventAccess(req, event));
+  };
+
   app.openapi(getSnapshot, async (c) => {
+    const { slug } = c.req.valid("param");
+    const tier = await tierFor(c.req.raw, slug);
+    if (!tier)
+      return problem(notFound("event.notFound", "Event not found").error);
     const result = await snapshotFor(
       deps.uow,
       c.var.actor,
-      c.req.valid("param").slug,
-      c.var.now
+      slug,
+      c.var.now,
+      tier
     );
     if (!result.ok) return problem(result.error);
     return c.json(result.value, 200);
@@ -96,22 +112,26 @@ export function addFeedRoutes(app: App, deps: { uow: UnitOfWork }): void {
       c.req.valid("query").since
     );
     if (!resume.ok) return problem(resume.error);
-    const target = await deps.uow.read(async (q) => {
-      const schedule = await eventScheduleBySlug(q, slug);
-      if (!schedule) return undefined;
-      const guest = await actingGuest(
-        c.var.actor,
-        q.guests,
-        schedule.event.identityMode
-      );
-      return {
-        eventId: schedule.event.id,
-        viewer: {
-          guestId: guest.ok ? guest.value : null,
-          admin: c.var.actor.admin,
-        },
-      };
-    });
+    const tier = await tierFor(c.req.raw, slug);
+    const target =
+      tier &&
+      (await deps.uow.read(async (q) => {
+        const schedule = await eventScheduleBySlug(q, slug);
+        if (!schedule) return undefined;
+        const guest = await actingGuest(
+          c.var.actor,
+          q.guests,
+          schedule.event.identityMode
+        );
+        return {
+          eventId: schedule.event.id,
+          viewer: {
+            guestId: guest.ok ? guest.value : null,
+            admin: c.var.actor.admin,
+            tier,
+          },
+        };
+      }));
     if (!target)
       return problem(notFound("event.notFound", "Event not found").error);
 

@@ -3,6 +3,7 @@ import {
   type Actor,
   type Audience,
   changes,
+  legacyEventAudience,
   reaches,
   type RecordedChange,
   type Viewer,
@@ -36,14 +37,18 @@ function recorded(actor: Actor): RecordedChange {
     ...change,
     seq: 1,
     id: "c",
-    audience: { kind: "event" },
+    audience: { kind: "program" },
     commandKey: "k",
   };
 }
 
-const guest = (guestId: string): Viewer => ({ guestId, admin: false });
-const admin: Viewer = { guestId: null, admin: true };
-const anonymous: Viewer = { guestId: null, admin: false };
+const guest = (guestId: string): Viewer => ({
+  guestId,
+  admin: false,
+  tier: "insider",
+});
+const admin: Viewer = { guestId: null, admin: true, tier: "insider" };
+const anonymous: Viewer = { guestId: null, admin: false, tier: "program" };
 
 describe("project", () => {
   it("sends a guest's command key to that guest only", () => {
@@ -75,8 +80,12 @@ describe("reaches", () => {
   const reached = (audience: Audience | null) =>
     viewers.map((viewer) => reaches(audience, viewer));
 
-  it("reaches everyone for the event", () => {
-    expect(reached({ kind: "event" })).toEqual([true, true, true, true]);
+  it("reaches everyone for the program", () => {
+    expect(reached({ kind: "program" })).toEqual([true, true, true, true]);
+  });
+
+  it("reaches only insiders for the people", () => {
+    expect(reached({ kind: "insiders" })).toEqual([true, true, true, false]);
   });
 
   it("reaches only the named guests", () => {
@@ -94,5 +103,15 @@ describe("reaches", () => {
 
   it("reaches no one for a change logged without an audience", () => {
     expect(reached(null)).toEqual([false, false, false, false]);
+  });
+});
+
+describe("legacyEventAudience", () => {
+  it("sends people changes to insiders and the rest to the program", () => {
+    expect(legacyEventAudience("guest.changed")).toEqual({ kind: "insiders" });
+    expect(legacyEventAudience("guest.removed")).toEqual({ kind: "insiders" });
+    expect(legacyEventAudience("session.changed")).toEqual({
+      kind: "program",
+    });
   });
 });
