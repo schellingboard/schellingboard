@@ -17,6 +17,7 @@ import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 
 const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 let caller = "";
+let callerId = "";
 
 type GuestClash = {
   kind: "hosting" | "busy";
@@ -43,6 +44,7 @@ async function detectGuestClashes(input: {
   });
   if (input.excludeSessionId)
     query.set("excludeSessionId", input.excludeSessionId);
+  await getRepositories().guests.assignToEvent(input.eventId, [callerId]);
   const res = await GET(
     new Request(`http://test/api/v1/host-clashes?${query}`, {
       headers: { cookie: `${GUEST_COOKIE_NAME}=${caller}` },
@@ -59,7 +61,8 @@ describe("GET /host-clashes", () => {
   beforeEach(async () => {
     resetTestDb();
     vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    caller = openGuestValue((await createGuest({ name: "Organiser" })).id);
+    callerId = (await createGuest({ name: "Organiser" })).id;
+    caller = openGuestValue(callerId);
   });
   afterEach(() => vi.unstubAllEnvs());
 

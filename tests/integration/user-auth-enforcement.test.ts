@@ -119,11 +119,18 @@ describe("write enforcement for protected guests", () => {
       return { guest, session };
     }
 
-    it("still lists RSVPs per session without auth", async () => {
+    it("lists RSVPs per session to another member, protected guest or not", async () => {
       const { guest, session } = await setup();
       await protectGuest(guest.id);
+      const other = await createGuest({ eventId: session.eventId });
 
-      const res = await GET(v1("GET", `/sessions/${session.id}/rsvps`));
+      const res = await GET(
+        v1(
+          "GET",
+          `/sessions/${session.id}/rsvps`,
+          await authCookieHeader(other.id)
+        )
+      );
       expect(res.ok).toBe(true);
       expect(((await res.json()) as { rsvps: unknown[] }).rsvps).toHaveLength(
         1
