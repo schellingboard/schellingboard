@@ -1068,6 +1068,15 @@ msgstr "Aktive Mitglieder"
 msgid "Active members voted, RSVPed, proposed, hosted, commented or offered 1-on-1 times."
 msgstr "Aktive Mitglieder haben abgestimmt, zugesagt, Vorschläge gemacht, gehostet, kommentiert oder 1:1-Zeiten angeboten."
 
+#: src/features/admin/add-to-event.tsx
+msgid "Add"
+msgstr "Hinzufügen"
+
+#. placeholder {0}: (names ?? []).join(", ")
+#: src/features/admin/add-to-event.tsx
+msgid "Add {0} to this event? Hosts must be members of the event."
+msgstr "{0} zu dieser Veranstaltung hinzufügen? Hosts müssen Mitglieder der Veranstaltung sein."
+
 #: src/features/comments/comments-section.tsx
 msgid "Add a comment"
 msgstr "Kommentar hinzufügen"
@@ -1132,6 +1141,10 @@ msgstr "Session hinzufügen"
 #: src/features/admin/event-moments.tsx
 msgid "Add shared moment"
 msgstr "Gemeinsamen Moment hinzufügen"
+
+#: src/features/admin/add-to-event.tsx
+msgid "Add to this event?"
+msgstr "Zu dieser Veranstaltung hinzufügen?"
 
 #: src/features/admin/location-availability.tsx
 msgid "Add unavailable time"
@@ -1692,6 +1705,7 @@ msgstr "Kuchen"
 msgid "Calendar"
 msgstr "Kalender"
 
+#: src/features/admin/add-to-event.tsx
 #: src/features/admin/confirm-by-typing.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
@@ -4491,8 +4505,8 @@ msgstr "Keine Erinnerung zur Nachfrage"
 
 #: src/features/admin/event-proposals.tsx
 #: src/features/admin/event-sessions.tsx
-msgid "No guests assigned to this event yet."
-msgstr "Dieser Veranstaltung sind noch keine Gäste zugewiesen."
+msgid "No guests yet."
+msgstr "Noch keine Gäste."
 
 #: ../../emails/session-lost-host.tsx
 msgid "No host for: {title}"

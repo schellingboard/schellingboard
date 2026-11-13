@@ -190,8 +190,8 @@ quick; saving an edit sets the guest's events to those ticked.
 - **A guest must be assigned to an event before they can vote, RSVP, or add a proposal/session in
   it** — being in the global list isn't enough. This is enforced server-side.
 - There are no roles — every assigned guest has identical capabilities.
-- **A host is always a member.** The host lists offer only the event's guests, and removing a guest
-  who still hosts a session or proposal there is refused.
+- **A host is always a member.** Picking a host from outside the event asks "Add X to this event?";
+  removing a member who hosts a session or proposal is refused.
 - **CSV import**: header row needs `name` and `email` columns (any order, delimiter auto-detected:
   comma, semicolon, or tab). The whole file is rejected if any row is invalid (line numbers given).
   An empty email makes a user without one. Existing users (matched by email, or by exact name when
