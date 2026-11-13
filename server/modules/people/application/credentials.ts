@@ -145,6 +145,28 @@ export const requestResetLink =
     return ok(null);
   };
 
+/** Whose password a reset link sets; the name goes to a holder of the token only. */
+export const checkResetToken = ({ repos }: PeopleDeps) => {
+  return async (input: {
+    guestId: string;
+    token: string;
+  }): Promise<Result<{ name: string }>> => {
+    const matched = await matchToken(
+      repos,
+      input.guestId,
+      "reset",
+      input.token
+    );
+    const guest = matched && (await repos.guests.findById(input.guestId));
+    if (!guest)
+      return forbidden(
+        "auth.credentialWrong",
+        "This link is invalid or has expired"
+      );
+    return ok({ name: guest.name });
+  };
+};
+
 /**
  * Sets the password a password link allows and turns protection on. It proves only
  * control of the emailed link, so it signs no one in. Other browsers' rows go:
@@ -361,6 +383,7 @@ export const getCredentials =
     actor: Actor
   ): Promise<
     Result<{
+      name: string;
       authProtected: boolean;
       username: string | null;
       hasEmail: boolean;
@@ -372,6 +395,7 @@ export const getCredentials =
     const creds = await deps.repos.guests.getAuthCredentials(acting.value);
     const guest = await deps.repos.guests.findById(acting.value);
     return ok({
+      name: guest?.name ?? "",
       authProtected: creds?.passwordHash != null,
       username: await deps.repos.guests.getUsername(acting.value),
       hasEmail: Boolean(guest?.info.email),

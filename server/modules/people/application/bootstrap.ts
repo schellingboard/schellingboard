@@ -57,6 +57,23 @@ export const announceBootstrap = (deps: PeopleDeps) => {
       : null;
 };
 
+/** Everyone the link may make a site admin; the names go to a holder of a live link only. */
+export const checkBootstrapToken = ({ repos }: PeopleDeps) => {
+  return async (
+    token: string
+  ): Promise<Result<{ guests: { id: string; name: string }[] }>> => {
+    if (
+      !(await repos.bootstrapTokens.findLive(
+        hashSessionToken(token),
+        realNow()
+      ))
+    )
+      return tokenWrong();
+    const guests = await repos.guests.list();
+    return ok({ guests: guests.map(({ id, name }) => ({ id, name })) });
+  };
+};
+
 export type BootstrapInput = {
   token: string;
   guestId?: string;

@@ -404,6 +404,67 @@ describe("PUT /api/v1/admin/guests/{id}/site-admin", () => {
   });
 });
 
+describe("POST /api/v1/auth/bootstrap-check", () => {
+  it(
+    "lists the names only to a holder of a live link",
+    { tags: ["015-US6"] },
+    async () => {
+      const ada = await createGuest({ name: "Ada Lovelace" });
+      const token = (await peopleUseCases().issueBootstrapToken()).token;
+
+      const res = await call("POST", "/auth/bootstrap-check", { token });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        guests: [{ id: ada.id, name: "Ada Lovelace" }],
+      });
+    }
+  );
+
+  it(
+    "gives no names once the link is used",
+    { tags: ["015-US6"] },
+    async () => {
+      const ada = await createGuest({ name: "Ada Lovelace" });
+      const token = (await peopleUseCases().issueBootstrapToken()).token;
+      await call("POST", "/auth/bootstrap", {
+        token,
+        guestId: ada.id,
+        username: "ada",
+        password: "correct horse",
+      });
+
+      const res = await call("POST", "/auth/bootstrap-check", { token });
+
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain("Ada");
+    }
+  );
+
+  it(
+    "gives no names for a wrong, absent or expired link",
+    { tags: ["015-US6"] },
+    async () => {
+      await createGuest({ name: "Ada Lovelace" });
+      await getRepositories().bootstrapTokens.replace({
+        hash: hashSessionToken("old-token"),
+        createdAt: new Date(Date.now() - 48 * 3600_000),
+        expiresAt: new Date(Date.now() - 24 * 3600_000),
+      });
+
+      const responses = [
+        await call("POST", "/auth/bootstrap-check", { token: "old-token" }),
+        await call("POST", "/auth/bootstrap-check", { token: "nope" }),
+        await call("POST", "/auth/bootstrap-check", {}),
+      ];
+
+      expect(responses.map((r) => r.status)).toEqual([403, 403, 400]);
+      for (const res of responses)
+        expect(await res.text()).not.toContain("Ada");
+    }
+  );
+});
+
 describe("POST /api/v1/auth/bootstrap", () => {
   const issue = async () =>
     (await peopleUseCases().issueBootstrapToken()).token;

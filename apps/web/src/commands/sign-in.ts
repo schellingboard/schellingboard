@@ -1,12 +1,14 @@
 import type { ApiClient } from "@schellingboard/api-client";
 import type {
   bootstrapBodySchema,
+  bootstrapCheckBodySchema,
   changePasswordBodySchema,
   firstPasswordBodySchema,
   joinBodySchema,
   loginBodySchema,
   loginCodeBodySchema,
   resetBodySchema,
+  resetCheckBodySchema,
   siteLoginBodySchema,
   unprotectBodySchema,
   usernameBodySchema,
@@ -18,6 +20,8 @@ export type SiteLoginBody = (typeof siteLoginBodySchema)["_input"];
 export type LoginBody = (typeof loginBodySchema)["_input"];
 export type TargetBody = (typeof loginCodeBodySchema)["_input"];
 export type ResetBody = (typeof resetBodySchema)["_input"];
+export type ResetCheckBody = (typeof resetCheckBodySchema)["_input"];
+export type BootstrapCheckBody = (typeof bootstrapCheckBodySchema)["_input"];
 export type BootstrapBody = (typeof bootstrapBodySchema)["_input"];
 export type JoinBody = (typeof joinBodySchema)["_input"];
 export type ChangePasswordBody = (typeof changePasswordBodySchema)["_input"];
@@ -36,6 +40,10 @@ export function signInCalls(api: ApiClient) {
     enterSite: (body: SiteLoginBody) => api.POST("/api/v1/auth/site", { body }),
     bootstrap: (body: BootstrapBody) =>
       api.POST("/api/v1/auth/bootstrap", { body }),
+    checkBootstrap: (body: BootstrapCheckBody) =>
+      api.POST("/api/v1/auth/bootstrap-check", { body }),
+    checkReset: (body: ResetCheckBody) =>
+      api.POST("/api/v1/auth/reset-check", { body }),
     join: (body: JoinBody) => api.POST("/api/v1/auth/join", { body }),
     logIn: (body: LoginBody) => api.POST("/api/v1/auth/login", { body }),
     requestLoginCode: (body: TargetBody) =>

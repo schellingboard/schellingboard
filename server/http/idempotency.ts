@@ -15,8 +15,9 @@ import { problemResponse } from "./problem";
 
 const MUTATIONS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-// Their effect is a Set-Cookie, which a replay would not repeat, so a retry
-// just runs again (a login then issues another session; the old one is revoked).
+// Most set a cookie, which a replay would not repeat, so a retry just runs
+// again (a login then issues another session; the old one is revoked). The
+// `-check` routes answer names, which must not be stored for a replay.
 export const IDEMPOTENCY_EXEMPT_PATHS = [
   "/api/v1/me/identity",
   "/api/v1/auth/site",
@@ -25,13 +26,15 @@ export const IDEMPOTENCY_EXEMPT_PATHS = [
   "/api/v1/auth/sign-out",
   "/api/v1/auth/reset-link",
   "/api/v1/auth/reset",
+  "/api/v1/auth/reset-check",
   "/api/v1/auth/bootstrap",
+  "/api/v1/auth/bootstrap-check",
   "/api/v1/auth/join",
   "/api/v1/me/credentials/unprotect",
 ];
 
 // A replay stores the response body, so a route whose answer holds a secret
-// (a join or password link token) must not be remembered.
+// (a join or password link token, names behind a token) must not be remembered.
 const IDEMPOTENCY_EXEMPT_PATTERN =
   /^(\/api\/v1)?\/admin\/(events\/[^/]+\/guests\/[^/]+\/join-link|guests\/[^/]+\/password-link)$/;
 

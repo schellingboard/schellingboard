@@ -31,7 +31,7 @@ function setup(
   return { calls, onSignedIn };
 }
 
-const ada = { id: "g1", name: "Ada" };
+const ada = { id: "g1" };
 
 describe("logging in to a protected name", { tags: ["003-US4"] }, () => {
   it("offers no mailed code or reset where the server sends no mail", async () => {
@@ -46,14 +46,13 @@ describe("logging in to a protected name", { tags: ["003-US4"] }, () => {
     ).toBeNull();
   });
 
-  it("names the guest a link points at and logs in with a typed code", async () => {
+  it("logs in as the guest a link points at, naming no one", async () => {
     const { calls, onSignedIn } = setup(
       () => Response.json({ guestId: "g1" }),
       { guest: ada, initialCredential: "ABCD2345" }
     );
-    expect(screen.getByLabelText<HTMLInputElement>("Logging in as").value).toBe(
-      "Ada"
-    );
+    expect(screen.queryByLabelText("Logging in as")).toBeNull();
+    expect(screen.queryByLabelText("Email or username")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 

@@ -13,12 +13,7 @@ function setup(handler: FakeHandler) {
   const onJoined = vi.fn();
   render(
     <NoticeProvider>
-      <JoinScreen
-        calls={signInCalls(api)}
-        token="tok"
-        guests={[{ id: "g1", name: "Ada" }]}
-        onJoined={onJoined}
-      />
+      <JoinScreen calls={signInCalls(api)} token="tok" onJoined={onJoined} />
     </NoticeProvider>
   );
   return { calls, onJoined };
@@ -27,7 +22,12 @@ function setup(handler: FakeHandler) {
 describe("the join page", { tags: ["003-US6"] }, () => {
   it("exchanges the link and opens the event", async () => {
     const { calls, onJoined } = setup(() =>
-      Response.json({ guestId: "g1", eventSlug: "camp", joined: true })
+      Response.json({
+        guestId: "g1",
+        guestName: "Ada",
+        eventSlug: "camp",
+        joined: true,
+      })
     );
 
     await vi.waitFor(() => expect(onJoined).toHaveBeenCalledWith("camp"));
@@ -40,7 +40,12 @@ describe("the join page", { tags: ["003-US6"] }, () => {
 
   it("asks for a sign-in as the guest when a password was set", async () => {
     const { onJoined } = setup(() =>
-      Response.json({ guestId: "g1", eventSlug: "camp", joined: false })
+      Response.json({
+        guestId: "g1",
+        guestName: "Ada",
+        eventSlug: "camp",
+        joined: false,
+      })
     );
 
     const link = await screen.findByRole("link", { name: "Sign in as Ada" });

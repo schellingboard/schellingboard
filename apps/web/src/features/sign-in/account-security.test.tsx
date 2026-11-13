@@ -24,6 +24,7 @@ const ready = (
   over: Partial<Extract<AccountSecurityState, { status: "ready" }>> = {}
 ): AccountSecurityState => ({
   status: "ready",
+  name: "Ada",
   authProtected: true,
   username: "ada",
   hasEmail: true,
@@ -47,7 +48,7 @@ function setup(
           ...signInCalls(api),
           emailEnabled: () => Promise.resolve(emailEnabled),
         }}
-        guest={{ id: "g1", name: "Ada" }}
+        guest={{ id: "g1" }}
         reload={reload}
       />
     </NoticeProvider>
