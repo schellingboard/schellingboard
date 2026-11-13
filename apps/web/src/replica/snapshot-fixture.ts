@@ -74,6 +74,7 @@ export const snapshot: Snapshot = {
   unavailability: [
     { id: "u", eventId: "e", locationId: "r", start: iso(12), end: iso(13) },
   ],
+  labels: [],
   guests: [guest("host", false), guest("mia", true)],
   sessions: [
     {

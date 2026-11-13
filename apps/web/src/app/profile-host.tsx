@@ -23,7 +23,7 @@ import {
 } from "../features/people/profile-form";
 import { ProfilePanel } from "../features/people/profile-panel";
 import { useFormatLocale } from "../i18n/format-locale";
-import { createDirectoryQuery } from "../queries/directory";
+import { createDirectoryQuery, withLabels } from "../queries/directory";
 import { createProfileActivityQuery } from "../queries/profile-activity";
 import { blankSnapshot } from "../replica/blank";
 import { createReplicaStore } from "../replica/store";
@@ -63,7 +63,7 @@ function ProfileHost({
   depth: number;
 }) {
   const { open, close, back, setHash } = usePanel();
-  const { rows } = useProfileWalk();
+  const { rows, labels: behind } = useProfileWalk();
   const viewer = useViewer();
   const notify = useNotify();
   const [now] = useState(() => new Date());
@@ -74,9 +74,13 @@ function ProfileHost({
   useEffect(() => {
     void directory.refresh();
   }, [directory]);
-  const { status, entries } = useSyncExternalStore(
+  const { status, entries: listed } = useSyncExternalStore(
     directory.subscribe,
     directory.get
+  );
+  const entries = useMemo(
+    () => withLabels(listed, behind?.slug === slug ? behind.labels : []),
+    [listed, behind, slug]
   );
   const locale = useFormatLocale();
   const everyone = useMemo(

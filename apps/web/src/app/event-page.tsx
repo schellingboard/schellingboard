@@ -5,6 +5,7 @@ import {
   createContext,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
@@ -14,6 +15,7 @@ import { PersonCardsProvider } from "../features/people/person-cards";
 import { createDirectoryQuery } from "../queries/directory";
 import type { ReplicaStore } from "../replica/store";
 import { hardReload } from "./hard-navigate";
+import { useProfileWalk } from "./profile-walk";
 import type { AppServices } from "./services";
 import { ShellFrame } from "./shell";
 import { useEvents } from "./use-events";
@@ -58,9 +60,7 @@ export function EventLayout({
     <EventPage services={services} slug={slug}>
       {(view) => (
         <EventViewContext.Provider value={view}>
-          <EventPersonCards api={view.api} slug={slug}>
-            {children}
-          </EventPersonCards>
+          <EventPersonCards view={view}>{children}</EventPersonCards>
         </EventViewContext.Provider>
       )}
     </EventPage>
@@ -69,16 +69,22 @@ export function EventLayout({
 
 /** Hover cards from this event's people, not the site-wide list above it. */
 function EventPersonCards({
-  api,
-  slug,
+  view: { api, slug, store },
   children,
 }: {
-  api: AppServices["api"];
-  slug: string;
+  view: EventView;
   children: ReactNode;
 }) {
   const query = useMemo(() => createDirectoryQuery({ api, slug }), [api, slug]);
-  return <PersonCardsProvider query={query}>{children}</PersonCardsProvider>;
+  const labels = useSyncExternalStore(
+    store.subscribe,
+    () => store.get().labels
+  );
+  return (
+    <PersonCardsProvider query={query} labels={labels}>
+      {children}
+    </PersonCardsProvider>
+  );
 }
 
 export const Message = ({ children }: { children: ReactNode }) => (
@@ -130,6 +136,15 @@ function EventHost({
     (listener) => store?.subscribe(listener) ?? noSubscribe(),
     () => store?.get().guests ?? NO_GUESTS
   );
+  const labels = useSyncExternalStore(
+    (listener) => store?.subscribe(listener) ?? noSubscribe(),
+    () => store?.get().labels ?? NO_LABELS
+  );
+  const { setLabels } = useProfileWalk();
+  useEffect(() => {
+    setLabels({ slug, labels });
+    return () => setLabels(null);
+  }, [slug, labels, setLabels]);
 
   const verified = useSyncExternalStore(
     (listener) => store?.subscribe(listener) ?? noSubscribe(),
@@ -161,6 +176,7 @@ function EventHost({
 }
 
 const NO_GUESTS: never[] = [];
+const NO_LABELS: never[] = [];
 const noSubscribe = () => () => {};
 
 function Body({

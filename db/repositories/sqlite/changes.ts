@@ -15,6 +15,7 @@ import type {
 } from "@schellingboard/domain/change";
 import { legacyEventAudience } from "@schellingboard/domain/change";
 import type { Day, Event, SharedMoment } from "@schellingboard/domain/event";
+import type { EventLabel } from "@schellingboard/domain/event-label";
 import type { Guest } from "@schellingboard/domain/guest";
 import type {
   Location,
@@ -235,6 +236,20 @@ function recordedChangeOf(row: ChangeRow): RecordedChange {
         subjectType: "guest",
         payload: {},
       };
+    case "label.changed":
+      return {
+        ...common,
+        type: "label.changed",
+        subjectType: "label",
+        payload: row.payload as { label: EventLabel },
+      };
+    case "label.deleted":
+      return {
+        ...common,
+        type: "label.deleted",
+        subjectType: "label",
+        payload: {},
+      };
     case "meetingPoint.changed":
     case "meetingPoint.removed":
       return {
@@ -397,6 +412,8 @@ function recordedChangeOf(row: ChangeRow): RecordedChange {
 const KNOWN_TYPES: RecordedChange["type"][] = [
   "guest.changed",
   "guest.removed",
+  "label.changed",
+  "label.deleted",
   "meetingPoint.changed",
   "meetingPoint.removed",
   "meeting.changed",

@@ -45,6 +45,7 @@ it, including `version` where the row has one, so a form opened from the replica
 | Room unavailability    | `unavailability.added`, `unavailability.removed`           | event              |
 | Shared moment          | `moment.changed`, `moment.deleted` (also for a day delete) | event              |
 | Event guest (public)   | `guest.joined`, `guest.changed`, `guest.left`              | event              |
+| Attendee label         | `label.changed` (with who wears it), `label.deleted`       | insiders (0022)    |
 | Meeting                | `meeting.changed`, `meeting.deleted`                       | guests: the two    |
 | Own meeting slots      | `availability.changed`                                     | guests: the owner  |
 | Meeting point          | `meetingPoint.changed`, `meetingPoint.deleted`             | event              |

@@ -11,7 +11,7 @@ import {
 import { DirectoryScreen } from "../features/people/directory-screen";
 import { peopleLinks } from "../features/people/links";
 import { meetingsOpen } from "../features/schedule/meeting-rules";
-import { createDirectoryQuery } from "../queries/directory";
+import { createDirectoryQuery, withLabels } from "../queries/directory";
 import { toEvent } from "../replica/selectors";
 import { useScrollRestoration } from "../ui/use-scroll-restoration";
 import { useEventView } from "./event-page";
@@ -39,9 +39,13 @@ export function PeoplePage() {
   useEffect(() => {
     void directory.refresh();
   }, [directory]);
-  const { status, entries } = useSyncExternalStore(
+  const { status, entries: listed } = useSyncExternalStore(
     directory.subscribe,
     directory.get
+  );
+  const entries = useMemo(
+    () => withLabels(listed, snapshot.labels),
+    [listed, snapshot.labels]
   );
   const { panel } = usePanel();
   const formOpen = panel?.item.kind === "profile-form";

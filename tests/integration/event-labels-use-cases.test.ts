@@ -9,6 +9,7 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest } from "../helpers/factories";
 
 const ADMIN: Actor = { admin: true, guest: null };
+const NOW = new Date("2030-01-01T00:00:00.000Z");
 const NOBODY: Actor = { admin: false, guest: null };
 
 function value<T>(result: Result<T>): T {
@@ -28,16 +29,18 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const event = await createEvent();
     const people = peopleUseCases();
     const label = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
 
     expect(
-      code(await people.createLabel(NOBODY, { eventId: event.id, ...orga }))
+      code(
+        await people.createLabel(NOBODY, { eventId: event.id, ...orga }, NOW)
+      )
     ).toBe("admin.required");
     expect(
-      code(await people.updateLabel(NOBODY, { id: label.id, ...orga }))
+      code(await people.updateLabel(NOBODY, { id: label.id, ...orga }, NOW))
     ).toBe("admin.required");
-    expect(code(await people.deleteLabel(NOBODY, { id: label.id }))).toBe(
+    expect(code(await people.deleteLabel(NOBODY, { id: label.id }, NOW))).toBe(
       "admin.required"
     );
     expect(code(await people.listLabels(NOBODY, { eventId: event.id }))).toBe(
@@ -49,22 +52,30 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const event = await createEvent();
     const people = peopleUseCases();
     const first = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
-    await people.createLabel(ADMIN, {
-      eventId: event.id,
-      name: "Volunteer",
-      description: "",
-      color: "green",
-    });
+    await people.createLabel(
+      ADMIN,
+      {
+        eventId: event.id,
+        name: "Volunteer",
+        description: "",
+        color: "green",
+      },
+      NOW
+    );
 
     const edited = value(
-      await people.updateLabel(ADMIN, {
-        id: first.id,
-        name: " Orga ",
-        description: "Organizers",
-        color: "blue",
-      })
+      await people.updateLabel(
+        ADMIN,
+        {
+          id: first.id,
+          name: " Orga ",
+          description: "Organizers",
+          color: "blue",
+        },
+        NOW
+      )
     );
     expect(edited).toMatchObject({
       name: "Orga",
@@ -77,7 +88,7 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
       )
     ).toEqual(["Orga", "Volunteer"]);
 
-    value(await people.deleteLabel(ADMIN, { id: first.id }));
+    value(await people.deleteLabel(ADMIN, { id: first.id }, NOW));
     expect(
       value(await people.listLabels(ADMIN, { eventId: event.id })).map(
         (l) => l.name
@@ -91,28 +102,36 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
 
     expect(
       code(
-        await people.createLabel(ADMIN, {
-          eventId: event.id,
-          ...orga,
-          name: "  ",
-        })
+        await people.createLabel(
+          ADMIN,
+          {
+            eventId: event.id,
+            ...orga,
+            name: "  ",
+          },
+          NOW
+        )
       )
     ).toBe("label.nameRequired");
     expect(
       code(
-        await people.createLabel(ADMIN, {
-          eventId: event.id,
-          ...orga,
-          color: "#ff0000",
-        })
+        await people.createLabel(
+          ADMIN,
+          {
+            eventId: event.id,
+            ...orga,
+            color: "#ff0000",
+          },
+          NOW
+        )
       )
     ).toBe("label.colorInvalid");
     expect(
-      code(await people.createLabel(ADMIN, { eventId: "nope", ...orga }))
+      code(await people.createLabel(ADMIN, { eventId: "nope", ...orga }, NOW))
     ).toBe("event.notFound");
-    expect(code(await people.updateLabel(ADMIN, { id: "nope", ...orga }))).toBe(
-      "label.notFound"
-    );
+    expect(
+      code(await people.updateLabel(ADMIN, { id: "nope", ...orga }, NOW))
+    ).toBe("label.notFound");
   });
 
   it("gives a guest several labels and replaces them on the next save", async () => {
@@ -120,32 +139,44 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const guest = await createGuest({ eventId: event.id });
     const people = peopleUseCases();
     const a = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
     const b = value(
-      await people.createLabel(ADMIN, {
-        eventId: event.id,
-        ...orga,
-        name: "Volunteer",
-      })
+      await people.createLabel(
+        ADMIN,
+        {
+          eventId: event.id,
+          ...orga,
+          name: "Volunteer",
+        },
+        NOW
+      )
     );
 
     value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: event.id,
-        guestId: guest.id,
-        labelIds: [a.id, b.id],
-      })
+      await people.setGuestLabels(
+        ADMIN,
+        {
+          eventId: event.id,
+          guestId: guest.id,
+          labelIds: [a.id, b.id],
+        },
+        NOW
+      )
     );
     const both = value(await people.listLabels(ADMIN, { eventId: event.id }));
     expect(both.map((l) => l.guestIds)).toEqual([[guest.id], [guest.id]]);
 
     value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: event.id,
-        guestId: guest.id,
-        labelIds: [b.id],
-      })
+      await people.setGuestLabels(
+        ADMIN,
+        {
+          eventId: event.id,
+          guestId: guest.id,
+          labelIds: [b.id],
+        },
+        NOW
+      )
     );
     const one = value(await people.listLabels(ADMIN, { eventId: event.id }));
     expect(one.map((l) => l.guestIds)).toEqual([[], [guest.id]]);
@@ -158,37 +189,49 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const stranger = await createGuest();
     const people = peopleUseCases();
     const mine = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
     const theirs = value(
-      await people.createLabel(ADMIN, { eventId: other.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: other.id, ...orga }, NOW)
     );
 
     expect(
       code(
-        await people.setGuestLabels(ADMIN, {
-          eventId: event.id,
-          guestId: stranger.id,
-          labelIds: [mine.id],
-        })
+        await people.setGuestLabels(
+          ADMIN,
+          {
+            eventId: event.id,
+            guestId: stranger.id,
+            labelIds: [mine.id],
+          },
+          NOW
+        )
       )
     ).toBe("guest.notInEvent");
     expect(
       code(
-        await people.setGuestLabels(ADMIN, {
-          eventId: event.id,
-          guestId: member.id,
-          labelIds: [theirs.id],
-        })
+        await people.setGuestLabels(
+          ADMIN,
+          {
+            eventId: event.id,
+            guestId: member.id,
+            labelIds: [theirs.id],
+          },
+          NOW
+        )
       )
     ).toBe("label.notFound");
     expect(
       code(
-        await people.setGuestLabels(NOBODY, {
-          eventId: event.id,
-          guestId: member.id,
-          labelIds: [],
-        })
+        await people.setGuestLabels(
+          NOBODY,
+          {
+            eventId: event.id,
+            guestId: member.id,
+            labelIds: [],
+          },
+          NOW
+        )
       )
     ).toBe("admin.required");
   });
@@ -199,15 +242,19 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const leaving = await createGuest({ eventId: event.id });
     const people = peopleUseCases();
     const label = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
     for (const guest of [staying, leaving])
       value(
-        await people.setGuestLabels(ADMIN, {
-          eventId: event.id,
-          guestId: guest.id,
-          labelIds: [label.id],
-        })
+        await people.setGuestLabels(
+          ADMIN,
+          {
+            eventId: event.id,
+            guestId: guest.id,
+            labelIds: [label.id],
+          },
+          NOW
+        )
       );
 
     value(
@@ -237,14 +284,18 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     const guest = await createGuest({ eventId: event.id });
     const people = peopleUseCases();
     const label = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
+      await people.createLabel(ADMIN, { eventId: event.id, ...orga }, NOW)
     );
     value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: event.id,
-        guestId: guest.id,
-        labelIds: [label.id],
-      })
+      await people.setGuestLabels(
+        ADMIN,
+        {
+          eventId: event.id,
+          guestId: guest.id,
+          labelIds: [label.id],
+        },
+        NOW
+      )
     );
 
     const current = await getRepositories().guests.findById(guest.id);
@@ -265,102 +316,5 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
     expect(
       value(await people.listLabels(ADMIN, { eventId: event.id }))[0].guestIds
     ).toEqual([]);
-  });
-
-  it("shows an attendee's labels only for events the viewer is in", async () => {
-    const mine = await createEvent({ name: "Mine" });
-    const theirs = await createEvent({ name: "Theirs" });
-    const viewer = await createGuest({ eventId: mine.id });
-    const person = await createGuest({ name: "Pat", eventId: mine.id });
-    const people = peopleUseCases();
-    await getRepositories().guests.assignToEvent(theirs.id, [person.id]);
-    const here = value(
-      await people.createLabel(ADMIN, { eventId: mine.id, ...orga })
-    );
-    const there = value(
-      await people.createLabel(ADMIN, {
-        eventId: theirs.id,
-        ...orga,
-        name: "Sponsor",
-      })
-    );
-    value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: mine.id,
-        guestId: person.id,
-        labelIds: [here.id],
-      })
-    );
-    value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: theirs.id,
-        guestId: person.id,
-        labelIds: [there.id],
-      })
-    );
-    const asViewer: Actor = {
-      admin: false,
-      guest: { id: viewer.id, level: "claimed" },
-    };
-    const labelsOf = async (actor: Actor) =>
-      value(await people.listAttendees(actor, new Date())).find(
-        (a) => a.id === person.id
-      )?.labels;
-
-    expect(await labelsOf(asViewer)).toEqual([
-      {
-        id: here.id,
-        eventId: mine.id,
-        eventName: "",
-        name: "Orga team",
-        description: "Runs the event",
-        color: "red",
-      },
-    ]);
-    expect(await labelsOf(NOBODY)).toEqual([]);
-
-    await getRepositories().guests.assignToEvent(theirs.id, [viewer.id]);
-    expect((await labelsOf(asViewer))?.map((l) => l.eventName).sort()).toEqual([
-      "Mine",
-      "Theirs",
-    ]);
-    expect((await labelsOf(ADMIN))?.map((l) => l.name).sort()).toEqual([
-      "Orga team",
-      "Sponsor",
-    ]);
-  });
-
-  it("shows nothing to a protected viewer who has not verified", async () => {
-    const event = await createEvent();
-    const viewer = await createGuest({ eventId: event.id });
-    const person = await createGuest({ eventId: event.id });
-    await getRepositories().guests.setAuthProtection(viewer.id, {
-      authProtected: true,
-      passwordHash: null,
-    });
-    const people = peopleUseCases();
-    const label = value(
-      await people.createLabel(ADMIN, { eventId: event.id, ...orga })
-    );
-    value(
-      await people.setGuestLabels(ADMIN, {
-        eventId: event.id,
-        guestId: person.id,
-        labelIds: [label.id],
-      })
-    );
-
-    const attendees = (level: "claimed" | "verified") =>
-      people.listAttendees(
-        { admin: false, guest: { id: viewer.id, level } },
-        new Date()
-      );
-
-    expect(
-      value(await attendees("claimed")).find((a) => a.id === person.id)?.labels
-    ).toEqual([]);
-    expect(
-      value(await attendees("verified")).find((a) => a.id === person.id)?.labels
-    ).toHaveLength(1);
   });
 });

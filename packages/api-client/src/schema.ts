@@ -9179,26 +9179,6 @@ export interface components {
       openToMeetings: boolean;
       /** @description Taking this name asks for a password or an emailed code */
       authProtected: boolean;
-      /** @description Labels from the events the viewer is in; every event's for an admin */
-      labels: components["schemas"]["AttendeeLabel"][];
-    };
-    AttendeeLabel: {
-      id: string;
-      eventId: string;
-      /** @description Empty when the viewer is in one event only, where it is obvious */
-      eventName: string;
-      name: string;
-      description: string;
-      /** @enum {string} */
-      color:
-        | "slate"
-        | "red"
-        | "orange"
-        | "amber"
-        | "green"
-        | "teal"
-        | "blue"
-        | "violet";
     };
     ProfileActivity: {
       /** @description Sessions, at any event */
@@ -9405,6 +9385,26 @@ export interface components {
       unavailability: components["schemas"]["Unavailability"][];
       /** @description Members and session hosts */
       guests: components["schemas"]["SnapshotGuest"][];
+      /** @description The event's labels and who wears them; empty without people */
+      labels: {
+        name: string;
+        /** @default  */
+        description: string;
+        /** @enum {string} */
+        color:
+          | "slate"
+          | "red"
+          | "orange"
+          | "amber"
+          | "green"
+          | "teal"
+          | "blue"
+          | "violet";
+        id: string;
+        eventId: string;
+        /** @description Guests of the event wearing it */
+        guestIds: string[];
+      }[];
       sessions: components["schemas"]["SnapshotSession"][];
       /** @description RSVPs by session */
       counts: {
@@ -9685,6 +9685,40 @@ export interface components {
           /** @enum {string} */
           type: "guest.removed";
           guestId: string;
+        }
+      | {
+          seq: number;
+          /** @description The Idempotency-Key of your own request that made it */
+          commandKey: string | null;
+          /** @enum {string} */
+          type: "label.changed";
+          label: {
+            name: string;
+            /** @default  */
+            description: string;
+            /** @enum {string} */
+            color:
+              | "slate"
+              | "red"
+              | "orange"
+              | "amber"
+              | "green"
+              | "teal"
+              | "blue"
+              | "violet";
+            id: string;
+            eventId: string;
+            /** @description Guests of the event wearing it */
+            guestIds: string[];
+          };
+        }
+      | {
+          seq: number;
+          /** @description The Idempotency-Key of your own request that made it */
+          commandKey: string | null;
+          /** @enum {string} */
+          type: "label.deleted";
+          labelId: string;
         }
       | {
           seq: number;

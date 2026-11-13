@@ -1,4 +1,5 @@
 // @module-tag 011-US6
+import type { Snapshot } from "@schellingboard/contracts/snapshot";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,14 +22,6 @@ const person = {
   version: 1,
   isHost: true,
   openToMeetings: false,
-  labels: [] as {
-    id: string;
-    eventId: string;
-    eventName: string;
-    name: string;
-    description: string;
-    color: string;
-  }[],
   authProtected: false,
 };
 
@@ -50,15 +43,15 @@ function setup({
   labels = [],
 }: {
   hover: boolean;
-  labels?: (typeof person)["labels"];
+  labels?: Snapshot["labels"];
 }) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({ matches: hover && query === "(hover: hover)" }))
   );
-  const { query, get } = fakeApi({ ...person, labels });
+  const { query, get } = fakeApi(person);
   render(
-    <PersonCardsProvider query={query}>
+    <PersonCardsProvider query={query} labels={labels}>
       <PersonLink guestId="cy" href="/guests/cy" name="Cy" />
     </PersonCardsProvider>
   );
@@ -98,10 +91,10 @@ describe("a person's name", () => {
           {
             id: "l1",
             eventId: "e1",
-            eventName: "",
             name: "Orga team",
             description: "",
             color: "red",
+            guestIds: ["cy"],
           },
         ],
       });

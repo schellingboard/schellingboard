@@ -17,7 +17,11 @@ import {
   toMeetingPointView,
   toMeetingView,
 } from "@/server/modules/meetings/module";
-import { eventGuests, toEventGuestView } from "@/server/modules/people/module";
+import {
+  eventGuests,
+  eventLabels,
+  toEventGuestView,
+} from "@/server/modules/people/module";
 import {
   eventLoggedProposals,
   guestVotes,
@@ -37,6 +41,7 @@ type SnapshotReads = Parameters<typeof eventScheduleBySlug>[0] &
   Parameters<typeof eventMeetings>[0] &
   Parameters<typeof eventLoggedProposals>[0] &
   Parameters<typeof guestVotes>[0] &
+  Parameters<typeof eventLabels>[0] &
   Parameters<typeof newestSeq>[0];
 
 /**
@@ -98,7 +103,7 @@ async function assemble(
   );
   const viewerId = viewer.ok ? viewer.value : null;
   const eventId = schedule.event.id;
-  const [seq, sessions, locations, guests, meetings, proposals, votes] =
+  const [seq, sessions, locations, guests, meetings, proposals, votes, labels] =
     await Promise.all([
       newestSeq(q),
       eventSessions(q, eventId, viewerId),
@@ -107,6 +112,7 @@ async function assemble(
       eventMeetings(q, eventId, viewerId),
       eventLoggedProposals(q, eventId),
       viewerId ? guestVotes(q, viewerId, eventId) : [],
+      tier === "insider" ? eventLabels(q, eventId) : [],
     ]);
   return {
     seq,
@@ -120,6 +126,7 @@ async function assemble(
       ...sessions.sessions.flatMap((s) => s.hosts.map((h) => h.id)),
       ...proposals.flatMap((p) => p.hosts.map((h) => h.id)),
     ]),
+    labels,
     sessions: sessions.sessions.map(toSnapshotSessionView),
     counts: Object.fromEntries(
       sessions.sessions.map((s) => [s.id, s.numRsvps])

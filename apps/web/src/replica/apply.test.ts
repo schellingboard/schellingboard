@@ -314,4 +314,49 @@ describe("apply: own votes", () => {
     ]);
     expect(withdrawn.me?.votes).toEqual([vote("a", VoteChoice.skip)]);
   });
+
+  describe("labels", () => {
+    const label = (guestIds: string[], name = "Orga") => ({
+      id: "l",
+      eventId: "e",
+      name,
+      description: "",
+      color: "red" as const,
+      guestIds,
+    });
+    const labelChanged = (seq: number, guestIds: string[], name?: string) =>
+      ({
+        seq,
+        type: "label.changed",
+        commandKey: null,
+        label: label(guestIds, name),
+      }) as FeedMessage;
+
+    it("adds a label, then replaces it in place", () => {
+      const after = replay([
+        labelChanged(8, []),
+        labelChanged(9, ["mia"], "Crew"),
+      ]);
+
+      expect(after.labels).toEqual([label(["mia"], "Crew")]);
+    });
+
+    it("drops a deleted label", () => {
+      const after = replay([
+        labelChanged(8, []),
+        { seq: 9, type: "label.deleted", commandKey: null, labelId: "l" },
+      ]);
+
+      expect(after.labels).toEqual([]);
+    });
+
+    it("takes a guest who left the event off its labels", () => {
+      const after = replay([
+        labelChanged(8, ["mia", "hal"]),
+        { seq: 9, type: "guest.removed", commandKey: null, guestId: "mia" },
+      ]);
+
+      expect(after.labels).toEqual([label(["hal"])]);
+    });
+  });
 });

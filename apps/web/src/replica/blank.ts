@@ -41,6 +41,7 @@ export function blankSnapshot(now: string): Snapshot {
     moments: [],
     locations: [],
     unavailability: [],
+    labels: [],
     guests: [],
     sessions: [],
     counts: {},

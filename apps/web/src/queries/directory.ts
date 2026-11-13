@@ -1,5 +1,7 @@
 import type { ApiClient } from "@schellingboard/api-client";
 import type { attendeeViewSchema } from "@schellingboard/contracts/guest";
+import type { Snapshot } from "@schellingboard/contracts/snapshot";
+import type { AttendeeLabel } from "@schellingboard/domain/event-label";
 
 import { problemCode } from "../commands/problem";
 import { createObservable } from "./store";
@@ -8,7 +10,28 @@ type AttendeeView = (typeof attendeeViewSchema)["_output"];
 
 export type DirectoryEntry = Omit<AttendeeView, "profileUpdatedAt"> & {
   profileUpdatedAt: Date | null;
+  /** Filled from the replica by `withLabels`; the people list carries none. */
+  labels: AttendeeLabel[];
 };
+
+export function withLabels(
+  entries: DirectoryEntry[],
+  labels: Snapshot["labels"]
+): DirectoryEntry[] {
+  return entries.map((entry) => ({
+    ...entry,
+    labels: labels
+      .filter((l) => l.guestIds.includes(entry.id))
+      .map(({ id, eventId, name, description, color }) => ({
+        id,
+        eventId,
+        eventName: "",
+        name,
+        description,
+        color,
+      })),
+  }));
+}
 
 export type DirectoryQuery = ReturnType<typeof createDirectoryQuery>;
 
@@ -65,6 +88,7 @@ export function createDirectoryQuery({
           for (const item of data.items)
             next.push({
               ...item,
+              labels: [],
               profileUpdatedAt: item.profileUpdatedAt
                 ? new Date(item.profileUpdatedAt)
                 : null,

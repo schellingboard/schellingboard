@@ -122,13 +122,11 @@ describe("people of an event", { tags: ["023-US3"] }, () => {
     const there = await label(satellite.id, "There");
     await eventLabels.setGuestLabels(event.id, both.id, [here.id]);
     await eventLabels.setGuestLabels(satellite.id, both.id, [there.id]);
-    const res = await get(`/events/${event.slug}/people`, roles.member);
-    const { items } = (await res.json()) as {
-      items: (Person & { labels: { name: string }[] })[];
+    const res = await get(`/events/${event.slug}/snapshot`, roles.member);
+    const { labels } = (await res.json()) as {
+      labels: { name: string }[];
     };
-    expect(
-      items.find((p) => p.id === both.id)!.labels.map((l) => l.name)
-    ).toEqual(["Here"]);
+    expect(labels.map((l) => l.name)).toEqual(["Here"]);
   });
 
   it("answers an unknown event with 404 and a public event's program-only viewer with 403", async () => {

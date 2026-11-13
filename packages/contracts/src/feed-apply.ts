@@ -55,6 +55,24 @@ export function apply(replica: Snapshot, message: FeedMessage): Snapshot {
     }
     case "guest.removed":
       next.guests = next.guests.filter((g) => g.id !== message.guestId);
+      next.labels = next.labels.map((l) =>
+        l.guestIds.includes(message.guestId)
+          ? {
+              ...l,
+              guestIds: l.guestIds.filter((id) => id !== message.guestId),
+            }
+          : l
+      );
+      return next;
+    case "label.changed":
+      next.labels = next.labels.some((l) => l.id === message.label.id)
+        ? next.labels.map((l) =>
+            l.id === message.label.id ? message.label : l
+          )
+        : [...next.labels, message.label];
+      return next;
+    case "label.deleted":
+      next.labels = next.labels.filter((l) => l.id !== message.labelId);
       return next;
     case "meetingPoint.changed": {
       const { meetingPoint } = message;

@@ -857,6 +857,11 @@ export const features = {
         actor: "attendee",
         priority: "P1",
       },
+      US6: {
+        title: "Labels change live within the event",
+        actor: "attendee",
+        priority: "P2",
+      },
     },
   },
   "024": {

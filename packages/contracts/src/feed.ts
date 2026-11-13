@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { dayViewSchema, eventViewSchema, momentViewSchema } from "./event";
+import { eventLabelViewSchema } from "./event-label";
 import { unavailabilityViewSchema } from "./location";
 import { meetingPointSchema, meetingSchema } from "./meeting";
 import { snapshotProposalSchema } from "./proposal";
@@ -83,6 +84,16 @@ export const feedMessageSchema = z
       ...common,
       type: z.literal("guest.removed"),
       guestId: z.string(),
+    }),
+    z.object({
+      ...common,
+      type: z.literal("label.changed"),
+      label: eventLabelViewSchema,
+    }),
+    z.object({
+      ...common,
+      type: z.literal("label.deleted"),
+      labelId: z.string(),
     }),
     z.object({
       ...common,

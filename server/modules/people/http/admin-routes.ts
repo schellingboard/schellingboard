@@ -1,5 +1,4 @@
-import { createRoute } from "@hono/zod-openapi";
-import { z } from "@hono/zod-openapi";
+import { createRoute, z } from "@hono/zod-openapi";
 import { pageQuerySchema } from "@schellingboard/contracts/cursor-page";
 import {
   eventLabelBodySchema,
@@ -385,19 +384,21 @@ export function addAdminGuestRoutes(app: App, people: () => PeopleUseCases) {
   });
 
   app.openapi(createLabel, async (c) => {
-    const result = await people().createLabel(c.var.actor, {
-      ...c.req.valid("json"),
-      eventId: c.req.valid("param").id,
-    });
+    const result = await people().createLabel(
+      c.var.actor,
+      { ...c.req.valid("json"), eventId: c.req.valid("param").id },
+      c.var.now
+    );
     if (!result.ok) return problem(result.error);
     return c.json(result.value, 201);
   });
 
   app.openapi(updateLabel, async (c) => {
-    const result = await people().updateLabel(c.var.actor, {
-      ...c.req.valid("json"),
-      id: c.req.valid("param").id,
-    });
+    const result = await people().updateLabel(
+      c.var.actor,
+      { ...c.req.valid("json"), id: c.req.valid("param").id },
+      c.var.now
+    );
     if (!result.ok) return problem(result.error);
     return c.json(result.value, 200);
   });
@@ -405,7 +406,8 @@ export function addAdminGuestRoutes(app: App, people: () => PeopleUseCases) {
   app.openapi(deleteLabel, async (c) => {
     const result = await people().deleteLabel(
       c.var.actor,
-      c.req.valid("param")
+      c.req.valid("param"),
+      c.var.now
     );
     if (!result.ok) return problem(result.error);
     return c.body(null, 204);
@@ -413,11 +415,11 @@ export function addAdminGuestRoutes(app: App, people: () => PeopleUseCases) {
 
   app.openapi(setGuestLabels, async (c) => {
     const { id, guestId } = c.req.valid("param");
-    const result = await people().setGuestLabels(c.var.actor, {
-      ...c.req.valid("json"),
-      eventId: id,
-      guestId,
-    });
+    const result = await people().setGuestLabels(
+      c.var.actor,
+      { ...c.req.valid("json"), eventId: id, guestId },
+      c.var.now
+    );
     if (!result.ok) return problem(result.error);
     return c.json(result.value, 200);
   });

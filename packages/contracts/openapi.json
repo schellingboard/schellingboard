@@ -728,11 +728,6 @@
           "authProtected": {
             "type": "boolean",
             "description": "Taking this name asks for a password or an emailed code"
-          },
-          "labels": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/AttendeeLabel" },
-            "description": "Labels from the events the viewer is in; every event's for an admin"
           }
         },
         "required": [
@@ -749,42 +744,7 @@
           "version",
           "isHost",
           "openToMeetings",
-          "authProtected",
-          "labels"
-        ]
-      },
-      "AttendeeLabel": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "eventId": { "type": "string" },
-          "eventName": {
-            "type": "string",
-            "description": "Empty when the viewer is in one event only, where it is obvious"
-          },
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "color": {
-            "type": "string",
-            "enum": [
-              "slate",
-              "red",
-              "orange",
-              "amber",
-              "green",
-              "teal",
-              "blue",
-              "violet"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "eventId",
-          "eventName",
-          "name",
-          "description",
-          "color"
+          "authProtected"
         ]
       },
       "ProfileActivity": {
@@ -1130,6 +1090,42 @@
             "items": { "$ref": "#/components/schemas/SnapshotGuest" },
             "description": "Members and session hosts"
           },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "description": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "default": ""
+                },
+                "color": {
+                  "type": "string",
+                  "enum": [
+                    "slate",
+                    "red",
+                    "orange",
+                    "amber",
+                    "green",
+                    "teal",
+                    "blue",
+                    "violet"
+                  ]
+                },
+                "id": { "type": "string" },
+                "eventId": { "type": "string" },
+                "guestIds": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "description": "Guests of the event wearing it"
+                }
+              },
+              "required": ["name", "color", "id", "eventId", "guestIds"]
+            },
+            "description": "The event's labels and who wears them; empty without people"
+          },
           "sessions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/SnapshotSession" }
@@ -1253,6 +1249,7 @@
           "locations",
           "unavailability",
           "guests",
+          "labels",
           "sessions",
           "counts",
           "proposals",
@@ -1683,6 +1680,63 @@
               "guestId": { "type": "string" }
             },
             "required": ["seq", "commandKey", "type", "guestId"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": { "type": "integer" },
+              "commandKey": {
+                "type": ["string", "null"],
+                "description": "The Idempotency-Key of your own request that made it"
+              },
+              "type": { "type": "string", "enum": ["label.changed"] },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "default": ""
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "slate",
+                      "red",
+                      "orange",
+                      "amber",
+                      "green",
+                      "teal",
+                      "blue",
+                      "violet"
+                    ]
+                  },
+                  "id": { "type": "string" },
+                  "eventId": { "type": "string" },
+                  "guestIds": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Guests of the event wearing it"
+                  }
+                },
+                "required": ["name", "color", "id", "eventId", "guestIds"]
+              }
+            },
+            "required": ["seq", "commandKey", "type", "label"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "seq": { "type": "integer" },
+              "commandKey": {
+                "type": ["string", "null"],
+                "description": "The Idempotency-Key of your own request that made it"
+              },
+              "type": { "type": "string", "enum": ["label.deleted"] },
+              "labelId": { "type": "string" }
+            },
+            "required": ["seq", "commandKey", "type", "labelId"]
           },
           {
             "type": "object",

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fakeApi, problem } from "../commands/fake-api";
-import { createDirectoryQuery } from "./directory";
+import { createDirectoryQuery, withLabels } from "./directory";
 
 const item = (id: string, profileUpdatedAt: string | null = null) => ({
   id,
@@ -18,7 +18,6 @@ const item = (id: string, profileUpdatedAt: string | null = null) => ({
   version: 1,
   isHost: false,
   openToMeetings: false,
-  labels: [],
   authProtected: false,
 });
 
@@ -78,5 +77,39 @@ describe("the people directory query", () => {
       code: "server.error",
     });
     expect(query.get().entries).toHaveLength(1);
+  });
+});
+
+describe("withLabels", () => {
+  it("gives each person the replica's labels they wear", () => {
+    const person = (id: string) => ({
+      ...item(id),
+      profileUpdatedAt: null,
+      labels: [],
+    });
+    const labels = [
+      {
+        id: "l",
+        eventId: "e",
+        name: "Orga",
+        description: "Runs it",
+        color: "red" as const,
+        guestIds: ["a"],
+      },
+    ];
+
+    const [a, b] = withLabels([person("a"), person("b")], labels);
+
+    expect(a.labels).toEqual([
+      {
+        id: "l",
+        eventId: "e",
+        eventName: "",
+        name: "Orga",
+        description: "Runs it",
+        color: "red",
+      },
+    ]);
+    expect(b.labels).toEqual([]);
   });
 });

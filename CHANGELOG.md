@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   first action such as Add Proposal opens the login page, then returns you to the same page.
 - **Calmer shared moments in dark mode**: their stripes on the schedule grid are fainter, so they no
   longer draw the eye away from the sessions.
+- **Label changes appear without reloading**
+  ([#629](https://github.com/schellingboard/schellingboard/issues/629)): badges and filters follow
+  an organizer's edits live.
 
 ### Fixed
 

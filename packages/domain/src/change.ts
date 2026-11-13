@@ -5,6 +5,7 @@ import {
   type SharedMoment,
   withoutSecrets,
 } from "./event";
+import type { EventLabel } from "./event-label";
 import type { Guest } from "./guest";
 import type { Location, LocationUnavailability } from "./location";
 import type { Meeting, MeetingPoint } from "./meeting";
@@ -168,6 +169,19 @@ export type GuestRemoved = ChangeOf<
   Record<string, never>
 >;
 
+/** A label made, edited, or worn by different guests; carries who wears it. */
+export type LabelChanged = ChangeOf<
+  "label.changed",
+  "label",
+  { label: EventLabel }
+>;
+
+export type LabelDeleted = ChangeOf<
+  "label.deleted",
+  "label",
+  Record<string, never>
+>;
+
 export type MeetingPointChanged = ChangeOf<
   "meetingPoint.changed",
   "meetingPoint",
@@ -291,6 +305,8 @@ export type Change =
   | CommentCreated
   | GuestChanged
   | GuestRemoved
+  | LabelChanged
+  | LabelDeleted
   | MeetingPointChanged
   | MeetingPointRemoved
   | MeetingChanged
@@ -361,6 +377,8 @@ export function audienceOf(change: Change): Audience {
       return { kind: "program" };
     case "guest.changed":
     case "guest.removed":
+    case "label.changed":
+    case "label.deleted":
       return { kind: "insiders" };
     case "meeting.changed":
     case "meeting.deleted":
@@ -863,6 +881,34 @@ export const changes = {
       type: "guest.removed",
       subjectType: "guest",
       subjectId: guestId,
+      eventId,
+      actor,
+      occurredAt: at,
+      payload: {},
+    };
+  },
+
+  labelChanged(label: EventLabel, { actor, at }: ChangeContext): LabelChanged {
+    return {
+      type: "label.changed",
+      subjectType: "label",
+      subjectId: label.id,
+      eventId: label.eventId,
+      actor,
+      occurredAt: at,
+      payload: { label },
+    };
+  },
+
+  labelDeleted(
+    labelId: string,
+    eventId: string,
+    { actor, at }: ChangeContext
+  ): LabelDeleted {
+    return {
+      type: "label.deleted",
+      subjectType: "label",
+      subjectId: labelId,
       eventId,
       actor,
       occurredAt: at,

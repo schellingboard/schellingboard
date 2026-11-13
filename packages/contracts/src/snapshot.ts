@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { dayViewSchema, eventViewSchema, momentViewSchema } from "./event";
+import { eventLabelViewSchema } from "./event-label";
 import { locationViewSchema, unavailabilityViewSchema } from "./location";
 import { meetingPointSchema, meetingSchema } from "./meeting";
 import { snapshotProposalSchema } from "./proposal";
@@ -45,6 +46,9 @@ export const snapshotSchema = z
     locations: z.array(snapshotLocationSchema),
     unavailability: z.array(unavailabilityViewSchema),
     guests: z.array(snapshotGuestSchema).describe("Members and session hosts"),
+    labels: z
+      .array(eventLabelViewSchema)
+      .describe("The event's labels and who wears them; empty without people"),
     sessions: z.array(snapshotSessionSchema),
     counts: z.record(z.string(), z.number().int()).describe("RSVPs by session"),
     proposals: z

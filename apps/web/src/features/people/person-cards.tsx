@@ -1,28 +1,40 @@
+import type { Snapshot } from "@schellingboard/contracts/snapshot";
 import {
   createContext,
   type ReactNode,
   useContext,
+  useMemo,
   useSyncExternalStore,
 } from "react";
 
-import type { DirectoryEntry, DirectoryQuery } from "../../queries/directory";
+import {
+  type DirectoryEntry,
+  type DirectoryQuery,
+  withLabels,
+} from "../../queries/directory";
 
-const PersonCardsContext = createContext<DirectoryQuery | null>(null);
+type PersonCards = { query: DirectoryQuery; labels: Snapshot["labels"] };
+
+const PersonCardsContext = createContext<PersonCards | null>(null);
 
 export function PersonCardsProvider({
   query,
+  labels = NO_LABELS,
   children,
 }: {
   query: DirectoryQuery;
+  labels?: Snapshot["labels"];
   children: ReactNode;
 }) {
+  const value = useMemo(() => ({ query, labels }), [query, labels]);
   return (
-    <PersonCardsContext.Provider value={query}>
+    <PersonCardsContext.Provider value={value}>
       {children}
     </PersonCardsContext.Provider>
   );
 }
 
+const NO_LABELS: Snapshot["labels"] = [];
 const NEVER = { subscribe: () => () => {}, get: () => null };
 const RETRY_AFTER_MS = 30_000;
 
@@ -43,12 +55,14 @@ export function usePersonEntry(guestId: string): {
   entry: DirectoryEntry | undefined;
   load: (() => void) | null;
 } {
-  const query = useContext(PersonCardsContext);
+  const cards = useContext(PersonCardsContext);
+  const query = cards?.query;
   const source = query ?? NEVER;
   const state = useSyncExternalStore(source.subscribe, source.get);
-  if (!query || !state) return { entry: undefined, load: null };
+  if (!cards || !query || !state) return { entry: undefined, load: null };
+  const found = indexOf(state.entries).get(guestId);
   return {
-    entry: indexOf(state.entries).get(guestId),
+    entry: found && withLabels([found], cards.labels)[0],
     load: () => {
       const retry =
         state.status === "error" &&

@@ -70,6 +70,14 @@ export function project(
       };
     case "guest.removed":
       return { ...common, type: change.type, guestId: change.subjectId };
+    case "label.changed":
+      return {
+        ...common,
+        type: change.type,
+        label: change.payload.label,
+      };
+    case "label.deleted":
+      return { ...common, type: change.type, labelId: change.subjectId };
     case "meetingPoint.changed":
       return {
         ...common,

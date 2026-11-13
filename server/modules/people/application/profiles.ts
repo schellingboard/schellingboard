@@ -1,4 +1,3 @@
-import type { AttendeeLabel } from "@schellingboard/domain/event-label";
 import {
   type Attendee,
   type CompleteGuest,
@@ -59,43 +58,10 @@ export const listEventProfiles =
     return ok(await repos.guests.listProfilesByEvent(eventId));
   };
 
-export type LabelledAttendee = Attendee & { labels: AttendeeLabel[] };
-
 export const listAttendees =
   ({ repos }: PeopleDeps) =>
-  async (actor: Actor, now: Date): Promise<Result<LabelledAttendee[]>> => {
-    const [attendees, labels, events] = await Promise.all([
-      repos.guests.listAttendees(now),
-      repos.eventLabels.listAll(),
-      repos.events.list(),
-    ]);
-    const viewer = actor.admin ? null : await actingGuest(actor, repos.guests);
-    const viewerEvents = viewer?.ok
-      ? ((await repos.guests.listEventsByGuests([viewer.value])).get(
-          viewer.value
-        ) ?? [])
-      : [];
-    const visible = labels.filter(
-      (l) => actor.admin || viewerEvents.some((e) => e.id === l.eventId)
-    );
-    const eventName = new Map(events.map((e) => [e.id, e.name]));
-    const named = actor.admin || viewerEvents.length > 1;
-    return ok(
-      attendees.map((a) => ({
-        ...a,
-        labels: visible
-          .filter((l) => l.guestIds.includes(a.id))
-          .map(({ id, eventId, name, description, color }) => ({
-            id,
-            eventId,
-            eventName: named ? (eventName.get(eventId) ?? "") : "",
-            name,
-            description,
-            color,
-          })),
-      }))
-    );
-  };
+  async (_actor: Actor, now: Date): Promise<Result<Attendee[]>> =>
+    ok(await repos.guests.listAttendees(now));
 
 export interface EventPeopleScope {
   eventSlug: string;
@@ -122,31 +88,14 @@ export const listEventPeople =
     _actor: Actor,
     { eventSlug, readableEventIds }: EventPeopleScope,
     now: Date
-  ): Promise<Result<LabelledAttendee[]>> => {
+  ): Promise<Result<Attendee[]>> => {
     const event = await memberOf(repos, eventSlug);
     if (!event.ok) return event;
-    const eventId = event.value.id;
-    const [attendees, eventLabels] = await Promise.all([
-      repos.guests.listAttendees(now, {
-        eventId,
-        readableEventIds: [...readableEventIds],
-      }),
-      repos.eventLabels.listByEvent(eventId),
-    ]);
     return ok(
-      attendees.map((a) => ({
-        ...a,
-        labels: eventLabels
-          .filter((l) => l.guestIds.includes(a.id))
-          .map(({ id, name, description, color }) => ({
-            id,
-            eventId,
-            eventName: "",
-            name,
-            description,
-            color,
-          })),
-      }))
+      await repos.guests.listAttendees(now, {
+        eventId: event.value.id,
+        readableEventIds: [...readableEventIds],
+      })
     );
   };
 

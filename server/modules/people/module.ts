@@ -10,7 +10,7 @@ export { addPeopleRoutes } from "./http/routes";
 export { addAuthRoutes } from "./http/auth-routes";
 export { addCredentialRoutes } from "./http/credentials-routes";
 export { addAdminGuestRoutes } from "./http/admin-routes";
-export { eventGuests } from "./application/snapshot";
+export { eventGuests, eventLabels } from "./application/snapshot";
 export { toEventGuestView } from "./http/view";
 export {
   allGuests,
