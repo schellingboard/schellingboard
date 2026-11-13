@@ -271,8 +271,6 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
             labels: [
               {
                 id: "l1",
-                eventId: "e1",
-                eventName: "",
                 name: "Orga team",
                 description: "Runs the event",
                 color: "red",
@@ -292,15 +290,13 @@ describe("attendee labels", { tags: ["011-US7"] }, () => {
 });
 
 describe("filtering by label", { tags: ["011-US7"] }, () => {
-  const label = (id: string, name: string, eventName: string) => ({
-    id,
-    eventId: `e-${eventName}`,
-    eventName,
-    name,
+  const volunteer = {
+    id: "l1",
+    eventId: "e1",
+    name: "Volunteer",
     description: "",
     color: "green" as const,
-  });
-  const volunteer = label("l1", "Volunteer", "");
+  };
   const labelled = [
     entry("Al", { labels: [volunteer] }),
     entry("Bo"),
@@ -334,25 +330,6 @@ describe("filtering by label", { tags: ["011-US7"] }, () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  it("names the event of a label, so equal names stay apart", async () => {
-    render(
-      <Harness
-        entries={[
-          entry("Al", { labels: [label("l1", "Crew", "Camp")] }),
-          entry("Bo", { labels: [label("l2", "Crew", "Summit")] }),
-        ]}
-      />
-    );
-
-    await userEvent.click(picker());
-    await userEvent.click(
-      screen.getByRole("option", { name: "Crew (Summit)" })
-    );
-
-    expect(screen.getByTestId("url").textContent).toBe("labels=l2");
-    expect(screen.queryByRole("link", { name: /^Al/ })).toBeNull();
-  });
-
   it("offers no label filter when nobody has a label", () => {
     render(<Harness />);
 
@@ -363,32 +340,29 @@ describe("filtering by label", { tags: ["011-US7"] }, () => {
 });
 
 describe("attendee label tooltips", { tags: ["011-US7"] }, () => {
-  const label = (eventName: string, description: string) => ({
+  const label = (description: string) => ({
     id: "l1",
     eventId: "e1",
-    eventName,
     name: "Sponsor",
     description,
     color: "violet" as const,
   });
-  const hover = async (eventName: string, description: string) => {
+  const hover = async (description: string) => {
     render(
-      <Harness
-        entries={[entry("Al", { labels: [label(eventName, description)] })]}
-      />
+      <Harness entries={[entry("Al", { labels: [label(description)] })]} />
     );
     await userEvent.hover(
       within(screen.getByRole("link", { name: /^Al/ })).getByText("Sponsor")
     );
   };
 
-  it("names the event and the meaning", async () => {
-    await hover("Camp", "Pays the venue");
-    expect(await screen.findByText("Camp · Pays the venue")).toBeTruthy();
+  it("shows the meaning", async () => {
+    await hover("Pays the venue");
+    expect(await screen.findByText("Pays the venue")).toBeTruthy();
   });
 
   it("shows no tooltip when there is nothing to say", async () => {
-    await hover("", "");
+    await hover("");
     await new Promise((r) => setTimeout(r, 700));
     expect(screen.queryByRole("tooltip")).toBeNull();
   });

@@ -98,7 +98,6 @@ describe("the label filter", { tags: ["011-US7"] }, () => {
   const crew = {
     id: "l1",
     eventId: "e1",
-    eventName: "",
     name: "Crew",
     description: "",
     color: "red" as const,

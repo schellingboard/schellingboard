@@ -10,20 +10,19 @@ export function AttendeeLabels({
   /** Not inside a link: a tappable badge is a button. */
   tappable?: boolean;
 }) {
-  return labels.map((label) => {
-    const hint = [label.eventName, label.description]
-      .filter(Boolean)
-      .join(" · ");
-    return (
-      <Tooltip
-        key={label.id}
-        as="span"
-        toggleable={tappable}
-        content={hint ? <p className="p-2 text-sm">{hint}</p> : undefined}
-        triggerClassName="flex max-w-full"
-      >
-        <LabelBadge name={label.name} color={label.color} />
-      </Tooltip>
-    );
-  });
+  return labels.map((label) => (
+    <Tooltip
+      key={label.id}
+      as="span"
+      toggleable={tappable}
+      content={
+        label.description ? (
+          <p className="p-2 text-sm">{label.description}</p>
+        ) : undefined
+      }
+      triggerClassName="flex max-w-full"
+    >
+      <LabelBadge name={label.name} color={label.color} />
+    </Tooltip>
+  ));
 }

@@ -64,8 +64,6 @@ const cards = cardsFrom(
       labels: [
         {
           id: "l1",
-          eventId: "e1",
-          eventName: "Camp",
           name: "Volunteer",
           description: "Helps on site",
           color: "green",

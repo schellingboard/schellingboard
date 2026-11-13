@@ -399,10 +399,6 @@ msgstr ""
 msgid "{n, plural, one {Votes per voter, # voter} other {Votes per voter, # voters}}"
 msgstr ""
 
-#: src/features/people/label-menu.tsx
-msgid "{name} ({event})"
-msgstr ""
-
 #: src/features/sessions/session-form.tsx
 msgid "{name} (max {max})"
 msgstr ""

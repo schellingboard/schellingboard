@@ -103,8 +103,6 @@ describe("withLabels", () => {
     expect(a.labels).toEqual([
       {
         id: "l",
-        eventId: "e",
-        eventName: "",
         name: "Orga",
         description: "Runs it",
         color: "red",
