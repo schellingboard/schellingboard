@@ -310,6 +310,25 @@ describe("/api/v1 profiles", () => {
   );
 
   it(
+    "reads the caller's own profile, and refuses nobody as a problem",
+    { tags: ["011-US1"] },
+    async () => {
+      const ada = await createGuest({ name: "Ada" });
+      await createGuest({ name: "Bea" });
+
+      const own = await call("GET", "/me/profile", { cookie: asGuest(ada.id) });
+      expect(own.status).toBe(200);
+      const body = (await own.json()) as object;
+      expect(body).toMatchObject({ id: ada.id, name: "Ada", version: 1 });
+      expect(body).not.toHaveProperty("isHost");
+
+      const refused = await call("GET", "/me/profile");
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({ code: "guest.unselected" });
+    }
+  );
+
+  it(
     "uploads a photo as multipart, replays a byte-identical retry, and removes it",
     { tags: ["011-US2", "019-US2"] },
     async () => {

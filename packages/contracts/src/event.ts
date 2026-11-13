@@ -116,8 +116,18 @@ export const eventPhasesUpdateBodySchema = eventPhasesBodySchema.extend({
   expectedVersion,
 });
 
+const listedEventSchema = eventViewSchema
+  .extend({
+    access: z
+      .enum(["program", "insider"])
+      .describe(
+        "What the viewer reads of this event: the program only, or the people too"
+      ),
+  })
+  .meta({ id: "ListedEvent" });
+
 export const eventListSchema = z.object({
-  events: z.array(eventViewSchema),
+  events: z.array(listedEventSchema),
   now: instant.describe("The server's clock, the dev fake clock included"),
 });
 

@@ -143,6 +143,17 @@ const getProfileActivity = createRoute({
   },
 });
 
+const getMyProfile = createRoute({
+  method: "get",
+  path: "/me/profile",
+  tags: ["people"],
+  description: "The acting guest's own public profile, for the edit form.",
+  responses: {
+    200: json(publicProfileSchema, "The public profile"),
+    ...problemDefault,
+  },
+});
+
 const updateMyProfile = createRoute({
   method: "put",
   path: "/me/profile",
@@ -260,6 +271,12 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
       { guestId: result.value.guestId, locale: result.value.locale },
       200
     );
+  });
+
+  app.openapi(getMyProfile, async (c) => {
+    const result = await people().getMyProfile(c.var.actor);
+    if (!result.ok) return problem(result.error);
+    return c.json(toProfileView(result.value), 200);
   });
 
   app.openapi(updateMyLocale, async (c) => {

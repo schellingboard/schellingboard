@@ -83,10 +83,19 @@ export function eventAccessOf(req: Request) {
 export const eventAccess = (req: Request, event: StoredEvent) =>
   eventAccessOf(req)(event);
 
-export async function readableEventIds(req: Request): Promise<Set<string>> {
+/** The tier of every event the request may read at all. */
+export async function readableEventAccess(
+  req: Request
+): Promise<Map<string, Exclude<EventAccess, "none">>> {
   const accessOf = eventAccessOf(req);
-  const ids = new Set<string>();
-  for (const event of await getRepositories().events.list())
-    if ((await accessOf(event)) !== "none") ids.add(event.id);
-  return ids;
+  const tiers = new Map<string, Exclude<EventAccess, "none">>();
+  for (const event of await getRepositories().events.list()) {
+    const access = await accessOf(event);
+    if (access !== "none") tiers.set(event.id, access);
+  }
+  return tiers;
+}
+
+export async function readableEventIds(req: Request): Promise<Set<string>> {
+  return new Set((await readableEventAccess(req)).keys());
 }

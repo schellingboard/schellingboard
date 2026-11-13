@@ -15,7 +15,7 @@ import {
 } from "@schellingboard/contracts/event";
 import { z } from "zod";
 
-import { readableEventIds } from "@/server/http/event-access";
+import { readableEventAccess } from "@/server/http/event-access";
 import { idempotencyHeaders } from "@/server/http/idempotency";
 import {
   problem,
@@ -212,10 +212,13 @@ export function addEventReadRoutes(app: App, events: () => EventUseCases) {
   app.openapi(listEvents, async (c) => {
     const result = await events().listEvents();
     if (!result.ok) return problem(result.error);
-    const readable = await readableEventIds(c.req.raw);
+    const tiers = await readableEventAccess(c.req.raw);
     return c.json(
       {
-        events: result.value.filter((e) => readable.has(e.id)).map(toEventView),
+        events: result.value.flatMap((e) => {
+          const access = tiers.get(e.id);
+          return access ? [{ ...toEventView(e), access }] : [];
+        }),
         now: c.var.now.toISOString(),
       },
       200

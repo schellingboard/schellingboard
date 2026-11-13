@@ -856,6 +856,106 @@
         },
         "required": ["id", "type", "text", "url", "createdAt", "readAt"]
       },
+      "ListedEvent": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "website": { "type": "string" },
+          "proposalHelp": {
+            "type": "string",
+            "description": "Empty means the default text applies"
+          },
+          "timezone": { "type": "string" },
+          "maxSessionDuration": { "type": "integer" },
+          "breakMinutes": { "type": "integer" },
+          "breakPlacement": { "type": "string", "enum": ["before", "after"] },
+          "slotIncrementMinutes": { "type": "integer" },
+          "rsvpCapacityHardLimit": { "type": "boolean" },
+          "icon": { "type": ["string", "null"] },
+          "proxyJoins": { "type": "boolean" },
+          "identityMode": { "type": "string", "enum": ["open", "verified"] },
+          "readAccess": {
+            "type": "string",
+            "enum": ["public", "link", "participants"]
+          },
+          "meetingsEnabled": { "type": "boolean" },
+          "maxOpenMeetingRequests": { "type": "integer" },
+          "firstDayStart": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "lastDayStart": { "type": ["string", "null"], "format": "date-time" },
+          "proposalPhaseStart": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "proposalPhaseEnd": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "votingPhaseStart": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "votingPhaseEnd": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "schedulingPhaseStart": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "schedulingPhaseEnd": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "null clears it"
+          },
+          "version": { "type": "integer" },
+          "access": {
+            "type": "string",
+            "enum": ["program", "insider"],
+            "description": "What the viewer reads of this event: the program only, or the people too"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "website",
+          "proposalHelp",
+          "timezone",
+          "maxSessionDuration",
+          "breakMinutes",
+          "breakPlacement",
+          "slotIncrementMinutes",
+          "rsvpCapacityHardLimit",
+          "icon",
+          "proxyJoins",
+          "identityMode",
+          "readAccess",
+          "meetingsEnabled",
+          "maxOpenMeetingRequests",
+          "firstDayStart",
+          "lastDayStart",
+          "proposalPhaseStart",
+          "proposalPhaseEnd",
+          "votingPhaseStart",
+          "votingPhaseEnd",
+          "schedulingPhaseStart",
+          "schedulingPhaseEnd",
+          "version",
+          "access"
+        ]
+      },
       "Event": {
         "type": "object",
         "properties": {
@@ -5805,6 +5905,169 @@
         "security": [{ "siteAuth": [] }]
       }
     },
+    "/api/v1/me/profile": {
+      "get": {
+        "tags": ["people"],
+        "description": "The acting guest's own public profile, for the edit form.",
+        "responses": {
+          "200": {
+            "description": "The public profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicProfile" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "siteAuth": [] }]
+      },
+      "put": {
+        "tags": ["people"],
+        "description": "Replaces the acting guest's public profile; the photo is kept (see /me/avatar).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Retries with the same key get the first response (24 h)"
+            },
+            "required": false,
+            "description": "Retries with the same key get the first response (24 h)",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "aboutMe": { "type": ["string", "null"], "default": null },
+                  "pronouns": { "type": ["string", "null"], "default": null },
+                  "basedIn": {
+                    "type": ["string", "null"],
+                    "maxLength": 100,
+                    "default": null
+                  },
+                  "prompts": {
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "answer": { "type": "string", "maxLength": 500 }
+                      },
+                      "required": ["prompt", "answer"]
+                    },
+                    "default": null
+                  },
+                  "languages": {
+                    "type": ["array", "null"],
+                    "items": { "type": "string", "maxLength": 50 },
+                    "default": null
+                  },
+                  "contacts": {
+                    "type": ["array", "null"],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "email",
+                            "phone",
+                            "whatsapp",
+                            "signal",
+                            "telegram",
+                            "discord",
+                            "website",
+                            "other"
+                          ]
+                        },
+                        "label": { "type": "string", "maxLength": 40 },
+                        "value": { "type": "string", "maxLength": 200 }
+                      },
+                      "required": ["type", "value"]
+                    },
+                    "default": null
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "description": "The version the edit was made from; a later change refuses it with `<subject>.versionConflict`"
+                  }
+                },
+                "required": ["name", "expectedVersion"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicProfile" }
+              }
+            }
+          },
+          "409": {
+            "description": "A conflict; `<subject>.versionConflict`, with `current`, when the subject changed since `expectedVersion`",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "type": "string" },
+                    "title": { "type": "string" },
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "detail": { "type": "string" },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": { "type": "string" },
+                          "message": { "type": "string" }
+                        },
+                        "required": ["path", "message"]
+                      }
+                    },
+                    "current": { "$ref": "#/components/schemas/PublicProfile" }
+                  },
+                  "required": ["type", "title", "status", "code"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "siteAuth": [] }]
+      }
+    },
     "/api/v1/me/locale": {
       "put": {
         "tags": ["people"],
@@ -6190,146 +6453,6 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ProfileActivity" }
-              }
-            }
-          },
-          "default": {
-            "description": "Problem details (RFC 9457); clients branch on `code`",
-            "content": {
-              "application/problem+json": {
-                "schema": { "$ref": "#/components/schemas/Problem" }
-              }
-            }
-          }
-        },
-        "security": [{ "siteAuth": [] }]
-      }
-    },
-    "/api/v1/me/profile": {
-      "put": {
-        "tags": ["people"],
-        "description": "Replaces the acting guest's public profile; the photo is kept (see /me/avatar).",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 255,
-              "description": "Retries with the same key get the first response (24 h)"
-            },
-            "required": false,
-            "description": "Retries with the same key get the first response (24 h)",
-            "name": "idempotency-key",
-            "in": "header"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": { "type": "string", "minLength": 1 },
-                  "aboutMe": { "type": ["string", "null"], "default": null },
-                  "pronouns": { "type": ["string", "null"], "default": null },
-                  "basedIn": {
-                    "type": ["string", "null"],
-                    "maxLength": 100,
-                    "default": null
-                  },
-                  "prompts": {
-                    "type": ["array", "null"],
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "prompt": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 100
-                        },
-                        "answer": { "type": "string", "maxLength": 500 }
-                      },
-                      "required": ["prompt", "answer"]
-                    },
-                    "default": null
-                  },
-                  "languages": {
-                    "type": ["array", "null"],
-                    "items": { "type": "string", "maxLength": 50 },
-                    "default": null
-                  },
-                  "contacts": {
-                    "type": ["array", "null"],
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "enum": [
-                            "email",
-                            "phone",
-                            "whatsapp",
-                            "signal",
-                            "telegram",
-                            "discord",
-                            "website",
-                            "other"
-                          ]
-                        },
-                        "label": { "type": "string", "maxLength": 40 },
-                        "value": { "type": "string", "maxLength": 200 }
-                      },
-                      "required": ["type", "value"]
-                    },
-                    "default": null
-                  },
-                  "expectedVersion": {
-                    "type": "integer",
-                    "description": "The version the edit was made from; a later change refuses it with `<subject>.versionConflict`"
-                  }
-                },
-                "required": ["name", "expectedVersion"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The saved profile",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/PublicProfile" }
-              }
-            }
-          },
-          "409": {
-            "description": "A conflict; `<subject>.versionConflict`, with `current`, when the subject changed since `expectedVersion`",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "type": { "type": "string" },
-                    "title": { "type": "string" },
-                    "status": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "detail": { "type": "string" },
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "path": { "type": "string" },
-                          "message": { "type": "string" }
-                        },
-                        "required": ["path", "message"]
-                      }
-                    },
-                    "current": { "$ref": "#/components/schemas/PublicProfile" }
-                  },
-                  "required": ["type", "title", "status", "code"]
-                }
               }
             }
           },
@@ -7973,7 +8096,7 @@
                   "properties": {
                     "events": {
                       "type": "array",
-                      "items": { "$ref": "#/components/schemas/Event" }
+                      "items": { "$ref": "#/components/schemas/ListedEvent" }
                     },
                     "now": {
                       "type": "string",

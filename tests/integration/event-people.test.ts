@@ -193,3 +193,39 @@ describe("people of an event", { tags: ["023-US3"] }, () => {
     );
   });
 });
+
+describe("the tier on the event list", { tags: ["023-US3"] }, () => {
+  type Listed = { slug: string; access: string };
+  const tiers = async (cookie: string) => {
+    const res = await get("/events", cookie);
+    const { events } = (await res.json()) as { events: Listed[] };
+    return Object.fromEntries(events.map((e) => [e.slug, e.access]));
+  };
+
+  it("names a public event's program tier to a viewer who is no member", async () => {
+    const { event, roles } = await world();
+    const open = await createEvent({
+      name: "Open Day",
+      identityMode: "verified",
+    });
+    expect(await tiers(roles.outsider)).toEqual({ [open.slug]: "program" });
+    expect(await tiers(roles.program)).toEqual({
+      [open.slug]: "program",
+      [event.slug]: "program",
+    });
+  });
+
+  it.each(["member", "host", "admin"] as const)(
+    "names the insider tier to %s",
+    async (role) => {
+      const { event, roles } = await world();
+      const open = await createEvent({
+        name: "Open Day",
+        identityMode: "verified",
+      });
+      const listed = await tiers(roles[role]);
+      expect(listed[event.slug]).toBe("insider");
+      expect(listed[open.slug]).toBe(role === "admin" ? "insider" : "program");
+    }
+  );
+});

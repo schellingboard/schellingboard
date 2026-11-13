@@ -46,8 +46,14 @@ export async function open({
     if (call.path === "/api/v1/events")
       return Response.json({
         events: [
-          { ...snapshot.event },
-          { ...snapshot.event, id: "e2", slug: "other", name: "Other con" },
+          { ...snapshot.event, access: "insider" },
+          {
+            ...snapshot.event,
+            id: "e2",
+            slug: "other",
+            name: "Other con",
+            access: "insider",
+          },
         ],
         now: running.now,
       });

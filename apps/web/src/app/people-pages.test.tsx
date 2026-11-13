@@ -52,6 +52,8 @@ const answers = (call: FakeCall): Response | undefined => {
     return Response.json({ options: [] });
   if (call.path.endsWith("/comments"))
     return Response.json({ items: [], nextCursor: null });
+  if (call.method === "GET" && call.path === "/api/v1/me/profile")
+    return Response.json(everyone[0]);
   if (call.method === "PUT" && call.path === "/api/v1/me/profile")
     return Response.json({ ...everyone[0], version: 3 });
   return undefined;
@@ -259,6 +261,32 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
     expect(router.history.location.search).toBe("?q=bo");
   });
 
+  it("sends the old directory address to the first event whose people the viewer can read", async () => {
+    const { router } = await open({
+      handler: (call) =>
+        call.path === "/api/v1/events"
+          ? Response.json({
+              events: [
+                { ...running.event, access: "program" },
+                {
+                  ...running.event,
+                  id: "e2",
+                  slug: "other",
+                  access: "insider",
+                },
+              ],
+              now: running.now,
+            })
+          : answers(call),
+      path: "/guests",
+      identity: "al",
+    });
+
+    await waitFor(() =>
+      expect(router.history.location.pathname).toBe("/other/people")
+    );
+  });
+
   it("sends the old profile address to that profile in the first event", async () => {
     const { router } = await open({
       handler: answers,
@@ -291,6 +319,24 @@ describe("the edit-profile page", { tags: ["011-US1"] }, () => {
     expect(await screen.findByText(/This name is protected/)).toBeTruthy();
   });
 
+  it("says the profile was not found when it cannot be read", async () => {
+    await open({
+      handler: (call) =>
+        call.method === "GET" && call.path === "/api/v1/me/profile"
+          ? Response.json(
+              { code: "profile.notFound", title: "Profile not found" },
+              { status: 404 }
+            )
+          : answers(call),
+      path: "/guests/edit",
+      identity: "al",
+    });
+
+    expect(
+      await screen.findByText(/Profile not found, please log in/)
+    ).toBeTruthy();
+  });
+
   it("saves the viewer's own profile in the panel and returns to the directory", async () => {
     const { calls, router } = await open({
       handler: answers,
@@ -314,7 +360,11 @@ describe("the edit-profile page", { tags: ["011-US1"] }, () => {
     );
     expect(router.history.location.pathname).toBe("/conf/people");
     expect(
-      calls.find((c) => c.path === "/api/v1/me/profile")?.body
+      calls.find((c) => c.method === "PUT" && c.path === "/api/v1/me/profile")
+        ?.body
     ).toMatchObject({ basedIn: "Oslo", expectedVersion: 2 });
+    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
+      false
+    );
   });
 });

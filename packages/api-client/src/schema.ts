@@ -3212,6 +3212,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The acting guest's own public profile, for the edit form. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The public profile */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PublicProfile"];
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    /** @description Replaces the acting guest's public profile; the photo is kept (see /me/avatar). */
+    put: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name: string;
+            /** @default null */
+            aboutMe?: string | null;
+            /** @default null */
+            pronouns?: string | null;
+            /** @default null */
+            basedIn?: string | null;
+            /** @default null */
+            prompts?:
+              | {
+                  prompt: string;
+                  answer: string;
+                }[]
+              | null;
+            /** @default null */
+            languages?: string[] | null;
+            /** @default null */
+            contacts?:
+              | {
+                  /** @enum {string} */
+                  type:
+                    | "email"
+                    | "phone"
+                    | "whatsapp"
+                    | "signal"
+                    | "telegram"
+                    | "discord"
+                    | "website"
+                    | "other";
+                  label?: string;
+                  value: string;
+                }[]
+              | null;
+            /** @description The version the edit was made from; a later change refuses it with `<subject>.versionConflict` */
+            expectedVersion: number;
+          };
+        };
+      };
+      responses: {
+        /** @description The saved profile */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PublicProfile"];
+          };
+        };
+        /** @description A conflict; `<subject>.versionConflict`, with `current`, when the subject changed since `expectedVersion` */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": {
+              type: string;
+              title: string;
+              status: number;
+              code: string;
+              detail?: string;
+              errors?: {
+                path: string;
+                message: string;
+              }[];
+              current?: components["schemas"]["PublicProfile"];
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/locale": {
     parameters: {
       query?: never;
@@ -3617,114 +3754,6 @@ export interface paths {
       };
     };
     put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/me/profile": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** @description Replaces the acting guest's public profile; the photo is kept (see /me/avatar). */
-    put: {
-      parameters: {
-        query?: never;
-        header?: {
-          /** @description Retries with the same key get the first response (24 h) */
-          "idempotency-key"?: string;
-        };
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            name: string;
-            /** @default null */
-            aboutMe?: string | null;
-            /** @default null */
-            pronouns?: string | null;
-            /** @default null */
-            basedIn?: string | null;
-            /** @default null */
-            prompts?:
-              | {
-                  prompt: string;
-                  answer: string;
-                }[]
-              | null;
-            /** @default null */
-            languages?: string[] | null;
-            /** @default null */
-            contacts?:
-              | {
-                  /** @enum {string} */
-                  type:
-                    | "email"
-                    | "phone"
-                    | "whatsapp"
-                    | "signal"
-                    | "telegram"
-                    | "discord"
-                    | "website"
-                    | "other";
-                  label?: string;
-                  value: string;
-                }[]
-              | null;
-            /** @description The version the edit was made from; a later change refuses it with `<subject>.versionConflict` */
-            expectedVersion: number;
-          };
-        };
-      };
-      responses: {
-        /** @description The saved profile */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PublicProfile"];
-          };
-        };
-        /** @description A conflict; `<subject>.versionConflict`, with `current`, when the subject changed since `expectedVersion` */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/problem+json": {
-              type: string;
-              title: string;
-              status: number;
-              code: string;
-              detail?: string;
-              errors?: {
-                path: string;
-                message: string;
-              }[];
-              current?: components["schemas"]["PublicProfile"];
-            };
-          };
-        };
-        /** @description Problem details (RFC 9457); clients branch on `code` */
-        default: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/problem+json": components["schemas"]["Problem"];
-          };
-        };
-      };
-    };
     post?: never;
     delete?: never;
     options?: never;
@@ -5378,7 +5407,7 @@ export interface paths {
           };
           content: {
             "application/json": {
-              events: components["schemas"]["Event"][];
+              events: components["schemas"]["ListedEvent"][];
               /**
                * Format: date-time
                * @description The server's clock, the dev fake clock included
@@ -9208,6 +9237,70 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       readAt: string | null;
+    };
+    ListedEvent: {
+      id: string;
+      slug: string;
+      name: string;
+      description: string;
+      website: string;
+      /** @description Empty means the default text applies */
+      proposalHelp: string;
+      timezone: string;
+      maxSessionDuration: number;
+      breakMinutes: number;
+      /** @enum {string} */
+      breakPlacement: "before" | "after";
+      slotIncrementMinutes: number;
+      rsvpCapacityHardLimit: boolean;
+      icon: string | null;
+      proxyJoins: boolean;
+      /** @enum {string} */
+      identityMode: "open" | "verified";
+      /** @enum {string} */
+      readAccess: "public" | "link" | "participants";
+      meetingsEnabled: boolean;
+      maxOpenMeetingRequests: number;
+      /** Format: date-time */
+      firstDayStart: string | null;
+      /** Format: date-time */
+      lastDayStart: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      proposalPhaseStart: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      proposalPhaseEnd: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      votingPhaseStart: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      votingPhaseEnd: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      schedulingPhaseStart: string | null;
+      /**
+       * Format: date-time
+       * @description null clears it
+       */
+      schedulingPhaseEnd: string | null;
+      version: number;
+      /**
+       * @description What the viewer reads of this event: the program only, or the people too
+       * @enum {string}
+       */
+      access: "program" | "insider";
     };
     Event: {
       id: string;

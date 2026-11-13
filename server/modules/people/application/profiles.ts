@@ -162,6 +162,14 @@ export const getEventPerson =
     return guest ? ok(sanitizeGuest(guest)) : profileNotFound();
   };
 
+export const getMyProfile =
+  (deps: PeopleDeps) =>
+  async (actor: Actor): Promise<Result<Guest>> => {
+    const acting = await actingGuest(actor, deps.repos.guests);
+    if (!acting.ok) return acting;
+    return getProfile(deps)(actor, { guestId: acting.value });
+  };
+
 export const getProfile =
   ({ repos }: PeopleDeps) =>
   async (

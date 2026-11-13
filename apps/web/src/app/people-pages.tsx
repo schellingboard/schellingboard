@@ -82,10 +82,11 @@ export function PersonLanding({ slug, id }: { slug: string; id: string }) {
   return <PanelLanding item={item} background={`/${slug}/people${search}`} />;
 }
 
-/** The first event of the list: where a site-level link to the people goes. */
+/** Where a site-level link to the people goes: the first event whose people the viewer may read. */
 function useFirstEventSlug(api: AppServices["api"]) {
   const { events, loaded, failed } = useEventList(api);
-  return { slug: events[0]?.slug, settled: loaded || failed };
+  const first = events.find((e) => e.access === "insider") ?? events[0];
+  return { slug: first?.slug, settled: loaded || failed };
 }
 
 /** `/guests` and `/guests/:id` of old: into the people of the first event. */

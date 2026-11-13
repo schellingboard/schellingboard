@@ -17,7 +17,10 @@ import { profileFormCalls } from "../commands/profile-form";
 import { createCommandRunner } from "../commands/runner";
 import { cardsFrom, everyoneIn } from "../features/people/directory-model";
 import { profileLinks } from "../features/people/links";
-import { ProfileForm } from "../features/people/profile-form";
+import {
+  type ProfileDraft,
+  ProfileForm,
+} from "../features/people/profile-form";
 import { ProfilePanel } from "../features/people/profile-panel";
 import { useFormatLocale } from "../i18n/format-locale";
 import { createDirectoryQuery } from "../queries/directory";
@@ -137,12 +140,14 @@ function ProfileFormHost({ api, depth }: { api: ApiClient; depth: number }) {
   const viewerId = viewer.guestId ?? null;
   const missing = viewer.guestId !== undefined && !viewerId;
   const actions = useMemo(() => profileFormCalls(api), [api]);
-  const directory = useMemo(() => createDirectoryQuery({ api }), [api]);
-  const { status, entries } = useSyncExternalStore(
-    directory.subscribe,
-    directory.get
-  );
-  const [fresh, setFresh] = useState(false);
+  const [loaded, setOwn] = useState<{
+    guestId: string;
+    result: { status: "error" } | { status: "ready"; profile: ProfileDraft };
+  }>();
+  const own =
+    loaded?.guestId === viewerId
+      ? loaded.result
+      : { status: "loading" as const };
   const [awaitingLogin, setAwaitingLogin] = useState<boolean>();
   const leaving = useRef(false);
   const leave = (then: () => void) => {
@@ -150,14 +155,26 @@ function ProfileFormHost({ api, depth }: { api: ApiClient; depth: number }) {
     then();
   };
   useEffect(() => {
+    if (!viewerId) return;
     let stale = false;
-    void directory.refresh().then(() => {
-      if (!stale) setFresh(true);
-    });
+    api
+      .GET("/api/v1/me/profile")
+      .then(({ data }) => {
+        if (!stale)
+          setOwn({
+            guestId: viewerId,
+            result: data
+              ? { status: "ready", profile: data }
+              : { status: "error" },
+          });
+      })
+      .catch(() => {
+        if (!stale) setOwn({ guestId: viewerId, result: { status: "error" } });
+      });
     return () => {
       stale = true;
     };
-  }, [directory]);
+  }, [api, viewerId]);
   useEffect(() => {
     if (!missing) return;
     let stale = false;
@@ -169,7 +186,6 @@ function ProfileFormHost({ api, depth }: { api: ApiClient; depth: number }) {
     };
   }, [api, missing]);
 
-  const me = entries.find((e) => e.id === viewerId);
   const body = () => {
     if (missing && awaitingLogin !== undefined)
       return (
@@ -180,13 +196,13 @@ function ProfileFormHost({ api, depth }: { api: ApiClient; depth: number }) {
           )}
         </p>
       );
-    if (!viewerId || !fresh || (status === "loading" && entries.length === 0))
+    if (!viewerId || own.status === "loading")
       return (
         <p role="status" className="text-fg-muted">
           {t`Loading…`}
         </p>
       );
-    if (!me || status === "error")
+    if (own.status === "error")
       return (
         <p className="text-fg-muted">
           {t`Profile not found, please log in again.`}
@@ -196,8 +212,8 @@ function ProfileFormHost({ api, depth }: { api: ApiClient; depth: number }) {
       <FormBody leaving={leaving}>
         {(cancel, track) => (
           <ProfileForm
-            key={me.id}
-            profile={me}
+            key={own.profile.id}
+            profile={own.profile}
             links={{ settings: "/settings" }}
             actions={actions}
             onCancel={cancel}
