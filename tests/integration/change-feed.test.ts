@@ -13,7 +13,7 @@ import { BY_TEST, updateLoggedSession } from "../helpers/changes";
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest, createSession } from "../helpers/factories";
 
-const EVERYONE: Viewer = { guestId: null, admin: false };
+const EVERYONE: Viewer = { guestId: null, admin: false, tier: "program" };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe("the change feed", () => {
@@ -77,12 +77,18 @@ describe("the change feed", () => {
     const forGuest = await listen(event.id, 0, {
       guestId: guest.id,
       admin: false,
+      tier: "insider",
     });
     const forOther = await listen(event.id, 0, {
       guestId: other.id,
       admin: false,
+      tier: "insider",
     });
-    const forAdmin = await listen(event.id, 0, { guestId: null, admin: true });
+    const forAdmin = await listen(event.id, 0, {
+      guestId: null,
+      admin: true,
+      tier: "insider",
+    });
 
     await unitOfWork.run(async (tx) => {
       const rsvp = await tx.rsvps.create({
@@ -108,14 +114,17 @@ describe("the change feed", () => {
       const forGuest = await listen(event.id, 0, {
         guestId: guest.id,
         admin: false,
+        tier: "insider",
       });
       const forOther = await listen(event.id, 0, {
         guestId: other.id,
         admin: false,
+        tier: "insider",
       });
       const forAdmin = await listen(event.id, 0, {
         guestId: null,
         admin: true,
+        tier: "insider",
       });
       const mark = {
         sessionId: session.id,
@@ -255,6 +264,30 @@ describe("the change feed", () => {
       if (at.kind === "open") at.close();
     });
   });
+  it(
+    "tells insiders about people changes and program-only viewers about the program",
+    { tags: ["023-US3"] },
+    async () => {
+      const event = await createEvent();
+      const session = await createSession(event.id);
+      const person = await createGuest({ eventId: event.id });
+      const insider: Viewer = { guestId: null, admin: false, tier: "insider" };
+      const forProgram = await listen(event.id, 0);
+      const forInsider = await listen(event.id, 0, insider);
+
+      await unitOfWork.run((tx) => {
+        tx.record(changes.guestChanged(person, true, event.id, BY_TEST));
+        return Promise.resolve();
+      });
+      await renamed(session.id, ["Renamed"]);
+
+      expect(forInsider.map((m) => m.type)).toEqual([
+        "guest.changed",
+        "session.changed",
+      ]);
+      expect(forProgram.map((m) => m.type)).toEqual(["session.changed"]);
+    }
+  );
 });
 
 describe("pruning the change log", () => {

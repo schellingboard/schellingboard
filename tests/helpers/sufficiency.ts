@@ -10,7 +10,13 @@ import type { Actor } from "@/server/kernel/actor";
 import { unitOfWork } from "@/server/kernel/unit-of-work";
 
 async function snapshotAs(actor: Actor, slug: string): Promise<Snapshot> {
-  const result = await snapshotFor(unitOfWork, actor, slug, new Date());
+  const result = await snapshotFor(
+    unitOfWork,
+    actor,
+    slug,
+    new Date(),
+    "insider"
+  );
   if (!result.ok) throw new Error(`No snapshot of ${slug}`);
   return result.value;
 }
@@ -49,6 +55,7 @@ export async function expectChangesSuffice(
   const connection = {
     guestId: before.me?.guestId ?? null,
     admin: viewer.admin,
+    tier: "insider" as const,
   };
   const logged = await getRepositories().changes.listAfter(before.seq, 1000);
   const replica = logged

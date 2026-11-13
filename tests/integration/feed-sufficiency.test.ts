@@ -435,7 +435,8 @@ describe("the logged changes suffice to keep a replica current", () => {
         unitOfWork,
         w.viewer,
         w.scheduling.slug,
-        NOW
+        NOW,
+        "insider"
       );
       expect(snapshot.ok && snapshot.value.moments).toMatchObject([
         { id: moments[0].id, title: "Lunch", dayId: w.day.id },

@@ -187,8 +187,45 @@ describe("change log", () => {
 
       const recorded = await changes.listAfter(0);
       expect(recorded.map((c) => c.audience)).toEqual([
-        { kind: "event" },
-        { kind: "event" },
+        { kind: "program" },
+        { kind: "program" },
+      ]);
+    }
+  );
+
+  it(
+    "reads an entry addressed to the event as program or people by its kind",
+    { tags: ["023-US3"] },
+    async () => {
+      const { session } = await world();
+      const insert = (id: string, type: string, payload: unknown) =>
+        withWriter((writer) =>
+          writer
+            .prepare(
+              `INSERT INTO changes (id, type, subject_type, subject_id, event_id, actor_type, occurred_at, payload, audience)
+               VALUES (?, ?, 'session', ?, ?, 'system', ?, ?, '{"kind":"event"}')`
+            )
+            .run(
+              id,
+              type,
+              session.id,
+              session.eventId,
+              AT.toISOString(),
+              JSON.stringify(payload)
+            )
+        );
+      await insert("old-session", "session.deleted", {
+        session,
+        rsvpGuestIds: [],
+      });
+      await insert("old-guest", "guest.removed", {});
+
+      const audiences = (await getRepositories().changes.listAfter(0)).map(
+        (c) => [c.id, c.audience]
+      );
+      expect(audiences).toEqual([
+        ["old-session", { kind: "program" }],
+        ["old-guest", { kind: "insiders" }],
       ]);
     }
   );
@@ -263,7 +300,7 @@ describe("change log", () => {
         {
           type: "session.attendanceChanged",
           subjectId: session.id,
-          audience: { kind: "event" },
+          audience: { kind: "program" },
           payload: { numRsvps: 1 },
         },
       ]);
@@ -363,7 +400,7 @@ describe("change log", () => {
         type: "session.created",
         subjectId: created.id,
         eventId: event.id,
-        audience: { kind: "event" },
+        audience: { kind: "program" },
         payload: { session: { title: "New", hosts: [{ id: host.id }] } },
       },
     ]);
@@ -393,7 +430,11 @@ describe("change log", () => {
       expect(await getRepositories().changes.listAfter(0)).toMatchObject([
         { type: "rsvp.removed", subjectType: "rsvp" },
         { type: "session.deleted", payload: { cascade: true } },
-        { type: "day.deleted", subjectId: day.id, audience: { kind: "event" } },
+        {
+          type: "day.deleted",
+          subjectId: day.id,
+          audience: { kind: "program" },
+        },
         { type: "event.changed" },
       ]);
     }

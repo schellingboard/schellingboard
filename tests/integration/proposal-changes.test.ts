@@ -40,7 +40,7 @@ async function world() {
 }
 
 async function snapshotOf(actor: Actor, slug: string) {
-  const result = await snapshotFor(unitOfWork, actor, slug, now());
+  const result = await snapshotFor(unitOfWork, actor, slug, now(), "insider");
   if (!result.ok) throw new Error("no snapshot");
   return result.value;
 }
@@ -280,7 +280,7 @@ describe("proposal changes in the log", () => {
       expect(changed).toHaveLength(1);
       expect(changed[0]).toMatchObject({
         eventId: w.event.id,
-        audience: { kind: "event" },
+        audience: { kind: "program" },
       });
       const proposal = (changed[0].payload as { proposal: object }).proposal;
       expect(proposal).not.toHaveProperty("votesCount");

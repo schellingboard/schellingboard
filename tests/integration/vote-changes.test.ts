@@ -57,7 +57,7 @@ const cast = (
   );
 
 async function snapshotOf(actor: Actor, slug: string) {
-  const result = await snapshotFor(unitOfWork, actor, slug, now());
+  const result = await snapshotFor(unitOfWork, actor, slug, now(), "insider");
   if (!result.ok) throw new Error("no snapshot");
   return result.value;
 }
@@ -185,11 +185,19 @@ describe("vote changes in the log", () => {
     for (const change of votes) {
       expect(change.audience).toEqual({ kind: "guests", ids: [w.voter.id] });
       expect(
-        reaches(change.audience, { guestId: w.bystander.id, admin: false })
+        reaches(change.audience, {
+          guestId: w.bystander.id,
+          admin: false,
+          tier: "insider",
+        })
       ).toBe(false);
-      expect(reaches(change.audience, { guestId: null, admin: true })).toBe(
-        false
-      );
+      expect(
+        reaches(change.audience, {
+          guestId: null,
+          admin: true,
+          tier: "insider",
+        })
+      ).toBe(false);
     }
   });
 

@@ -327,7 +327,10 @@ export type Change =
  * target's `persons` and `organizers` until persons exist.
  */
 export type Audience =
-  | { kind: "event" }
+  /** Everyone who may read the event's program. */
+  | { kind: "program" }
+  /** Only those who may also see its people (ADR 0022). */
+  | { kind: "insiders" }
   | { kind: "guests"; ids: string[] }
   | { kind: "admins" }
   /** Logged for reactions only; no feed viewer is told. */
@@ -353,11 +356,12 @@ export function audienceOf(change: Change): Audience {
     case "location.removed":
     case "unavailability.added":
     case "unavailability.removed":
-    case "guest.changed":
-    case "guest.removed":
     case "meetingPoint.changed":
     case "meetingPoint.removed":
-      return { kind: "event" };
+      return { kind: "program" };
+    case "guest.changed":
+    case "guest.removed":
+      return { kind: "insiders" };
     case "meeting.changed":
     case "meeting.deleted":
       return {
@@ -390,12 +394,26 @@ export function audienceOf(change: Change): Audience {
 }
 
 /** Whom a feed connection serves: its guest, if any, and whether an admin. */
-export type Viewer = { guestId: string | null; admin: boolean };
+export type Viewer = {
+  guestId: string | null;
+  admin: boolean;
+  /** `program` sees the program only; `insider` sees the people too. */
+  tier: "program" | "insider";
+};
+
+/** What an entry written before the split (`{ kind: "event" }`) meant. */
+export function legacyEventAudience(type: Change["type"]): Audience {
+  return type === "guest.changed" || type === "guest.removed"
+    ? { kind: "insiders" }
+    : { kind: "program" };
+}
 
 export function reaches(audience: Audience | null, viewer: Viewer): boolean {
   switch (audience?.kind) {
-    case "event":
+    case "program":
       return true;
+    case "insiders":
+      return viewer.tier === "insider";
     case "guests":
       return viewer.guestId !== null && audience.ids.includes(viewer.guestId);
     case "admins":
