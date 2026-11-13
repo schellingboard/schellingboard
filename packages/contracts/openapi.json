@@ -2470,6 +2470,11 @@
                     "items": { "type": "string" },
                     "default": []
                   },
+                  "addToEvent": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
+                  },
                   "eventId": { "type": "string", "minLength": 1 },
                   "proposalId": { "type": "string", "minLength": 1 }
                 },
@@ -2547,6 +2552,11 @@
                   "locationIds": {
                     "type": "array",
                     "items": { "type": "string" }
+                  },
+                  "addToEvent": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
                   },
                   "expectedVersion": {
                     "type": "integer",
@@ -3322,7 +3332,7 @@
     "/api/v1/admin/proposals": {
       "post": {
         "tags": ["admin"],
-        "description": "Creates a proposal in any phase; its hosts are added to the event.",
+        "description": "Creates a proposal in any phase. Hosts who are not members of the event are refused with `host.notMember` unless `addToEvent` is set.",
         "parameters": [
           {
             "schema": {
@@ -3355,6 +3365,11 @@
                     "type": "array",
                     "items": { "type": "string" },
                     "default": []
+                  },
+                  "addToEvent": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
                   },
                   "eventId": { "type": "string", "minLength": 1 }
                 },
@@ -3425,6 +3440,11 @@
                     "type": "array",
                     "items": { "type": "string" },
                     "default": []
+                  },
+                  "addToEvent": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
                   },
                   "expectedVersion": {
                     "type": "integer",

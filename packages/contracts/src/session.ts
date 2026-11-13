@@ -111,6 +111,12 @@ const adminFields = {
   closed: z.boolean(),
   hostIds: z.array(z.string()),
   locationIds: z.array(z.string()),
+  addToEvent: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
+    ),
 };
 
 export const adminSessionCreateSchema = z.object({

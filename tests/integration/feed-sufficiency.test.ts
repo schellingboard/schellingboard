@@ -678,7 +678,7 @@ describe("the logged changes suffice to keep a replica current", () => {
         ok(
           await people().removeGuestsFromEvent(
             ADMIN,
-            { eventId: w.event.id, guestIds: [newcomer.id, w.host.id] },
+            { eventId: w.event.id, guestIds: [newcomer.id] },
             NOW
           )
         );
@@ -876,7 +876,7 @@ describe("the logged changes suffice to keep a replica current", () => {
       );
     });
 
-    it("for a host who is not a member, as a session comes and goes", async () => {
+    it("for a host the admin adds to the event, as a session comes and goes", async () => {
       const w = await meetingWorld();
       const outsider = await createGuest({ name: "Otto Outsider" });
       let id = "";
@@ -892,6 +892,7 @@ describe("the logged changes suffice to keep a replica current", () => {
             capacity: 10,
             blocker: false,
             hostIds: [outsider.id],
+            addToEvent: true,
             locationIds: [],
             adminManaged: false,
             closed: false,
