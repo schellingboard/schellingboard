@@ -4108,6 +4108,120 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/reset-check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Names the guest an emailed reset link is for, so the page can say whose password it sets. Answers only a holder of a live token: `auth.credentialWrong` (403) for a wrong, expired or used one. Changes nothing. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            guestId: string;
+            /** @description The token in the emailed link */
+            token: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The guest's name */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description The name the link sets a password for */
+              name: string;
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/bootstrap-check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Lists the guests a bootstrap link may make a site admin, for its picker. Answers only a holder of a live link: `bootstrap.tokenWrong` (403) for a wrong, expired or used one. Changes nothing. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @description The token in the bootstrap link */
+            token: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The guests to choose from */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Everyone the link may make a site admin */
+              guests: {
+                id: string;
+                name: string;
+              }[];
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/login": {
     parameters: {
       query?: never;
@@ -4263,6 +4377,8 @@ export interface paths {
             "application/json": {
               /** @description The guest the link belongs to */
               guestId: string;
+              /** @description Their name; only a valid link gets it */
+              guestName: string;
               /** @description The event the link opens */
               eventSlug: string;
               /** @description False when the guest has a password or is a site admin: sign in as them, then send the token again. Nothing changed. */
@@ -4431,6 +4547,8 @@ export interface paths {
           };
           content: {
             "application/json": {
+              /** @description The name this browser acts as */
+              name: string;
               /** @description Whether switching to the name asks for a login */
               authProtected: boolean;
               username: string | null;

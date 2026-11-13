@@ -7,18 +7,16 @@ import { useCredentialForm } from "./use-credential-form";
 
 type Outcome =
   | { kind: "working" }
-  | { kind: "signIn"; guestId: string }
+  | { kind: "signIn"; guestId: string; name: string }
   | { kind: "failed"; message: string; replaced: boolean; fixed: boolean };
 
 export function JoinScreen({
   calls,
   token,
-  guests,
   onJoined,
 }: {
   calls: SignInCalls;
   token: string;
-  guests: { id: string; name: string }[];
   onJoined: (eventSlug: string) => void;
 }) {
   const [outcome, setOutcome] = useState<Outcome>({ kind: "working" });
@@ -41,7 +39,12 @@ export function JoinScreen({
       const joined = result.data;
       if (!joined) return;
       if (joined.joined) onJoined(joined.eventSlug);
-      else setOutcome({ kind: "signIn", guestId: joined.guestId });
+      else
+        setOutcome({
+          kind: "signIn",
+          guestId: joined.guestId,
+          name: joined.guestName,
+        });
     });
   });
 
@@ -58,7 +61,7 @@ export function JoinScreen({
       {outcome.kind === "signIn" && (
         <SignInAsGuest
           guestId={outcome.guestId}
-          name={guests.find((g) => g.id === outcome.guestId)?.name}
+          name={outcome.name}
           token={token}
         />
       )}

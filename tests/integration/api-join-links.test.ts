@@ -74,6 +74,7 @@ describe("a personal join link", () => {
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({
         guestId: guest.id,
+        guestName: guest.name,
         eventSlug: event.slug,
         joined: true,
       });
@@ -126,6 +127,7 @@ describe("a personal join link", () => {
       expect(anonymous.status).toBe(200);
       expect(await anonymous.json()).toEqual({
         guestId: guest.id,
+        guestName: guest.name,
         eventSlug: event.slug,
         joined: false,
       });
@@ -199,6 +201,7 @@ describe("a personal join link", () => {
     const res = await post("/auth/join", { token: "nope" });
 
     expect(res.status).toBe(403);
+    expect(await res.clone().text()).not.toContain("guestName");
     expect(await field(res, "code")).toBe("join.tokenWrong");
   });
 });

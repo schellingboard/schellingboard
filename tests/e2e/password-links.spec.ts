@@ -47,12 +47,13 @@ test("a new site admin without an email sets a password from a copied link and u
 
   const second = await context.newPage();
   await second.goto(link);
-  await second
-    .getByLabel("New password (at least 8 characters)")
-    .fill("another long password");
-  await second.getByRole("button", { name: "Set password" }).click();
-  await expect(second.getByRole("alert")).toHaveText(
-    "This link no longer works. Request a new one, or ask an admin."
-  );
+  await expect(
+    second.getByText(
+      "This link no longer works. Request a new one, or ask an admin."
+    )
+  ).toBeVisible();
+  await expect(
+    second.getByLabel("New password (at least 8 characters)")
+  ).toHaveCount(0);
   await context.close();
 });

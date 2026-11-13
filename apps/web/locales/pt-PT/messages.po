@@ -2234,6 +2234,10 @@ msgstr "Não foi possível cancelar o 1 a 1 com {name} ({day}, {time})."
 msgid "Could not cancel the 1-on-1."
 msgstr "Não foi possível cancelar o 1 a 1."
 
+#: src/app/account-pages.tsx
+msgid "Could not check this link. Reload the page to try again."
+msgstr "Não foi possível verificar esta ligação. Recarrega a página para tentar de novo."
+
 #: src/ui/copy-link-button.tsx
 msgid "Could not copy the link"
 msgstr "Não foi possível copiar a ligação"
@@ -2295,10 +2299,6 @@ msgstr "Não foi possível carregar as etiquetas."
 #: src/features/admin/locations-screen.tsx
 msgid "Could not load the locations."
 msgstr "Não foi possível carregar os locais."
-
-#: src/app/account-pages.tsx
-msgid "Could not load the names. Reload the page to try again."
-msgstr "Não foi possível carregar os nomes. Recarrega a página para tentar novamente."
 
 #: src/app/admin-pages.tsx
 msgid "Could not load the proposals."
@@ -4003,10 +4003,6 @@ msgctxt "Button: submit the login form"
 msgid "Log in"
 msgstr "Iniciar sessão"
 
-#: src/features/sign-in/guest-login-form.tsx
-msgid "Log in as {guestName}"
-msgstr "Iniciar sessão como {guestName}"
-
 #: ../../emails/auth-code.tsx
 msgid "Log in as {name}"
 msgstr "Iniciar sessão como {name}"
@@ -4014,10 +4010,6 @@ msgstr "Iniciar sessão como {name}"
 #: src/app/user-menu.tsx
 msgid "Log out"
 msgstr "Terminar sessão"
-
-#: src/features/sign-in/guest-login-form.tsx
-msgid "Logging in as"
-msgstr "A iniciar sessão como"
 
 #: src/app/admin-frame.tsx
 #: src/app/user-menu.tsx
@@ -6719,10 +6711,9 @@ msgstr "O proxy decide quem és neste site, por isso esta ligação de outra pes
 msgid "The proxy sends the secret in the X-SchellingBoard-Proxy-Secret header. Requests without it are not signed in."
 msgstr "O proxy envia o segredo no cabeçalho X-SchellingBoard-Proxy-Secret. Os pedidos sem ele não iniciam sessão."
 
-#. placeholder {0}: me.name
 #: src/app/account-pages.tsx
-msgid "The proxy signs you in as {0}. There is nothing to log in to here."
-msgstr "O proxy identifica-te como {0}. Aqui não há nada para iniciar."
+msgid "The proxy signs you in as {proxyName}. There is nothing to log in to here."
+msgstr "O proxy identifica-te como {proxyName}. Aqui não há nada para iniciar."
 
 #: src/app/account-pages.tsx
 msgid "The proxy signs you in. There is nothing to log in to here."
@@ -6898,10 +6889,6 @@ msgstr "Esta ligação já não funciona: foi substituída por uma mais recente.
 #: src/features/sign-in/reset-password-form.tsx
 msgid "This link no longer works. Request a new one, or ask an admin."
 msgstr "Esta ligação já não funciona. Pede uma nova ou pede-a a um administrador."
-
-#: src/features/sign-in/guest-login-form.tsx
-msgid "This login link is invalid. Request a new code from the name selector or your settings page."
-msgstr "Esta ligação de início de sessão não é válida. Pede um novo código no seletor de nome ou na tua página de definições."
 
 #: src/commands/mutation.ts
 msgid "This might not have been saved. Check that it went through, then try again."

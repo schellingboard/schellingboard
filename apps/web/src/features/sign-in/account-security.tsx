@@ -16,7 +16,7 @@ import { PasswordManagerHint } from "../../ui/password-manager-hint";
 import { isRecentlySent, useCredentialForm } from "./use-credential-form";
 
 type Ready = Extract<AccountSecurityState, { status: "ready" }>;
-type Guest = { id: string; name: string };
+type Guest = { id: string };
 type Mode = "password" | "disable" | "first";
 
 const SECTION = "flex flex-col gap-2";
@@ -220,7 +220,7 @@ function Protection({
                 ? t`Enter your current password and choose a new one.`
                 : t`Enter your current password to turn off protection. This also removes your password.`}
           </p>
-          <PasswordManagerHint username={guest.name} />
+          <PasswordManagerHint username={state.name} />
           {mode !== "first" && (
             <TextField
               label={t`Current password`}
