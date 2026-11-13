@@ -265,12 +265,26 @@ export class SqliteGuestsRepository implements GuestsRepository {
       }));
   }
 
-  async listAttendees(now: Date): Promise<Attendee[]> {
+  async listAttendees(
+    now: Date,
+    scope?: { eventId: string; readableEventIds: string[] }
+  ): Promise<Attendee[]> {
     const isHostExpr = exists(
       this.db
         .select({ one: sql`1` })
         .from(schema.sessionHosts)
-        .where(eq(schema.sessionHosts.guestId, schema.guests.id))
+        .innerJoin(
+          schema.sessions,
+          eq(schema.sessions.id, schema.sessionHosts.sessionId)
+        )
+        .where(
+          and(
+            eq(schema.sessionHosts.guestId, schema.guests.id),
+            scope
+              ? inArray(schema.sessions.eventId, scope.readableEventIds)
+              : undefined
+          )
+        )
     );
 
     // Someone a viewer could actually ask, not someone who once said yes:
@@ -295,7 +309,10 @@ export class SqliteGuestsRepository implements GuestsRepository {
           and(
             eq(schema.meetingAvailability.guestId, schema.guests.id),
             eq(schema.events.meetingsEnabled, true),
-            gt(schema.meetingAvailability.slotStart, now.toISOString())
+            gt(schema.meetingAvailability.slotStart, now.toISOString()),
+            scope
+              ? inArray(schema.events.id, scope.readableEventIds)
+              : undefined
           )
         )
     );
@@ -321,6 +338,17 @@ export class SqliteGuestsRepository implements GuestsRepository {
           openToMeetings: openToMeetingsExpr,
         })
         .from(schema.guests)
+        .where(
+          scope
+            ? inArray(
+                schema.guests.id,
+                this.db
+                  .select({ id: schema.eventGuests.guestId })
+                  .from(schema.eventGuests)
+                  .where(eq(schema.eventGuests.eventId, scope.eventId))
+              )
+            : undefined
+        )
         // id as tiebreaker so equal names keep a deterministic order.
         .orderBy(sql`${schema.guests.name} collate nocase`, schema.guests.id)
         .all()

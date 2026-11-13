@@ -23,7 +23,6 @@ import {
 } from "@/server/kernel/result";
 import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import { withStoredFile } from "@/server/kernel/stored-files";
-import { eventNameToSlug } from "@/utils/utils";
 
 import type { PeopleDeps, ValidatedImage } from "../ports";
 
@@ -98,6 +97,71 @@ export const listAttendees =
     );
   };
 
+export interface EventPeopleScope {
+  eventSlug: string;
+  readableEventIds: ReadonlySet<string>;
+}
+
+const memberOf = async (
+  repos: PeopleDeps["repos"],
+  eventSlug: string,
+  guestId?: string
+) => {
+  const event = await repos.events.findBySlug(eventSlug);
+  if (!event) return notFound("event.notFound", "Event not found");
+  if (guestId) {
+    const members = await repos.guests.listByEvent(event.id);
+    if (!members.some((g) => g.id === guestId)) return profileNotFound();
+  }
+  return ok(event);
+};
+
+export const listEventPeople =
+  ({ repos }: PeopleDeps) =>
+  async (
+    _actor: Actor,
+    { eventSlug, readableEventIds }: EventPeopleScope,
+    now: Date
+  ): Promise<Result<LabelledAttendee[]>> => {
+    const event = await memberOf(repos, eventSlug);
+    if (!event.ok) return event;
+    const eventId = event.value.id;
+    const [attendees, eventLabels] = await Promise.all([
+      repos.guests.listAttendees(now, {
+        eventId,
+        readableEventIds: [...readableEventIds],
+      }),
+      repos.eventLabels.listByEvent(eventId),
+    ]);
+    return ok(
+      attendees.map((a) => ({
+        ...a,
+        labels: eventLabels
+          .filter((l) => l.guestIds.includes(a.id))
+          .map(({ id, name, description, color }) => ({
+            id,
+            eventId,
+            eventName: "",
+            name,
+            description,
+            color,
+          })),
+      }))
+    );
+  };
+
+export const getEventPerson =
+  ({ repos }: PeopleDeps) =>
+  async (
+    _actor: Actor,
+    { eventSlug, guestId }: { eventSlug: string; guestId: string }
+  ): Promise<Result<Guest>> => {
+    const event = await memberOf(repos, eventSlug, guestId);
+    if (!event.ok) return event;
+    const guest = await repos.guests.findById(guestId);
+    return guest ? ok(sanitizeGuest(guest)) : profileNotFound();
+  };
+
 export const getProfile =
   ({ repos }: PeopleDeps) =>
   async (
@@ -120,11 +184,31 @@ interface ActivityItem {
   eventSlug: string;
 }
 
+export const getEventPersonActivity =
+  (deps: PeopleDeps) =>
+  async (
+    actor: Actor,
+    {
+      eventSlug,
+      readableEventIds,
+      guestId,
+    }: EventPeopleScope & {
+      guestId: string;
+    }
+  ): Promise<Result<ProfileActivity>> => {
+    const event = await memberOf(deps.repos, eventSlug, guestId);
+    if (!event.ok) return event;
+    return getProfileActivity(deps)(actor, { guestId, readableEventIds });
+  };
+
 export const getProfileActivity =
   ({ repos }: PeopleDeps) =>
   async (
     _actor: Actor,
-    { guestId }: { guestId: string }
+    {
+      guestId,
+      readableEventIds,
+    }: { guestId: string; readableEventIds?: ReadonlySet<string> }
   ): Promise<Result<ProfileActivity>> => {
     if (!(await repos.guests.findById(guestId))) return profileNotFound();
     const [events, hosted, proposals] = await Promise.all([
@@ -133,10 +217,12 @@ export const getProfileActivity =
       repos.sessionProposals.listByHost(guestId),
     ]);
     const item = (x: { id: string; title: string; eventId: string }) => {
-      const event = events.find((e) => e.id === x.eventId);
-      return event
-        ? [{ id: x.id, title: x.title, eventSlug: eventNameToSlug(event.name) }]
-        : [];
+      const event = events.find(
+        (e) =>
+          e.id === x.eventId &&
+          (!readableEventIds || readableEventIds.has(e.id))
+      );
+      return event ? [{ id: x.id, title: x.title, eventSlug: event.slug }] : [];
     };
     return ok({
       hosting: hosted.flatMap(item),

@@ -39,9 +39,12 @@ import { updateMyLocale } from "./locale";
 import { createPasswordLink, mailPasswordLink } from "./password-links";
 import {
   confirmMyName,
+  getEventPerson,
+  getEventPersonActivity,
   getProfile,
   getProfileActivity,
   listAttendees,
+  listEventPeople,
   listEventProfiles,
   removeMyAvatar,
   replaceMyAvatar,
@@ -67,6 +70,9 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     listLoginSessions: listLoginSessions(deps),
     revokeLoginSession: revokeLoginSession(deps),
     getProfile: getProfile(deps),
+    getEventPerson: getEventPerson(deps),
+    getEventPersonActivity: getEventPersonActivity(deps),
+    listEventPeople: listEventPeople(deps),
     getProfileActivity: getProfileActivity(deps),
     listAttendees: listAttendees(deps),
     listEventProfiles: listEventProfiles(deps),
