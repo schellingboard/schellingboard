@@ -307,8 +307,8 @@ export interface GuestsRepository {
    * the SPA directory model): attendee counts don't warrant a SQL
    * or persisted search index. `now` bounds `openToMeetings`: availability whose
    * slots have all passed leaves nothing anyone can book. With a `scope` only
-   * that event's members come back, and hosting and availability count only at
-   * `readableEventIds`.
+   * that event's members come back; hosting counts at `readableEventIds`,
+   * availability at that event only.
    */
   listAttendees(
     now: Date,

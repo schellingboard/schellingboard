@@ -144,10 +144,11 @@ describe("people of an event", { tags: ["023-US3"] }, () => {
     );
   });
 
-  it("counts availability only at events the viewer can read", async () => {
+  it("counts availability at this event only", async () => {
     const { event, satellite, roles } = await world();
     const repos = getRepositories();
     await repos.events.update(satellite.id, { meetingsEnabled: true });
+    await repos.events.update(event.id, { meetingsEnabled: true });
     const guest = await createGuest({ eventId: event.id });
     await repos.guests.assignToEvent(satellite.id, [guest.id]);
     await repos.meetingAvailability.replaceForGuest(guest.id, satellite.id, [
@@ -158,8 +159,11 @@ describe("people of an event", { tags: ["023-US3"] }, () => {
       const { items } = (await res.json()) as { items: Person[] };
       return items.find((p) => p.id === guest.id)!.openToMeetings;
     };
-    expect(await open(roles.member)).toBe(false);
-    expect(await open(roles.admin)).toBe(true);
+    expect(await open(roles.admin)).toBe(false);
+    await repos.meetingAvailability.replaceForGuest(guest.id, event.id, [
+      new Date("2099-01-01T10:00:00Z"),
+    ]);
+    expect(await open(roles.member)).toBe(true);
   });
 
   it("shows a profile of a member and 404s a stranger to the event", async () => {

@@ -310,9 +310,7 @@ export class SqliteGuestsRepository implements GuestsRepository {
             eq(schema.meetingAvailability.guestId, schema.guests.id),
             eq(schema.events.meetingsEnabled, true),
             gt(schema.meetingAvailability.slotStart, now.toISOString()),
-            scope
-              ? inArray(schema.events.id, scope.readableEventIds)
-              : undefined
+            scope ? eq(schema.events.id, scope.eventId) : undefined
           )
         )
     );

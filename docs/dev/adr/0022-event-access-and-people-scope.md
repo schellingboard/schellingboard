@@ -30,7 +30,9 @@ a season): the same organizers, venue and much of the same community.
    organizers stay out of scope.
 2. **Two data tiers.** The **program** (event, days, sessions, times, rooms, host names, proposals,
    moments) follows the read setting. The **people** tier (directory, profiles, contacts, RSVP
-   lists, labels, comments) is for insiders only and is never public. Contacts get no extra tier.
+   lists, labels, comments) is for insiders only. On a `public`+`open` event everyone is an insider,
+   since anyone can pick a name; on every other pair the people tier is never public. Contacts get
+   no extra tier.
 3. **Read setting per event:** `public` (program for anyone, people for insiders), `link` (a secret
    event link sets a cookie; rotatable; holders are insiders) or `participants` (signed-in members
    are insiders). A kiosk device link reads the program tier only.
@@ -50,9 +52,9 @@ a season): the same organizers, venue and much of the same community.
    `event` audience splits into `program` and `insiders`; a program-only connection (public event,
    kiosk) gets neither people changes nor the people part of the snapshot.
 8. **People are seen through an event.** The directory becomes an event screen, `/{slug}/people`;
-   `/guests` goes. One profile per person stays. Activity, `isHost`, `openToMeetings` and RSVP lists
-   are filtered to events the viewer may read. Profiles show no "also at" other events. 1-on-1s stay
-   per event.
+   `/guests` goes. One profile per person stays. Activity, `isHost` and RSVP lists are filtered to
+   events the viewer may read; `openToMeetings` counts availability at this event only. Profiles
+   show no "also at" other events. 1-on-1s stay per event.
 9. **A host is always a member.** Picking a non-member as host in the admin asks "Add X to this
    event?" (Add or Cancel). Removing a member who hosts asks the same. A migration adds existing
    non-member hosts to their events. "Shown in an event" then means "member".
