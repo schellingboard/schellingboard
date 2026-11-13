@@ -626,7 +626,7 @@ function ProposalsTab({
       days={days}
       slotBreak={state.event}
       proposals={proposals.proposals}
-      guests={guests.guests.filter((g) => g.eventIds.includes(id)).map(named)}
+      guests={guests.guests.map(named)}
       params={params}
       onParams={onParams}
       calls={calls}
@@ -668,7 +668,7 @@ function SessionsTab({
     <EventSessionsManager
       eventId={id}
       sessions={sessions.sessions}
-      guests={guests.guests.filter((g) => g.eventIds.includes(id)).map(named)}
+      guests={guests.guests.map(named)}
       locations={eventRooms(locations.locations, id)}
       guestNames={new Map(guests.guests.map((g) => [g.id, g.name]))}
       loadRsvps={(sessionId) => loadSessionRsvpGuests(api, sessionId)}
