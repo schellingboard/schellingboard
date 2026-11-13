@@ -4,13 +4,13 @@ import { InAppLinks } from "./in-app-links";
 import { type PanelItem, sessionFormOf } from "./panel-history";
 import { usePanel } from "./use-panel";
 
-const PROFILE_PATH = /^\/guests\/([^/]+)\/?$/;
+const PROFILE_PATH = /^\/([^/]+)\/people\/([^/]+)\/?$/;
 
-export function profileIdOf(pathname: string) {
-  const id = PROFILE_PATH.exec(pathname)?.[1];
-  if (id === undefined || id === "edit") return null;
+export function profileOf(pathname: string) {
+  const [, slug, id] = PROFILE_PATH.exec(pathname) ?? [];
+  if (slug === undefined) return null;
   try {
-    return decodeURIComponent(id);
+    return { slug, id: decodeURIComponent(id) };
   } catch {
     return null;
   }
@@ -61,17 +61,17 @@ export function PanelLinks({ children }: { children: ReactNode }) {
       className="contents"
       owns={({ pathname, search }) =>
         pathname === "/guests/edit" ||
-        profileIdOf(pathname) !== null ||
+        profileOf(pathname) !== null ||
         eventItemOf(pathname, search) !== null
       }
       intercept={(url, link) => {
-        const id = profileIdOf(url.pathname);
+        const profile = profileOf(url.pathname);
         const item: PanelItem | null =
           url.pathname === "/guests/edit"
             ? { kind: "profile-form" }
-            : id === null
+            : profile === null
               ? eventItemOf(url.pathname, url.search)
-              : { kind: "profile", id };
+              : { kind: "profile", ...profile };
         if (!item) return false;
         if (item.kind === "session")
           item.record = url.searchParams.get("record") === "count";

@@ -19,7 +19,7 @@ test("reads a profile over the list and comes back to the same view @011-US4", a
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   await page.getByRole("button", { name: /Filter by Has profile/ }).click();
   await expect(page).toHaveURL(/[?&]filter=hasProfile/);
@@ -29,11 +29,11 @@ test("reads a profile over the list and comes back to the same view @011-US4", a
   await expect(
     profile.getByRole("heading", { level: 1, name: "Charlie Test" })
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/guests\/[^/?]+$/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\/[^/?]+$/);
 
   await profile.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/guests\?filter=hasProfile/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\?filter=hasProfile/);
   await expect(
     page.getByRole("button", { name: /Filter by Has profile \(active\)/ })
   ).toBeVisible();
@@ -43,7 +43,7 @@ test("moves between profiles without returning to the list @011-US4", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -89,14 +89,14 @@ test("moves between profiles without returning to the list @011-US4", async ({
   await expect(heading).toHaveText("Alice Test");
 
   await profile.getByRole("button", { name: "Close" }).click();
-  await expect(page).toHaveURL(/\/guests\?q=Test/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\?q=Test/);
   await expect(page.getByLabel("Search", { exact: true })).toHaveValue("Test");
 });
 
 test("starts each profile at its own top @011-US4", async ({ page }) => {
   await login(page);
   await page.setViewportSize({ width: 375, height: 500 });
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -121,7 +121,7 @@ test("a profile taller than the window scrolls @011-US4", async ({ page }) => {
   // Wide enough for the side panel rather than the phone sheet, short
   // enough that a filled-in profile runs past the bottom of it.
   await page.setViewportSize({ width: 1024, height: 400 });
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -147,7 +147,7 @@ test("slides the next profile in from beside this one, not from further out @011
 }) => {
   await login(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -197,7 +197,7 @@ test("a press during a slide reads on rather than waiting for it @011-US4", asyn
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -213,14 +213,14 @@ test("a press during a slide reads on rather than waiting for it @011-US4", asyn
   await page.waitForTimeout(80);
   await page.keyboard.press("ArrowRight");
   await expect(heading).toHaveText("Charlie Test");
-  await expect(page).toHaveURL(/\/guests\/[^/?]+$/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\/[^/?]+$/);
 });
 
 test("escape closes the profile, and back retraces the ones read @011-US4", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
   await page.getByRole("link", { name: "Alice Test" }).click();
@@ -235,7 +235,7 @@ test("escape closes the profile, and back retraces the ones read @011-US4", asyn
 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/guests\?q=Test/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\?q=Test/);
 });
 
 test.describe("on a touchscreen", () => {
@@ -245,7 +245,7 @@ test.describe("on a touchscreen", () => {
     page,
   }) => {
     await login(page);
-    await page.goto("/guests");
+    await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
     await page.getByRole("link", { name: "Alice Test" }).click();
@@ -272,7 +272,7 @@ test.describe("on a touchscreen", () => {
     page,
   }) => {
     await login(page);
-    await page.goto("/guests");
+    await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
     await page.getByRole("link", { name: "Alice Test" }).click();
@@ -293,7 +293,7 @@ test.describe("on a touchscreen", () => {
     page,
   }) => {
     await login(page);
-    await page.goto("/guests");
+    await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
     await page.getByRole("link", { name: "Alice Test" }).click();
@@ -326,7 +326,7 @@ test("a profile opened from outside the directory has no list to read through @0
   await expect(
     profile.getByRole("heading", { level: 1, name: "Bob Test" })
   ).toBeVisible();
-  await expect(page).toHaveURL(/\/guests\/[^/?]+$/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\/[^/?]+$/);
   await expect(
     profile.getByRole("button", { name: "Next attendee" })
   ).toHaveCount(0);
@@ -339,7 +339,7 @@ test("a reloaded profile still has the directory behind it @011-US4", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
   await page.getByRole("link", { name: "Alice Test" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

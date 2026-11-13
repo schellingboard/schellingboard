@@ -34,7 +34,12 @@ import {
 import { ForeignPanelHost, PanelHost } from "./panel-host";
 import { PanelLanding } from "./panel-landing";
 import { PanelLinks } from "./panel-links";
-import { PeoplePage } from "./people-pages";
+import {
+  GuestsRedirect,
+  PeoplePage,
+  PersonLanding,
+  ProfileFormLanding,
+} from "./people-pages";
 import { ProfilePanelHost } from "./profile-host";
 import { ProfileWalkProvider } from "./profile-walk";
 import { ProposalsPage, QuickVotingPage } from "./proposals-pages";
@@ -96,6 +101,14 @@ const adminPages = [
   AdminUserImportPage,
   AdminUsersPage,
 ];
+
+function safeDecode(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return undefined;
+  }
+}
 
 export function createAppRouter(
   history?: RouterHistory,
@@ -275,13 +288,33 @@ export function createAppRouter(
   const editSession = sessionFormRoute("sessions/$sessionId/edit");
   const addSession = sessionFormRoute("add-session");
   const legacyEditSession = sessionFormRoute("edit-session");
-  // One component for the directory, a profile over it and the edit page, so
-  // moving between them keeps the list mounted.
+  const people = createRoute({
+    getParentRoute: () => event,
+    path: "people",
+    component: PeoplePage,
+  });
+  const person = createRoute({
+    getParentRoute: () => event,
+    path: "people/$guestId",
+    component: function PersonRoute(): ReactElement {
+      const { slug, guestId } = person.useParams();
+      return <PersonLanding slug={slug} id={guestId} />;
+    },
+  });
+  // The old site-wide addresses: into the first event, or the edit form over it.
   const guests = createRoute({
     getParentRoute: () => rootRoute,
     path: "guests",
     component: function GuestsRoute(): ReactElement {
-      return <PeoplePage services={services} />;
+      const pathname = useRouter().history.location.pathname;
+      const rest = pathname.replace(/\/$/, "").slice("/guests/".length);
+      if (rest === "edit") return <ProfileFormLanding services={services} />;
+      return (
+        <GuestsRedirect
+          services={services}
+          id={rest ? safeDecode(rest) : undefined}
+        />
+      );
     },
   });
   const guestsList = createRoute({
@@ -451,6 +484,8 @@ export function createAppRouter(
         schedule,
         session,
         meetings,
+        people,
+        person,
         details,
         meeting,
         proposals,

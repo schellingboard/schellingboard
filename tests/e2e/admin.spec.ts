@@ -403,7 +403,7 @@ test.describe("Admin UI", () => {
     await visitor.goto("/");
     await login(visitor);
     await selectUser(visitor, other);
-    await visitor.goto("/guests");
+    await visitor.goto(`/${eventName.replace(/ /g, "-")}/people`);
     await visitor.getByLabel("Search", { exact: true }).fill(unique);
     await expect(visitor.getByRole("link", { name: other })).toBeVisible();
 

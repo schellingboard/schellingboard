@@ -54,8 +54,8 @@ describe("panel history", () => {
 
   it("names a profile by its own address, over any page", () => {
     const history = createMemoryHistory({ initialEntries: ["/settings"] });
-    openPanel(history, { kind: "profile", id: "a b" });
-    expect(history.location.pathname).toBe("/guests/a%20b");
+    openPanel(history, { kind: "profile", slug: "conf", id: "a b" });
+    expect(history.location.pathname).toBe("/conf/people/a%20b");
     expect(backgroundOf(history.location).pathname).toBe("/settings");
   });
 

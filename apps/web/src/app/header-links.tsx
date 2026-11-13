@@ -7,12 +7,19 @@ const link =
   "flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium text-fg-subtle hover:bg-surface-muted sm:px-3";
 
 /** The attendee list and, for someone with a name, their notifications. */
-export function HeaderLinks({ signedIn }: { signedIn: boolean }) {
+export function HeaderLinks({
+  signedIn,
+  peopleHref = "/guests",
+}: {
+  signedIn: boolean;
+  /** The people of the event being viewed. */
+  peopleHref?: string;
+}) {
   const [unread] = useUnread();
 
   return (
     <>
-      <a href="/guests" className={link}>
+      <a href={peopleHref} className={link}>
         <UserGroupIcon className="h-5 w-5" />
         <span className="sr-only sm:not-sr-only">{t`Attendees`}</span>
       </a>

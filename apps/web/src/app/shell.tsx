@@ -42,6 +42,10 @@ export function ShellFrame({
   const site = useSite(api);
   const viewer = useViewer();
   const kiosk = useKioskMode(new URLSearchParams(search));
+  const eventHref = events.find(
+    (e) => currentPath === e.href || currentPath.startsWith(`${e.href}/`)
+  )?.href;
+  const peopleHref = eventHref ? `${eventHref}/people` : undefined;
   return (
     <IdentityPrompt guests={guests} signInOnly={signInOnly}>
       {viewer.nameToConfirm !== undefined && (
@@ -57,9 +61,14 @@ export function ShellFrame({
       <Layout
         nav={
           <NavBar items={events} currentPath={currentPath}>
-            <HeaderLinks signedIn={!!viewer.guestId} />
+            <HeaderLinks signedIn={!!viewer.guestId} peopleHref={peopleHref} />
             <MapButton url={site?.mapImageUrl} />
-            <UserMenu viewer={viewer} guests={guests} signInOnly={signInOnly} />
+            <UserMenu
+              viewer={viewer}
+              guests={guests}
+              signInOnly={signInOnly}
+              peopleHref={peopleHref}
+            />
           </NavBar>
         }
         footer={<Footer api={api} version={health?.version} update={update} />}

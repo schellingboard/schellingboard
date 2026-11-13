@@ -34,6 +34,18 @@ describe("HeaderLinks", () => {
     expect(bell.textContent).toBe("3");
   });
 
+  it("links the people of the event being viewed", () => {
+    const { createSource } = fakeSources();
+    render(
+      <UnreadProvider guestId={null} createSource={createSource}>
+        <HeaderLinks signedIn={false} peopleHref="/conf/people" />
+      </UnreadProvider>
+    );
+    expect(
+      screen.getByRole("link", { name: "Attendees" }).getAttribute("href")
+    ).toBe("/conf/people");
+  });
+
   it("names the notifications plainly when all are read", () => {
     show(true).pushUnread(0);
     expect(screen.getByRole("link", { name: "Notifications" })).toBeTruthy();

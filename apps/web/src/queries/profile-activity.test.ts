@@ -19,12 +19,16 @@ describe("the profile activity", () => {
       const { api, calls } = fakeApi(({ path }) =>
         Response.json(path.endsWith("/activity") ? activity : { options })
       );
-      const query = createProfileActivityQuery({ api, guestId: "g 1" });
+      const query = createProfileActivityQuery({
+        api,
+        slug: "camp",
+        guestId: "g 1",
+      });
 
       await query.refresh();
 
       expect(calls.map((c) => c.path).sort()).toEqual([
-        "/api/v1/guests/g%201/activity",
+        "/api/v1/events/camp/people/g%201/activity",
         "/api/v1/guests/g%201/meeting-options",
       ]);
       expect(query.get()).toEqual({
@@ -46,7 +50,11 @@ describe("the profile activity", () => {
           ? problem(500, "server.error")
           : Response.json({ options })
       );
-      const query = createProfileActivityQuery({ api, guestId: "g" });
+      const query = createProfileActivityQuery({
+        api,
+        slug: "camp",
+        guestId: "g",
+      });
 
       await query.refresh();
 
@@ -66,7 +74,11 @@ describe("the profile activity", () => {
           ? Response.json(activity)
           : problem(500, "server.error")
       );
-      const query = createProfileActivityQuery({ api, guestId: "g" });
+      const query = createProfileActivityQuery({
+        api,
+        slug: "camp",
+        guestId: "g",
+      });
 
       await query.refresh();
 
@@ -84,7 +96,11 @@ describe("the profile activity", () => {
     { tags: ["011-US1"] },
     async () => {
       const { api } = fakeApi(() => Response.json({ options, ...activity }));
-      const query = createProfileActivityQuery({ api, guestId: "g" });
+      const query = createProfileActivityQuery({
+        api,
+        slug: "camp",
+        guestId: "g",
+      });
 
       const pending = query.refresh();
       query.destroy();

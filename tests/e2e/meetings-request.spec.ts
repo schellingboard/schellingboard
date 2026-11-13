@@ -152,8 +152,8 @@ async function leaveForAttendees(page: Page) {
 
 // Each directory row is a link whose name is the whole row, so the name alone
 // never matches exactly.
-async function openProfile(page: Page, name: string) {
-  await page.goto("/guests");
+async function openProfile(page: Page, slug: string, name: string) {
+  await page.goto(`/${slug}/people`);
   await page
     .getByPlaceholder(/search/i)
     .first()
@@ -309,9 +309,9 @@ test.describe("1-on-1 meetings", () => {
     const slug = eventName.replace(/ /g, "-");
 
     // Nobody is bookable yet, so the profile offers nothing.
-    await loginAndGoto(page, "/guests");
+    await loginAndGoto(page, `/${slug}/people`);
     await actAs(page, new RegExp(asker));
-    await openProfile(page, askee);
+    await openProfile(page, slug, askee);
     await expect(
       page.getByRole("button", { name: /schedule a 1-on-1/i })
     ).toBeHidden();
@@ -330,7 +330,7 @@ test.describe("1-on-1 meetings", () => {
 
     // Alice books him from his profile.
     await actAs(page, new RegExp(asker));
-    await openProfile(page, askee);
+    await openProfile(page, slug, askee);
 
     const schedule = page.getByRole("button", { name: /schedule a 1-on-1/i });
     await expect(schedule).toBeVisible();
@@ -353,7 +353,7 @@ test.describe("1-on-1 meetings", () => {
     await expect(page.getByText(new RegExp(`Asked ${askee}`))).toBeVisible();
 
     // The askee is told, and answers from the notification.
-    await page.goto("/guests");
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(askee));
     await openNotifications(
       page,
@@ -423,7 +423,7 @@ test.describe("1-on-1 meetings", () => {
       })
     );
 
-    await openProfile(page, askee);
+    await openProfile(page, slug, askee);
     await page.getByRole("button", { name: /schedule a 1-on-1/i }).click();
     const sendAgain = page.getByRole("button", { name: "Send request" });
     await expect(sendAgain).toBeVisible();
@@ -437,7 +437,7 @@ test.describe("1-on-1 meetings", () => {
     await expect(page.getByText(new RegExp(`Asked ${askee}`))).toBeVisible();
 
     // Declining takes no explanation, and says so in the reader's own words.
-    await page.goto("/guests");
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(askee));
     // The earlier request's row is already there; this one's makes it two.
     const requests = page.getByRole("button", {
@@ -516,6 +516,7 @@ test.describe("1-on-1 meetings", () => {
 
     const unique = uniqueSuffix();
     const eventName = `E2E Nudge ${unique}`;
+    const slug = eventName.replace(/ /g, "-");
     const asker = `Nudge Asker ${unique}`;
     const askee = `Nudge Askee ${unique}`;
     await createGuests(page, [asker, askee]);
@@ -523,13 +524,13 @@ test.describe("1-on-1 meetings", () => {
     await meetingsEvent(page, eventName, [asker, askee]);
     leftBehind.events.push(eventName);
 
-    await loginAndGoto(page, "/guests");
+    await loginAndGoto(page, `/${slug}/people`);
     await actAs(page, new RegExp(asker));
-    await openProfile(page, askee);
+    await openProfile(page, slug, askee);
     await page.getByRole("button", { name: "Ask them to open up" }).click();
     await expect(page.getByRole("button", { name: "Asked" })).toBeDisabled();
 
-    await page.goto("/guests");
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(askee));
     const nudge = page.getByRole("button", {
       name: new RegExp(`${asker} would like to book a 1-on-1 with you`),
@@ -544,7 +545,7 @@ test.describe("1-on-1 meetings", () => {
       .click();
     await expect(availability.getByText("Saved!")).toBeVisible();
 
-    await page.goto("/guests");
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(asker));
     await openNotifications(
       page,
@@ -552,6 +553,6 @@ test.describe("1-on-1 meetings", () => {
         name: new RegExp(`${askee} is open to 1-on-1s at ${eventName}`),
       })
     );
-    await page.goto("/guests");
+    await page.goto(`/${slug}/people`);
   });
 });

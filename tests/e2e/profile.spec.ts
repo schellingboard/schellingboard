@@ -45,7 +45,7 @@ test.describe("Edit profile", () => {
     // Identify as Alice, then reach the attendees page via the header link.
     await selectUser(page, "Alice Test");
     await page.getByRole("link", { name: "Attendees", exact: true }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
 
     // All guests are listed.
     await expect(page.getByRole("link", { name: "Alice Test" })).toBeVisible();
@@ -81,7 +81,7 @@ test.describe("Edit profile", () => {
 
     // Saving closes the form over the directory; Alice's profile shows the new
     // About me text, scoped to the panel as the cards preview the same bio.
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await page.getByRole("link", { name: "Alice Test" }).click();
     const profile = page.getByRole("dialog");
     await expect(
@@ -141,7 +141,7 @@ test.describe("Edit profile", () => {
     const aboutMe = `Conference enthusiast ${uniqueSuffix()}`;
     await page.getByLabel("About me").fill(aboutMe);
     await page.getByRole("button", { name: /^Save$/ }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await page.getByRole("link", { name: "Alice Test" }).click();
 
     await expect(
@@ -163,7 +163,7 @@ test.describe("Edit profile", () => {
         "# Big header\n\n**Bold statement** and [my site](https://example.com)\n\n<script>alert(1)</script>"
       );
     await page.getByRole("button", { name: /^Save$/ }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await page.getByRole("link", { name: /Alice Test/ }).click();
 
     // Markdown renders: bold text and a real link. Scoped to the profile,
@@ -188,7 +188,7 @@ test.describe("Edit profile", () => {
     // The attendees list previews the bio as plain text: the markdown is
     // flattened rather than rendered, so no link comes along with it.
     await profile.getByRole("button", { name: "Close" }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await expect(page.getByRole("link", { name: /Alice Test/ })).toContainText(
       "Big header Bold statement and my site"
     );
@@ -295,7 +295,7 @@ test.describe("Edit profile", () => {
 
     // The profile shows every filled-in section. Scoped to it: it opens over
     // the directory, which previews the same fields on the cards behind.
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await page.getByRole("link", { name: /Alice Test/ }).click();
     const profile = page.getByRole("dialog");
     await expect(profile.getByText("Berlin")).toBeVisible();
@@ -353,7 +353,7 @@ test.describe("Edit profile", () => {
     // Reset the avatar
     await page.getByRole("button", { name: /^Reset$/ }).click();
     await page.getByRole("button", { name: /^Save$/ }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
 
     await expect(
       page.getByAltText("Profile avatar of Alice Test")
@@ -401,7 +401,7 @@ test.describe("Edit profile", () => {
 
     // The toolbar's edit reaches the form, not just the textarea's own value.
     await page.getByRole("button", { name: /^Save$/ }).click();
-    await expect(page).toHaveURL(/\/guests$/);
+    await expect(page).toHaveURL(/\/Hackathon\/people$/);
     await page.getByRole("link", { name: /Alice Test/ }).click();
     await expect(
       page.getByRole("dialog").getByText("hello world")
@@ -481,7 +481,7 @@ test("the profile form asks before discarding changes, then closes @011-US1", as
   await page.goBack();
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(form).toHaveCount(0);
-  await expect(page).toHaveURL(/\/guests$/);
+  await expect(page).toHaveURL(/\/Hackathon\/people$/);
 });
 
 test("the profile form opens from its address and closes to the directory @011-US1", async ({
@@ -498,14 +498,14 @@ test("the profile form opens from its address and closes to the directory @011-U
   await expect(form.getByLabel("Name")).toHaveValue("Alice Test");
   await form.getByRole("button", { name: "Close" }).click();
   await expect(form).toHaveCount(0);
-  await expect(page).toHaveURL(/\/guests$/);
+  await expect(page).toHaveURL(/\/[^/]+\/people$/);
 });
 
 test("lists every attendee on one page, with their bios @011-US3", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   // Seed data is 40 guests sorted alphabetically; "Mateo Quispe" is 26th, so
   // he used to sit on page 2.
@@ -529,7 +529,7 @@ test("filters the directory to filled-in profiles @011-US3", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   const shown = async () =>
     Number(
@@ -569,7 +569,7 @@ test("searches, filters and sorts without going back to the server @011-US3", as
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   const attendees = page
     .getByRole("list")
@@ -578,8 +578,8 @@ test("searches, filters and sorts without going back to the server @011-US3", as
   await expect(firstOfAliceOrAhmad(attendees)).toContainText("Ahmad Karimi");
 
   // The browser holds the whole directory, so every toggle re-renders the list
-  // in place. Anything asking /guests for a fresh list would re-render the page
-  // and hand it back to the reader at the top.
+  // in place. Anything asking the server for a fresh list would re-render the
+  // page and hand it back to the reader at the top.
   const listRequests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
@@ -588,7 +588,7 @@ test("searches, filters and sorts without going back to the server @011-US3", as
     const asksForThisView = ["q", "filter", "sort"].some((param) =>
       url.searchParams.has(param)
     );
-    if (url.pathname === "/guests" && asksForThisView)
+    if (url.pathname === "/Hackathon/people" && asksForThisView)
       listRequests.push(request.url());
   });
 
@@ -629,7 +629,7 @@ test("sorts the attendee directory by recently updated @011-US3", async ({
   await page.getByRole("link", { name: /Edit profile/i }).click();
   await page.getByLabel("About me").fill(`Freshly edited ${uniqueSuffix()}`);
   await page.getByRole("button", { name: /^Save$/ }).click();
-  await expect(page).toHaveURL(/\/guests$/);
+  await expect(page).toHaveURL(/\/Hackathon\/people$/);
 
   const attendees = page
     .getByRole("list")
@@ -665,7 +665,7 @@ test("shuffles the attendee directory anew on every load @011-US3", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   const attendees = page
     .getByRole("list")

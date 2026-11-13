@@ -116,7 +116,7 @@ function Harness(
             : { options, nudges }
         )
       );
-      return createProfileActivityQuery({ api, guestId: id });
+      return createProfileActivityQuery({ api, slug: "conf", guestId: id });
     },
     [options, nudges]
   );
@@ -127,7 +127,7 @@ function Harness(
       everyone={everyoneIn(cards)}
       viewerId="cy"
       status="ready"
-      links={profileLinks}
+      links={profileLinks("conf")}
       activity={make}
       onOpen={setGuestId}
       onClose={() => {}}
@@ -484,11 +484,11 @@ describe("the comments on a profile", () => {
       render(<Harness setHash={(h) => hashes.push(h)} />);
 
       const author = await within(dialog()).findByRole("link", { name: "Bo" });
-      expect(author.getAttribute("href")).toBe("/guests/bo");
+      expect(author.getAttribute("href")).toBe("/conf/people/bo");
       const permalink = within(dialog())
         .getAllByRole("link")
         .find((a) => a.getAttribute("href")?.includes("#comment-c1"))!;
-      expect(permalink.getAttribute("href")).toBe("/guests/al#comment-c1");
+      expect(permalink.getAttribute("href")).toBe("/conf/people/al#comment-c1");
       await userEvent.click(permalink);
       expect(hashes).toEqual(["#comment-c1"]);
     }

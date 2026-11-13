@@ -48,6 +48,18 @@ describe("the people directory query", () => {
     expect(entries[1].profileUpdatedAt).toBeNull();
   });
 
+  it("reads an event's people when given its slug", async () => {
+    const { api, calls } = fakeApi(() =>
+      Response.json({ items: [item("a")], nextCursor: null })
+    );
+
+    await createDirectoryQuery({ api, slug: "camp" }).refresh();
+
+    expect(calls.map((c) => c.path)).toEqual([
+      "/api/v1/events/camp/people?limit=1000",
+    ]);
+  });
+
   it("keeps the earlier entries and reports a failure", async () => {
     let fail = false;
     const { api } = fakeApi(() =>

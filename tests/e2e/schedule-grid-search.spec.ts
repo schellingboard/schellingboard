@@ -17,7 +17,7 @@ const gammaDayTwo = gammaDay(1)
 test("searching the grid fades what doesn't match and folds days without a match @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   const search = page.getByRole("searchbox", { name: "Search sessions" });
@@ -61,7 +61,7 @@ test.describe("in a short window", () => {
   test("stepping through the matches brings each one into view in turn @007-US3", async ({
     page,
   }) => {
-    await loginAndGoto(page, "/guests");
+    await loginAndGoto(page, "/Hackathon/people");
     await selectUser(page, "Zanele Khumalo");
     await page.getByRole("link", { name: "Web Unconference" }).first().click();
     const search = page.getByRole("searchbox", { name: "Search sessions" });
@@ -101,7 +101,7 @@ test.describe("in a short window", () => {
 test("a filter chosen in the agenda carries over to the grid @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Charlie Test");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
@@ -125,7 +125,7 @@ test("a filter chosen in the agenda carries over to the grid @007-US3", async ({
 test("the My schedule menu opens over the grid and its options can be clicked @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Charlie Test");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
 
@@ -142,7 +142,7 @@ test("the My schedule menu opens over the grid and its options can be clicked @0
 test("a search survives opening a session, closing it and a reload @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   const search = page.getByRole("searchbox", { name: "Search sessions" });
