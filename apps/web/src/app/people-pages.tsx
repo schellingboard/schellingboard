@@ -1,53 +1,48 @@
 import { newSortSeed } from "@schellingboard/domain/attendee-search";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { DirectoryScreen } from "../features/people/directory-screen";
 import { peopleLinks } from "../features/people/links";
 import { meetingsOpen } from "../features/schedule/meeting-rules";
-import {
-  type DirectoryEntry,
-  type DirectoryQuery,
-  type DirectoryState,
-} from "../queries/directory";
+import { createDirectoryQuery } from "../queries/directory";
 import { toEvent } from "../replica/selectors";
 import { useScrollRestoration } from "../ui/use-scroll-restoration";
-import { InAppLinks } from "./in-app-links";
+import { useEventView } from "./event-page";
 import { PanelLanding } from "./panel-landing";
-import { profileIdOf } from "./panel-links";
 import { useProfileWalk } from "./profile-walk";
 import type { AppServices } from "./services";
-import { ShellFrame } from "./shell";
-import { useDirectoryShell } from "./use-directory-shell";
+import { useEventList } from "./use-events";
 import { useHistoryEntry } from "./use-history-entry";
 import { usePanel } from "./use-panel";
 import { useUrlSearchParams } from "./use-url-search-params";
 import { useViewer } from "./viewer";
 
-const isPeoplePath = (pathname: string) =>
-  pathname === "/guests" || pathname === "/guests/edit";
-
-/** The attendee directory, a profile over it, and the edit-profile page. */
-export function PeoplePage({ services }: { services: AppServices }) {
-  return <Host api={services.api} />;
-}
-
-function Host({ api }: { api: AppServices["api"] }) {
+/** The people of an event; a profile opens over it in the side panel. */
+export function PeoplePage() {
+  const { api, slug, snapshot, now } = useEventView();
   const viewer = useViewer();
-  const { search } = useUrlSearchParams();
-  const { events, now, directory, status, entries, pathname, frame } =
-    useDirectoryShell(api);
-
-  const view = {
-    directory,
-    entries,
-    status,
-    now,
-    viewerId: viewer.guestId ?? null,
-    viewerKnown: viewer.guestId !== undefined,
-    meetingsEnabled: events.some((e) => meetingsOpen(toEvent(e), now)),
-    api,
-  };
-  const editing = pathname.replace(/\/$/, "") === "/guests/edit";
+  const { params, change } = useUrlSearchParams();
+  const { setRows } = useProfileWalk();
+  const [randomSeed] = useState(newSortSeed);
+  const links = useMemo(() => peopleLinks(slug), [slug]);
+  const directory = useMemo(
+    () => createDirectoryQuery({ api, slug }),
+    [api, slug]
+  );
+  useEffect(() => {
+    void directory.refresh();
+  }, [directory]);
+  const { status, entries } = useSyncExternalStore(
+    directory.subscribe,
+    directory.get
+  );
   const { panel } = usePanel();
   const formOpen = panel?.item.kind === "profile-form";
   const wasOpen = useRef(false);
@@ -55,41 +50,6 @@ function Host({ api }: { api: AppServices["api"] }) {
     if (wasOpen.current && !formOpen) void directory.refresh();
     wasOpen.current = formOpen;
   }, [formOpen, directory]);
-  const profileId = editing ? null : profileIdOf(pathname);
-
-  return (
-    <ShellFrame api={api} {...frame}>
-      <InAppLinks owns={(url) => isPeoplePath(url.pathname)}>
-        <Directory {...view} />
-        {editing && (
-          <PanelLanding item={{ kind: "profile-form" }} background="/guests" />
-        )}
-        {profileId && (
-          <PanelLanding
-            item={{ kind: "profile", id: profileId }}
-            background={`/guests${search}`}
-          />
-        )}
-      </InAppLinks>
-    </ShellFrame>
-  );
-}
-
-type View = {
-  api: AppServices["api"];
-  directory: DirectoryQuery;
-  entries: DirectoryEntry[];
-  status: DirectoryState["status"];
-  now: Date;
-  viewerId: string | null;
-  viewerKnown: boolean;
-  meetingsEnabled: boolean;
-};
-
-function Directory({ entries, status, now, viewerId, meetingsEnabled }: View) {
-  const { params, change } = useUrlSearchParams();
-  const { setRows } = useProfileWalk();
-  const [randomSeed] = useState(newSortSeed);
   useScrollRestoration(
     null,
     useHistoryEntry(),
@@ -101,13 +61,62 @@ function Directory({ entries, status, now, viewerId, meetingsEnabled }: View) {
       entries={entries}
       status={status}
       now={now}
-      viewerId={viewerId}
-      meetingsEnabled={meetingsEnabled}
+      viewerId={viewer.guestId ?? null}
+      meetingsEnabled={meetingsOpen(toEvent(snapshot.event), now)}
       randomSeed={randomSeed}
-      links={peopleLinks}
+      links={links}
       params={params}
       onParams={change}
       onRows={setRows}
+    />
+  );
+}
+
+/** A profile's own address opened directly: the people page is the page behind it. */
+export function PersonLanding({ slug, id }: { slug: string; id: string }) {
+  const { search } = useUrlSearchParams();
+  const item = useMemo(
+    () => ({ kind: "profile" as const, slug, id }),
+    [slug, id]
+  );
+  return <PanelLanding item={item} background={`/${slug}/people${search}`} />;
+}
+
+/** The first event of the list: where a site-level link to the people goes. */
+function useFirstEventSlug(api: AppServices["api"]) {
+  const { events, loaded, failed } = useEventList(api);
+  return { slug: events[0]?.slug, settled: loaded || failed };
+}
+
+/** `/guests` and `/guests/:id` of old: into the people of the first event. */
+export function GuestsRedirect({
+  services,
+  id,
+}: {
+  services: AppServices;
+  id?: string;
+}) {
+  const { history } = useRouter();
+  const { search } = useUrlSearchParams();
+  const { slug, settled } = useFirstEventSlug(services.api);
+  useEffect(() => {
+    if (!settled) return;
+    const to = slug
+      ? `/${slug}/people${id === undefined ? "" : `/${encodeURIComponent(id)}`}${search}${history.location.hash}`
+      : "/";
+    history.replace(to);
+  }, [settled, slug, id, search, history]);
+  return null;
+}
+
+/** `/guests/edit` opened directly: the edit form over the first event's people. */
+export function ProfileFormLanding({ services }: { services: AppServices }) {
+  const { slug, settled } = useFirstEventSlug(services.api);
+  if (!settled) return null;
+  return (
+    <PanelLanding
+      item={{ kind: "profile-form" }}
+      background={slug ? `/${slug}/people` : "/"}
     />
   );
 }

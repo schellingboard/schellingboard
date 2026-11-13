@@ -1,3 +1,5 @@
+import { peopleLinks } from "../people/links";
+
 export type ScheduleLinks = {
   schedule: string;
   proposals: string;
@@ -21,7 +23,7 @@ export function scheduleLinks(eventSlug: string): ScheduleLinks {
     proposals: `/${eventSlug}/proposals`,
     session: (id) => `/${eventSlug}/sessions/${encodeURIComponent(id)}`,
     meeting: (id) => `/${eventSlug}/meetings/${encodeURIComponent(id)}`,
-    guest: (guestId) => `/guests/${guestId}`,
+    guest: peopleLinks(eventSlug).guest,
     editSession: (sessionId) =>
       `/${eventSlug}/sessions/${encodeURIComponent(sessionId)}/edit`,
     proposal: (proposalId) =>

@@ -12,7 +12,7 @@ export type PanelItem =
     }
   | { kind: "meeting"; slug: string; id: string }
   | { kind: "event"; slug: string }
-  | { kind: "profile"; id: string }
+  | { kind: "profile"; slug: string; id: string }
   | { kind: "profile-form" };
 
 /** What the schedule's free cells and the proposal list put in the address of a new session. */
@@ -65,7 +65,7 @@ export const panelPath = (item: PanelItem) => {
   if (item.kind === "profile-form") return "/guests/edit";
   if (item.kind === "event") return `/${item.slug}/details`;
   const id = encodeURIComponent(item.id);
-  if (item.kind === "profile") return `/guests/${id}`;
+  if (item.kind === "profile") return `/${item.slug}/people/${id}`;
   if (item.kind === "proposal") return `/${item.slug}/proposals/${id}`;
   if (item.kind === "meeting") return `/${item.slug}/meetings/${id}`;
   return `/${item.slug}/sessions/${id}${item.record ? "?record=count" : ""}`;

@@ -294,6 +294,27 @@ describe("UserMenu", () => {
     expect(href("Settings")).toBe("/settings");
   });
 
+  it("links My profile into the event being viewed", async () => {
+    render(
+      <UserMenu
+        viewer={{
+          guestId: "g1",
+          choose: vi.fn(),
+          signOut: vi.fn(),
+          refresh: vi.fn(),
+        }}
+        guests={guests}
+        peopleHref="/conf/people"
+      />
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Your name: Ada" })
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "My profile" }).getAttribute("href")
+    ).toBe("/conf/people/g1");
+  });
+
   it("closes after a link is followed, which may leave the page in place", async () => {
     const { user } = setup({ guestId: "g1" });
     await user.click(screen.getByRole("button", { name: "Your name: Ada" }));

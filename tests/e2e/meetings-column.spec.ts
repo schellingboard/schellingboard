@@ -21,7 +21,7 @@ test.describe("parallel 1-on-1s on the schedule", () => {
   test("gathers a slot's 1-on-1s into one block that lists them @012-US5", async ({
     page,
   }) => {
-    await loginAndGoto(page, "/guests");
+    await loginAndGoto(page, "/Hackathon/people");
     await selectUser(page, VIEWER);
     await page.getByRole("link", { name: "Web Unconference" }).first().click();
 

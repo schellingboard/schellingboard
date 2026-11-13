@@ -38,15 +38,24 @@ export function ProfilePanelHost({ api }: { api: ApiClient }) {
   if (panel?.item.kind === "profile-form")
     return <ProfileFormHost api={api} depth={panel.depth} />;
   if (panel?.item.kind !== "profile") return null;
-  return <ProfileHost api={api} id={panel.item.id} depth={panel.depth} />;
+  return (
+    <ProfileHost
+      api={api}
+      slug={panel.item.slug}
+      id={panel.item.id}
+      depth={panel.depth}
+    />
+  );
 }
 
 function ProfileHost({
   api,
+  slug,
   id,
   depth,
 }: {
   api: ApiClient;
+  slug: string;
   id: string;
   depth: number;
 }) {
@@ -55,7 +64,10 @@ function ProfileHost({
   const viewer = useViewer();
   const notify = useNotify();
   const [now] = useState(() => new Date());
-  const directory = useMemo(() => createDirectoryQuery({ api }), [api]);
+  const directory = useMemo(
+    () => createDirectoryQuery({ api, slug }),
+    [api, slug]
+  );
   useEffect(() => {
     void directory.refresh();
   }, [directory]);
@@ -92,10 +104,11 @@ function ProfileHost({
     [openComments]
   );
   const activity = useCallback(
-    (guestId: string) => createProfileActivityQuery({ api, guestId }),
-    [api]
+    (guestId: string) => createProfileActivityQuery({ api, slug, guestId }),
+    [api, slug]
   );
   const meetingRequests = useMemo(() => meetingRequestCalls(api), [api]);
+  const links = useMemo(() => profileLinks(slug), [slug]);
 
   return (
     <ProfilePanel
@@ -104,10 +117,10 @@ function ProfileHost({
       everyone={everyone}
       viewerId={viewerId}
       status={status}
-      links={profileLinks}
+      links={links}
       activity={activity}
       onOpen={(guestId) =>
-        open({ kind: "profile", id: guestId }, { fromPanel: true })
+        open({ kind: "profile", slug, id: guestId }, { fromPanel: true })
       }
       onClose={close}
       onBack={depth > 1 ? back : undefined}

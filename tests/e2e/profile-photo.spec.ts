@@ -10,7 +10,7 @@ test("shows the photo big enough to recognise someone, without clicking @011-US5
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await page.getByRole("link", { name: GUEST }).click();
   // Scoped to the profile: the list stays behind it, and its cards carry
   // thumbnails of the same people.
@@ -56,7 +56,7 @@ test("enlarges a guest's photo in place and shrinks it again @011-US5", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await page.getByRole("link", { name: GUEST }).click();
   const profile = page.getByRole("dialog");
   await expect(

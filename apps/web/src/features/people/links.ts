@@ -3,10 +3,14 @@ export type PeopleLinks = {
   edit: string;
 };
 
-export const peopleLinks: PeopleLinks = {
-  guest: (id) => `/guests/${id}`,
+export const peopleLinks = (slug: string): PeopleLinks => ({
+  guest: (id) => `/${slug}/people/${encodeURIComponent(id)}`,
   edit: "/guests/edit",
-};
+});
+
+/** A profile from a page outside any event; it redirects into one of the viewer's events. */
+export const looseProfileHref = (guestId: string) =>
+  `/guests/${encodeURIComponent(guestId)}`;
 
 export type ProfileLinks = {
   edit: string;
@@ -16,9 +20,14 @@ export type ProfileLinks = {
   proposal: (eventSlug: string, proposalId: string) => string;
 };
 
-export const profileLinks: ProfileLinks = {
+export const sessionHref = (eventSlug: string, id: string) =>
+  `/${eventSlug}/sessions/${encodeURIComponent(id)}`;
+export const proposalHref = (eventSlug: string, id: string) =>
+  `/${eventSlug}/proposals/${encodeURIComponent(id)}`;
+
+export const profileLinks = (slug: string): ProfileLinks => ({
   edit: "/guests/edit",
-  guest: (id) => `/guests/${id}`,
-  session: (slug, id) => `/${slug}/sessions/${encodeURIComponent(id)}`,
-  proposal: (slug, id) => `/${slug}/proposals/${encodeURIComponent(id)}`,
-};
+  guest: peopleLinks(slug).guest,
+  session: sessionHref,
+  proposal: proposalHref,
+});

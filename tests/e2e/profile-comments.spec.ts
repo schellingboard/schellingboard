@@ -26,7 +26,7 @@ test("posts a comment on a profile and shows it when the profile reopens @010-US
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, /Bob Test/i);
 
   const profile = await openProfile(page, "Alice Test");
@@ -61,7 +61,7 @@ test("replies to a profile comment and permalinks to the reply @010-US3 @010-US5
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, /Alice Test/i);
 
   const profile = await openProfile(page, "Bob Test");
@@ -81,7 +81,7 @@ test("replies to a profile comment and permalinks to the reply @010-US3 @010-US5
   const timestamps = profile.getByRole("link", { name: /^\d/ });
   await expect(timestamps).toHaveCount(2);
   const permalink = await timestamps.last().getAttribute("href");
-  expect(permalink).toMatch(/^\/guests\/[^/?]+#comment-/);
+  expect(permalink).toMatch(/^\/Hackathon\/people\/[^/?]+#comment-/);
 
   // The permalink is a real profile URL: opening it cold lands on this
   // profile with the reply shown (and highlighted).
@@ -100,7 +100,7 @@ test("leaves a deep-linked profile scrollable back to its top @010-US5", async (
   // with something to scroll.
   await page.setViewportSize({ width: 800, height: 500 });
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, /Bob Test/i);
 
   const profile = await openProfile(page, "Wei Chen");
@@ -168,7 +168,7 @@ test("opens a comment author's profile from the profile it was left on @010-US3"
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, "Linh Nguyen");
 
   await page.getByLabel("Search", { exact: true }).fill("Dubois");
@@ -192,7 +192,7 @@ test("opens a comment author's profile from the profile it was left on @010-US3"
   // was opened over: closing still lands on the list reading started from.
   await author.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/guests\?q=Dubois/);
+  await expect(page).toHaveURL(/\/Hackathon\/people\?q=Dubois/);
   await expect(page.getByLabel("Search", { exact: true })).toHaveValue(
     "Dubois"
   );
@@ -205,7 +205,7 @@ test("says comments could not be loaded rather than showing an empty thread @010
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await page.route("**/api/v1/guests/*/comments*", (route) =>
     route.fulfill({ status: 500, body: "{}" })
   );
@@ -227,7 +227,7 @@ test("asks visitors without a name to select one before commenting @010-US3 @003
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   const profile = await openProfile(page, "Charlie Test");
 
@@ -241,7 +241,7 @@ test("removes a comment left on your own profile @010-US8", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, /Alice Test/i);
   const left = await openProfile(page, "Mohammed El-Sayed");
   await left.getByPlaceholder("Add a comment").fill("unwanted remark");
@@ -267,7 +267,7 @@ test("lists the comments one wrote and opens the one clicked @010-US9", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
   await actAs(page, "Hana Kobayashi");
 
   const profile = await openProfile(page, "Mei-Ling Wu");

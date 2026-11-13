@@ -35,14 +35,16 @@ const EMPTY = {
 };
 
 /**
- * What a profile shows beyond the directory entry. It spans every event, so
- * the per-event replica cannot hold it (ADR 0016).
+ * What a profile shows beyond the directory entry. It spans every event the
+ * viewer can read, so the per-event replica cannot hold it (ADR 0016).
  */
 export function createProfileActivityQuery({
   api,
+  slug,
   guestId,
 }: {
   api: ApiClient;
+  slug: string;
   guestId: string;
 }) {
   const state = createObservable<ProfileActivityState>({
@@ -52,6 +54,7 @@ export function createProfileActivityQuery({
   let latest = 0;
   let destroyed = false;
   const path = { params: { path: { id: guestId } } };
+  const eventPath = { params: { path: { slug, id: guestId } } };
   return {
     get: state.get,
     subscribe: state.subscribe,
@@ -64,7 +67,7 @@ export function createProfileActivityQuery({
       const current = () => !destroyed && mine === latest;
       try {
         const [activity, options] = await Promise.all([
-          api.GET("/api/v1/guests/{id}/activity", path),
+          api.GET("/api/v1/events/{slug}/people/{id}/activity", eventPath),
           api.GET("/api/v1/guests/{id}/meeting-options", path),
         ]);
         if (!current()) return;
