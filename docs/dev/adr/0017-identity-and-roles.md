@@ -1,7 +1,8 @@
 # ADR 0017: Identity and roles
 
 - **Status:** Accepted
-- **Date:** 2026-10-28, accepted 2026-10-29
+- **Date:** 2026-10-28, accepted 2026-10-29, amended 2026-11-13 (point 11, see
+  [ADR 0022](0022-event-access-and-people-scope.md))
 
 ## Context
 
@@ -89,7 +90,10 @@ amends [ADR 0016](0016-remaining-screen-families.md) point 4.
     `Referrer-Policy: no-referrer`; the event is hidden from the root list) or `participants`
     (default). A kiosk gets a read-only device link that is no person. Until then `SITE_PASSWORD`
     stays an optional gate: its screen moves to the SPA and the gate to Hono, and it goes with the
-    read setting (D2).
+    read setting (D2). _Amended by [ADR 0022](0022-event-access-and-people-scope.md) points 2 to 5:
+    the setting is built; a link event stays in the root list for link holders; `SITE_PASSWORD` is
+    gone. The code differs twice: the default is `public`, and the site sends
+    `Referrer-Policy: strict-origin-when-cross-origin`, not `no-referrer`._
 12. **Retiring Next (not identity) goes through Hono first:** the proxy, media and SPA serving move
     into the Hono app while Next still runs it from one catch-all route; then a Node entry replaces
     Next. `/api/health` stays as an alias of `/api/v1/health`, because monitors and the Docker
@@ -105,7 +109,7 @@ amends [ADR 0016](0016-remaining-screen-families.md) point 4.
 - Mailing or copying links makes new ones, which ends links sent before.
 - Existing events keep their behaviour; a fresh event asks for verification.
 - Until the read setting exists, anyone who passes the site password (or reaches a deployment
-  without one) reads the schedule and the people directory.
+  without one) reads the schedule and the people directory. _Ended by ADR 0022._
 
 ## Alternatives
 

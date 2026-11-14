@@ -101,7 +101,8 @@ viewer before it can say what the frame shows. The schedule page mounts it.
 browsers). They take `signInCalls(api)` and, for the last, an `AccountSecurityState` from
 `createAccountSecurityQuery`; forms wait for the answer (`useFormMutation` with `explainRefusals`,
 since the server's wording "Wrong password" is the message). `app/account-pages.tsx` routes them:
-the guest named by `?guest=` comes from the attendee directory, and a login reloads the app on `/`.
+`?guest=` names the person to sign in as but shows no name (no token, no name: ADR 0022), and a
+login reloads the app on `/`.
 
 `features/sign-in/` also holds `JoinScreen` (`/join/$token`: a personal join link signs the person
 in and opens the event) and `BootstrapScreen` (`/auth/bootstrap`: the site-admin bootstrap link).

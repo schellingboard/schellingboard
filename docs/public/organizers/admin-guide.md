@@ -107,14 +107,14 @@ ignored), so a wrong setup is visible at once.
   [proxy](#sign-in-through-a-proxy) signs in becomes a member, new and existing people alike. A
   member you remove returns after the next change of this switch or server restart.
 - **Who can read** — _Public_: anyone can see the schedule. _Link_: only people who opened the event
-  link. _Participants_: only signed-in members, which needs _Verified_ identity. The people
-  (attendees, profiles) are only for those who may take part; on a public _Open_ event that is
-  everyone. Under the two selects, the screen says in plain words who sees what, and before you save
-  a change it says who loses or gains access.
+  link, and its signed-in members. _Participants_: only signed-in members, which needs _Verified_
+  identity. The people (attendees, profiles) are only for those who may take part; on a public
+  _Open_ event that is everyone. Under the two selects, the screen says in plain words who sees
+  what, and before you save a change it says who loses or gains access.
 - **Links** — the **Event link** (shown when the event is _Link_ only) and the **Kiosk link**, which
-  shows the schedule without people, for a screen at the venue. **Copy** puts a link on the
-  clipboard. **Replace** makes a new secret after one confirmation, and everyone holding the old
-  link loses access.
+  shows the schedule and host names but no directory or profiles, for a screen at the venue.
+  **Copy** puts a link on the clipboard. **Replace** makes a new secret after one confirmation, and
+  everyone holding the old link loses access.
 - **Enforce session capacity as a hard limit** — when on, RSVPs are rejected once a session's
   capacity is reached; otherwise capacity is advisory only.
 - **Phases** — the three phase date ranges, see [How it works](how-it-works.md#the-three-phases).
