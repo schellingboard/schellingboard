@@ -596,6 +596,69 @@
           "kioskToken"
         ]
       },
+      "AccountDeletionPreview": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "eventName": { "type": "string" }
+              },
+              "required": ["title", "eventName"]
+            },
+            "description": "Sessions the person hosts alone: deleted"
+          },
+          "proposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "eventName": { "type": "string" }
+              },
+              "required": ["title", "eventName"]
+            },
+            "description": "Proposals the person hosts alone: deleted"
+          },
+          "leftSessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "eventName": { "type": "string" }
+              },
+              "required": ["title", "eventName"]
+            },
+            "description": "Sessions with other hosts: they keep them"
+          },
+          "leftProposals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "eventName": { "type": "string" }
+              },
+              "required": ["title", "eventName"]
+            },
+            "description": "Proposals with other hosts: they keep them"
+          },
+          "comments": { "type": "integer" },
+          "meetings": { "type": "integer" }
+        },
+        "required": [
+          "sessions",
+          "proposals",
+          "leftSessions",
+          "leftProposals",
+          "comments",
+          "meetings"
+        ]
+      },
       "PublicProfile": {
         "type": "object",
         "properties": {
@@ -5933,6 +5996,63 @@
               }
             }
           },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/deletion": {
+      "get": {
+        "tags": ["people"],
+        "description": "What deleting the acting guest's account would remove. Refused like `DELETE /me`.",
+        "responses": {
+          "200": {
+            "description": "What goes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountDeletionPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "delete": {
+        "tags": ["people"],
+        "description": "Deletes the signed-in guest with all their data and signs the browser out. Sessions and proposals they host alone go; others lose them as a host. `account.unverified` (403) without an email or password, `guest.protected` (403) without a login, `siteAdmin.last` (409) for the last site admin.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Retries with the same key get the first response (24 h)"
+            },
+            "required": false,
+            "description": "Retries with the same key get the first response (24 h)",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
           "default": {
             "description": "Problem details (RFC 9457); clients branch on `code`",
             "content": {

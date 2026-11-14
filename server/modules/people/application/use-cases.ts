@@ -1,4 +1,5 @@
 import type { PeopleDeps } from "../ports";
+import { accountDeletionPreview, deleteMyAccount } from "./account-deletion";
 import {
   createGuest,
   deleteGuest,
@@ -83,6 +84,8 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     ensureGuest: ensureGuest(deps),
     updateGuest: updateGuest(deps),
     deleteGuest: deleteGuest(deps),
+    accountDeletionPreview: accountDeletionPreview(deps),
+    deleteMyAccount: deleteMyAccount(deps),
     sendTestEmail: sendTestEmail(deps),
     setSiteAdmin: setSiteAdmin(deps),
     issueBootstrapToken: issueBootstrapToken(deps),

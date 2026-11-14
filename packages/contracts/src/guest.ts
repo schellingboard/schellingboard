@@ -330,3 +330,27 @@ export const mailJoinLinksResultSchema = z.object({
   withoutEmail: z.number().int(),
   failed: z.number().int(),
 });
+
+const accountItemSchema = z.object({
+  title: z.string(),
+  eventName: z.string(),
+});
+
+export const accountDeletionPreviewSchema = z
+  .object({
+    sessions: z
+      .array(accountItemSchema)
+      .describe("Sessions the person hosts alone: deleted"),
+    proposals: z
+      .array(accountItemSchema)
+      .describe("Proposals the person hosts alone: deleted"),
+    leftSessions: z
+      .array(accountItemSchema)
+      .describe("Sessions with other hosts: they keep them"),
+    leftProposals: z
+      .array(accountItemSchema)
+      .describe("Proposals with other hosts: they keep them"),
+    comments: z.number().int(),
+    meetings: z.number().int(),
+  })
+  .meta({ id: "AccountDeletionPreview" });
