@@ -117,7 +117,9 @@ role. `PUT /me/identity` refuses a name unless the caller reads every one of its
 insider (`mayTakeName`); a person in no event is for site admins only; one's own name and protected
 names (the login decides) pass. `DELETE /admin/events/{id}` also deletes the members in no other
 event (not site admins) and, with `keepLocations=false`, the locations no other event uses;
-`GET /admin/events/{id}/deletion` counts them. `GET /events` lists only readable events.
+`GET /admin/events/{id}/deletion` counts them. `DELETE /me` (person-level, no event rule) needs a
+protected account and a verified login; what the person hosts alone goes, and `GET /me/deletion`
+lists it. `GET /events` lists only readable events.
 
 ## The feed and the snapshot
 

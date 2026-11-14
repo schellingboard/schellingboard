@@ -2,7 +2,7 @@ import {
   createGuestSchema,
   updateGuestSchema,
 } from "@schellingboard/contracts/guest";
-import { changes } from "@schellingboard/domain/change";
+import { type ChangeContext, changes } from "@schellingboard/domain/change";
 import type { CompleteGuest } from "@schellingboard/domain/guest";
 import type { z } from "zod";
 
@@ -26,6 +26,7 @@ import {
 import { recordingSessionCascade } from "@/server/kernel/session-cascade";
 import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import { withStoredFile } from "@/server/kernel/stored-files";
+import type { Tx } from "@/server/kernel/unit-of-work";
 
 import type { PeopleDeps } from "../ports";
 import { retireTokens } from "./auth-tokens";
@@ -50,12 +51,12 @@ export interface GuestInput {
 }
 
 export const adminRequired = () => forbidden("admin.required", "Unauthorized");
-const lastSiteAdmin = () =>
+export const lastSiteAdmin = () =>
   conflict(
     "siteAdmin.last",
     "This is the last site admin — make someone else one first"
   );
-const isLastSiteAdmin = async (
+export const isLastSiteAdmin = async (
   guests: PeopleDeps["repos"]["guests"],
   id: string
 ) => {
@@ -297,6 +298,37 @@ export const updateGuest =
     });
   };
 
+export async function removeGuest(tx: Tx, id: string, by: ChangeContext) {
+  const sessions = new Map(
+    [
+      ...(await tx.sessions.listHostedByGuest(id)),
+      ...(await tx.sessions.listRsvpdByGuest(id)),
+    ].map((s) => [s.id, s])
+  );
+  const meetings = await tx.meetings.listByGuest(id);
+  const proposals = await tx.sessionProposals.listByHost(id);
+  await recordingShownGuests(
+    tx,
+    await tx.guests.listShownEventIds(id),
+    () =>
+      recordingProposalCascade(
+        tx,
+        proposals,
+        () =>
+          recordingSessionCascade(
+            tx,
+            [...sessions.values()],
+            () => tx.guests.delete(id),
+            by
+          ),
+        by
+      ),
+    by
+  );
+  for (const meeting of meetings)
+    tx.record(changes.meetingDeleted(meeting, by));
+}
+
 export const deleteGuest =
   ({ uow, avatars }: PeopleDeps) =>
   async (
@@ -310,35 +342,7 @@ export const deleteGuest =
         const guest = await tx.guests.findById(input.id);
         if (!guest) return guestNotFound();
         if (await isLastSiteAdmin(tx.guests, input.id)) return lastSiteAdmin();
-        const by = byAdmin(actor, now);
-        const sessions = new Map(
-          [
-            ...(await tx.sessions.listHostedByGuest(input.id)),
-            ...(await tx.sessions.listRsvpdByGuest(input.id)),
-          ].map((s) => [s.id, s])
-        );
-        const meetings = await tx.meetings.listByGuest(input.id);
-        const proposals = await tx.sessionProposals.listByHost(input.id);
-        await recordingShownGuests(
-          tx,
-          await tx.guests.listShownEventIds(input.id),
-          () =>
-            recordingProposalCascade(
-              tx,
-              proposals,
-              () =>
-                recordingSessionCascade(
-                  tx,
-                  [...sessions.values()],
-                  () => tx.guests.delete(input.id),
-                  by
-                ),
-              by
-            ),
-          by
-        );
-        for (const meeting of meetings)
-          tx.record(changes.meetingDeleted(meeting, by));
+        await removeGuest(tx, input.id, byAdmin(actor, now));
         replaces(guest.avatarUrl);
         return ok(undefined);
       })
