@@ -743,6 +743,9 @@ test.describe("Admin UI events", () => {
     await nameInput.fill(renamed);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved!")).toBeVisible();
+    // The heading follows the reloaded event. A section edited before that
+    // keeps the old version, and its save would be refused.
+    await expect(page.getByRole("heading", { name: renamed })).toBeVisible();
 
     // Another section of the same event saves right after, untouched by the
     // first save, without being told someone else changed the event.
@@ -1789,7 +1792,9 @@ test.describe("Admin UI sessions", () => {
     await sessions.getByLabel("Title*").fill(title);
     await sessions.getByLabel("Blocker").check();
     await sessions.getByRole("combobox", { name: "Hosts" }).click();
-    await page.keyboard.type("Outside Host");
+    // The whole name: the picker shows 20 matches, and earlier attempts
+    // (retries) leave other "Outside Host" users behind.
+    await page.keyboard.type(name);
     await page.getByRole("option", { name }).click();
     await page.keyboard.press("Escape");
     await sessions.getByRole("button", { name: "Create", exact: true }).click();
@@ -1801,6 +1806,7 @@ test.describe("Admin UI sessions", () => {
     await sessions
       .getByRole("searchbox", { name: "Search", exact: true })
       .fill(title);
+    await expect(sessions.getByRole("listitem")).toHaveCount(1);
     const row = sessions.getByRole("listitem").filter({ hasText: title });
     await expect(row).toContainText(name);
 
@@ -1810,6 +1816,13 @@ test.describe("Admin UI sessions", () => {
     await expect(
       sessions.getByRole("listitem").filter({ hasText: title })
     ).toHaveCount(0);
+
+    // The user is now a member of the shared seeded event: keep the seed stable.
+    await gotoUsers(page);
+    const user = await findUser(page, name);
+    await user.getByRole("button", { name: "Delete", exact: true }).click();
+    await user.getByRole("button", { name: "Confirm delete" }).click();
+    await expect(user).toHaveCount(0);
   });
 
   test("shows a rejected new session's error in its form @018-US2", async ({
