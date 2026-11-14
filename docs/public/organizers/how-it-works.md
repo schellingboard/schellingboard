@@ -8,24 +8,28 @@ type: concept
 
 ## Attendee identity
 
-Each event sets its **Identity** in the admin UI (see the [admin guide](admin-guide.md#events)). In
-a _Verified_ event, the default for new events, everyone taking part proves who they are with their
-personal join link, an emailed code or a password. In an _Open_ event there is no per-attendee
-login: attendees pick their own name from the guest list assigned to that event.
+Each event sets who can act and who can read ([admin guide](admin-guide.md#events)). In a _Verified_
+event attendees sign in with a join link, an emailed code or a password. In an _Open_ event they
+pick their own name from the event's guest list.
 
-:::warning "In an open event, the name picker is not authentication"
+:::warning "The name picker is not authentication"
 
-Anyone who can open the event can select any attendee's name and vote, RSVP, or edit proposals as
-them.
+In an Open event, anyone who can open the event can select any attendee's name and vote, RSVP, or
+edit proposals as them.
 
 :::
 
-In an open event, any attendee who wants more can **protect their name** from their own settings
+There is no site-wide password. A _Public_ event shows its program to anyone, a _Link_ event only to
+those who opened its secret event link and its signed-in members, a _Participants_ event only to its
+signed-in members. The people (directory, profiles, comments, RSVP lists, labels) are only for those
+who may take part; on a Public, Open event that is everyone.
+
+In an Open event, any attendee who wants more can **protect their name** from their own settings
 page (see the [attendee guide](../attendee-guide.md#protect-your-name)). Protection is opt-in and
-per-person; to require it for everyone, make the event _Verified_. Once a name is protected, picking
-it asks for a password or an emailed code, and acting as that person needs that verified browser
-session. Turning protection off or changing the password needs either the current password or a
-fresh code, so a forgotten password is never a dead end.
+per-person; to require proof from everyone, make the event Verified. Once a name is protected,
+picking it asks for a password or an emailed code, and acting as that person needs that verified
+browser session. Turning protection off or changing the password needs either the current password
+or a fresh code, so a forgotten password is never a dead end.
 
 Protection needs working email
 ([SMTP settings](../self-hosting/configuration.md#environment-variables)), so the attendee can
@@ -107,7 +111,9 @@ back to the red current-time line after a minute of no interaction (everyone els
 too, plus a "Now" button to jump to it, but no auto-scrolling), the screen is kept awake, and it
 stays up to date without reloading. It stays fully interactive, and sticks as visitors browse the
 site until you turn it off with `?kiosk=0`. Add `&loc=Main+Hall` (repeatable) to show only specific
-locations — handy for a kiosk in one room, or a shareable filtered link.
+locations — handy for a kiosk in one room, or a shareable filtered link. If the event is not public,
+open the event's **Kiosk link** (admin settings) on the screen first: it shows the schedule and host
+names, but no directory or profiles.
 
 ![Schedule grid in kiosk mode with a red line marking the current time](../../screenshots/kiosk-mode.webp)
 

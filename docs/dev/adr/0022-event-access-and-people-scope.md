@@ -3,8 +3,10 @@
 - **Status:** Accepted
 - **Date:** 2026-11-13, accepted 2026-11-13
 - **Amends:** [ADR 0017](0017-identity-and-roles.md) point 11 (reading),
-  [ADR 0014](0014-change-feed-and-snapshot.md) section 1 (the `event` audience)
-- **Issue:** [#629](https://github.com/schellingboard/schellingboard/issues/629) (labels)
+  [ADR 0014](0014-change-feed-and-snapshot.md) section 1 (the `event` audience),
+  [ADR 0018](0018-api-review-for-5-0.md) points 5 and 11 (`/attendees`, `/guests`, `SITE_PASSWORD`)
+- **Issue:** none; prompted by live labels
+  ([#629](https://github.com/schellingboard/schellingboard/issues/629))
 
 ## Context
 

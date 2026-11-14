@@ -153,8 +153,7 @@ turns that off.
 `GET /api/v1/health` also names the `version` and the `buildId` (`dist/server/BUILD_ID`, written by
 `scripts/build-server.ts`; the version outside a production build). The SPA shell carries the build
 id it was served by (`<meta name="sb-build">`, added by `serveSpaShell`); a client that sees
-`health` report another one offers a reload, and a kiosk reloads by itself. It stays behind the site
-password.
+`health` report another one offers a reload, and a kiosk reloads by itself.
 
 The in-app release versions and dates live in `packages/domain/src/release-notes.ts`; the highlight
 text is in the web app.

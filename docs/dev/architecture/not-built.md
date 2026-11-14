@@ -22,12 +22,9 @@ is committed to until an ADR adopts it. The earlier long form of the design is i
   adapters behind the email and push ones.
 - **Roles.** The `organizer` role on a participation, with per-event admin rights; today only the
   site-admin role exists.
-- **The read setting** ([ADR 0017](../adr/0017-identity-and-roles.md) point 11): an event readable
-  by `public`, by `link` (a secret event link, rotatable, hidden from the root list) or by
-  `participants` (the default). With it comes a public read-only schedule without a login, a kiosk
-  device link.
-- **Account export and deletion**, with deleted guests' changes anonymised, and a data collection
-  statement generated from the schema.
+- **Account export**, anonymising deleted guests' changes, and a data collection statement generated
+  from the schema. Account deletion is built
+  ([ADR 0022](../adr/0022-event-access-and-people-scope.md) point 13).
 - **Scheduled jobs table.** Reminders run as a loop job over the sessions' reminder rows; a general
   `scheduled_jobs` table does not exist.
 - **Tooling for agents.** Module READMEs in a fixed template, scaffolds (`make new-use-case`), an
