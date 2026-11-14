@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 import type { BreakPlacement } from "./slots";
 
 export const IDENTITY_MODES = ["open", "verified"] as const;
@@ -12,6 +14,20 @@ export function isAllowedAccessPair(
   identityMode: IdentityMode
 ): boolean {
   return !(readAccess === "participants" && identityMode === "open");
+}
+
+export const DELETION_REMINDER_DAYS = 30;
+
+export function deletionReminderDue(
+  event: Pick<Event, "lastDayStart" | "timezone">,
+  now: Date
+): boolean {
+  if (!event.lastDayStart) return false;
+  const due = DateTime.fromJSDate(event.lastDayStart)
+    .setZone(event.timezone)
+    .startOf("day")
+    .plus({ days: DELETION_REMINDER_DAYS + 1 });
+  return now.getTime() >= due.toMillis();
 }
 
 export type Event = {

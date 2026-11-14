@@ -97,6 +97,7 @@ export function AdminEventsPage({ api }: { api: Api }) {
       onParams={onParams}
       status={state.status}
       events={state.status === "ready" ? state.events : []}
+      now={state.status === "ready" ? state.now : new Date().toISOString()}
       calls={calls}
       onCreated={load}
     />
