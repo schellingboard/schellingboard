@@ -12,7 +12,7 @@ import { getRepositories } from "@/db/container";
 import { GET, PUT } from "@/tests/helpers/v1-route";
 
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createGuest } from "../helpers/factories";
+import { createPickableGuest as createGuest } from "../helpers/factories";
 import {
   GUEST_COOKIE_NAME,
   openGuestValue,
@@ -139,9 +139,9 @@ describe("/api/v1/me/identity", () => {
   it("refuses an unknown name", { tags: ["003-US1"] }, async () => {
     const res = await choose("nobody");
 
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(403);
     expect(((await res.json()) as { code: string }).code).toBe(
-      "guest.notFound"
+      "event.noAccess"
     );
     expect(res.headers.get("set-cookie")).toBeNull();
   });

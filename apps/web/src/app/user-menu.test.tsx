@@ -297,6 +297,21 @@ describe("UserMenu", () => {
     expect(hardNavigate).not.toHaveBeenCalled();
   });
 
+  it("explains a name that is also in an event the visitor cannot read", async () => {
+    const { user } = setup({
+      choose: vi
+        .fn<Choose>()
+        .mockResolvedValue({ ok: false, code: "event.noAccess" }),
+    });
+    await user.click(screen.getByRole("button", { name: "Your name" }));
+
+    await user.click(screen.getByRole("option", { name: "Alan" }));
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /event you cannot read/i
+    );
+  });
+
   it("shows the chosen name with links to the legacy profile pages", async () => {
     const { user } = setup({ guestId: "g1" });
 

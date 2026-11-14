@@ -8,7 +8,11 @@ import { hashSessionToken } from "@/utils/login-session-token";
 import { hashUserPassword, verifyUserPassword } from "@/utils/user-credentials";
 
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createEvent, createGuest } from "../helpers/factories";
+import {
+  createEvent,
+  createGuest,
+  createPickableGuest,
+} from "../helpers/factories";
 import {
   GUEST_COOKIE_NAME,
   openGuestValue,
@@ -38,7 +42,7 @@ const code = async (res: Response) =>
   ((await res.json()) as { code: string }).code;
 
 async function siteAdmin() {
-  const guest = await createGuest();
+  const guest = await createPickableGuest();
   await getRepositories().guests.setSiteAdmin(guest.id, true);
   return guest;
 }
