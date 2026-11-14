@@ -37,8 +37,6 @@ import {
   createSession,
 } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef"; // 32 chars
-
 describe("admin guest actions", () => {
   beforeAll(() => setupTestDb());
 
@@ -46,7 +44,6 @@ describe("admin guest actions", () => {
     resetTestDb();
     logoutAdmin();
     vi.mocked(sendMail).mockReset();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 

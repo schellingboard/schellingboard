@@ -27,8 +27,6 @@ const NOW = new Date("2030-01-01T00:00:00.000Z");
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-  vi.stubEnv("SITE_PASSWORD", "");
 });
 afterEach(() => vi.unstubAllEnvs());
 

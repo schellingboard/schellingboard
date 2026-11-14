@@ -5,9 +5,6 @@ import { parse } from "hono/utils/cookie";
 
 import { getRepositories } from "@/db/container";
 import { actorOf } from "@/server/kernel/session-actor";
-import { isPasswordProtectionEnabled } from "@/utils/auth";
-
-import { hasSiteCookie } from "./gates";
 
 /** What a request may read of an event: nothing, the program, or the people too. */
 export type EventAccess = "none" | "program" | "insider";
@@ -48,14 +45,10 @@ export function eventAccessOf(req: Request) {
         : null
     ));
 
-  // Until the site password is retired the password is the link to every event.
-  const siteHeld = () =>
-    isPasswordProtectionEnabled() ? hasSiteCookie(req) : false;
   return async (event: StoredEvent): Promise<EventAccess> => {
     const linkHeld =
       event.readAccess === "link" &&
-      (matches(cookies[eventLinkCookieName(event.id)], event.linkToken) ||
-        (await siteHeld()));
+      matches(cookies[eventLinkCookieName(event.id)], event.linkToken);
     if (linkHeld) return "insider";
 
     // Anyone can pick any name on a public, open event and so become a member.

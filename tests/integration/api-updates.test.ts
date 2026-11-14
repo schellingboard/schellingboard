@@ -18,7 +18,6 @@ beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
   vi.stubEnv("SB_UPDATE_CHECK", "");
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
   vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "v4.0.0");
   vi.stubGlobal(
     "fetch",

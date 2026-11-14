@@ -19,8 +19,6 @@ import {
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 describe("guests.findByEmails", () => {
   beforeAll(() => setupTestDb());
   beforeEach(() => resetTestDb());
@@ -71,7 +69,6 @@ describe("importGuestsAction", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 

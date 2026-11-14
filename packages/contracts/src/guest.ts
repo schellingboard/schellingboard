@@ -183,7 +183,7 @@ export const profileBodySchema = profileSchema
 
 const nullableList = <T extends z.ZodType>(item: T) => z.array(item).nullable();
 
-// What anyone past the site password sees on a profile: never the email or
+// What other people may see on a profile: never the email or
 // the email settings, which are the guest's own.
 export const publicProfileSchema = z
   .object({

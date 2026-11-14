@@ -32,8 +32,6 @@ import { proposalApi } from "../helpers/proposal-api";
 const cookieJar = new Map<string, string>();
 const { createProposal, joinProposal, updateProposal } = proposalApi(cookieJar);
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 function actAs(guestId: string): void {
   cookieJar.set(GUEST_COOKIE_NAME, openGuestValue(guestId));
 }
@@ -48,7 +46,6 @@ describe("a proposal that wants a host", () => {
     resetTestDb();
     cookieJar.clear();
     vi.mocked(sendMail).mockReset();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 

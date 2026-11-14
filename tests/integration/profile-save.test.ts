@@ -24,19 +24,17 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createGuest } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 import { saveProfile } from "../helpers/profile-api";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 let uploadsDir: string;
 
 describe("saving a profile as the edit form does", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
     uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "uploads-test-"));
     vi.stubEnv("SB_UPLOADS_DIR", uploadsDir);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => {

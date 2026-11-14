@@ -21,9 +21,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 import { meetingApi } from "../helpers/meeting-api";
-import { siteAuthenticate } from "../helpers/site-auth";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 // 09:00-17:00 UTC, so with 30-minute slots the day offers 16 of them.
 const DAY_START = new Date("2026-10-01T09:00:00.000Z");
@@ -55,11 +52,9 @@ async function signIn(guestId: string) {
 describe("PUT /api/v1/meeting-availability", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());

@@ -9,13 +9,9 @@ import {
   vi,
 } from "vitest";
 
-import { createAuthCookie } from "@/utils/auth";
-
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent } from "../helpers/factories";
 import { throughWeb } from "../helpers/through-web";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 function clientWithCookies(cookies: { name: string; value: string }[]) {
   return createApiClient({
@@ -38,8 +34,6 @@ function clientWithCookies(cookies: { name: string; value: string }[]) {
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("SITE_PASSWORD", "site-pw");
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -49,7 +43,7 @@ describe("@schellingboard/api-client", () => {
     { tags: ["019-US3"] },
     async () => {
       const event = await createEvent({ name: "Unconf" });
-      const client = clientWithCookies([await createAuthCookie()]);
+      const client = clientWithCookies([]);
       const { data, error } = await client.GET("/api/v1/events");
       expect(error).toBeUndefined();
       expect(data?.events.map(({ id, name }) => ({ id, name }))).toEqual([

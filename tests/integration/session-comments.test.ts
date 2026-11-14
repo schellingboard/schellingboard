@@ -26,7 +26,6 @@ import {
 } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
 import { proposalApi } from "../helpers/proposal-api";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const {
   createSessionComment: createComment,
@@ -35,8 +34,6 @@ const {
 } = commentApi(cookieJar);
 
 const { createProposalComment } = proposalApi(cookieJar);
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 async function setup() {
   const event = await createEvent({ phase: "scheduling" });
@@ -51,12 +48,10 @@ function act(guestId: string): void {
 
 describe("session comments", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     vi.mocked(sendMail).mockReset();
-    await siteAuthenticate(cookieJar);
   });
 
   it("emails the session's host about a new comment", async () => {
@@ -281,11 +276,9 @@ async function onlyComment(sessionId: string) {
 
 describe("editing a session comment", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("replaces the body and records when it was edited", async () => {
@@ -351,11 +344,9 @@ describe("editing a session comment", () => {
 
 describe("deleting a session comment", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("removes a childless comment outright", async () => {
@@ -477,11 +468,9 @@ describe("deleting a session comment", () => {
 
 describe("threaded session replies", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("records the parent of a reply", async () => {

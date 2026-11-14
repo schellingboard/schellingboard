@@ -45,7 +45,6 @@ const EMPTY_SNAPSHOT: SnapshotJson = {
 
 export type Site = {
   base: string;
-  siteCookie: string;
   gamma: { slug: string; eventId: string };
   beta: { slug: string; eventId: string };
   rec: Recorder;
@@ -71,7 +70,7 @@ export class Attendee {
   ) {}
 
   private get cookie() {
-    return `site-auth=${this.site.siteCookie}; guest=${this.token}`;
+    return `guest=${this.token}`;
   }
 
   private async call(

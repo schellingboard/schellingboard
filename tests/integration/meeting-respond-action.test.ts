@@ -28,11 +28,8 @@ import { createEvent, createGuest } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
 import { meetingApi } from "../helpers/meeting-api";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const { respondToMeeting, cancelMeeting } = meetingApi(cookieJar);
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 const FUTURE_SLOT = new Date(`${isoDay(30)}T10:00:00.000Z`);
 const PAST_SLOT = new Date("2020-10-01T10:00:00.000Z");
@@ -79,11 +76,9 @@ async function scenario(opts?: {
 describe("answering a 1-on-1", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -213,7 +208,6 @@ describe("answering a 1-on-1", () => {
   it("refuses when nobody is signed in", async () => {
     const { meeting } = await scenario();
     cookieJar.clear();
-    await siteAuthenticate(cookieJar);
 
     const result = await respondToMeeting({
       meetingId: meeting.id,
@@ -238,11 +232,9 @@ describe("answering a 1-on-1", () => {
 describe("canceling a 1-on-1", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -424,7 +416,6 @@ describe("canceling a 1-on-1", () => {
   it("refuses when nobody is signed in", async () => {
     const { meeting } = await accepted();
     cookieJar.clear();
-    await siteAuthenticate(cookieJar);
 
     const result = await cancelMeeting({ meetingId: meeting.id });
 

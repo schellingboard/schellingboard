@@ -6,8 +6,8 @@ type: guide
 
 # Using SchellingBoard as an attendee
 
-Open the event link, enter the site password if asked, and pick your name from the list. What you
-can do next depends on the event's phase.
+Open the event link and pick your name from the list. What you can do next depends on the event's
+phase.
 
 | Phase          | What you can do                                                                        |
 | -------------- | -------------------------------------------------------------------------------------- |

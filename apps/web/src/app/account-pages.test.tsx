@@ -161,59 +161,6 @@ describe(
   }
 );
 
-describe("the site password page", { tags: ["002-US1"] }, () => {
-  it("is the screen at /login, not an event of that name", async () => {
-    await open({ path: "/login", identity: null });
-
-    expect(
-      await screen.findByRole("heading", { name: "Access Required" })
-    ).toBeTruthy();
-  });
-
-  it("goes on to the page the visitor came for", async () => {
-    await open({
-      handler: (call) =>
-        call.path === "/api/v1/auth/site"
-          ? new Response(null, { status: 204 })
-          : undefined,
-      path: "/login?redirect=%2Fconf%3Fx%3D1",
-      identity: null,
-    });
-
-    await userEvent.type(await screen.findByLabelText("Password"), "pw");
-    await userEvent.click(screen.getByRole("button", { name: "Access Site" }));
-
-    await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith("/conf?x=1"));
-  });
-
-  it.each([
-    ["a backslash", "%2F%5Cevil.example"],
-    ["a tab", "%2F%09%2Fevil.example"],
-    ["a newline", "%2F%0A%2Fevil.example"],
-    ["a protocol-relative address", "%2F%2Fevil.example"],
-    ["an absolute address", "https%3A%2F%2Fevil.example"],
-  ])(
-    "does not follow a redirect to another site written with %s",
-    async (_, redirect) => {
-      await open({
-        handler: (call) =>
-          call.path === "/api/v1/auth/site"
-            ? new Response(null, { status: 204 })
-            : undefined,
-        path: `/login?redirect=${redirect}`,
-        identity: null,
-      });
-
-      await userEvent.type(await screen.findByLabelText("Password"), "pw");
-      await userEvent.click(
-        screen.getByRole("button", { name: "Access Site" })
-      );
-
-      await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith("/"));
-    }
-  );
-});
-
 describe("the sign-in pages", { tags: ["003-US4"] }, () => {
   it("names no one on an emailed login link", async () => {
     await open({

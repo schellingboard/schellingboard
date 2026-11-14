@@ -25,7 +25,6 @@ import {
 } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 import { proposalApi } from "../helpers/proposal-api";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const { createProfileComment, createSessionComment } = commentApi(cookieJar);
 
@@ -36,12 +35,10 @@ describe("create comment with an idempotency key", () => {
   beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
   });
   afterEach(() => vi.unstubAllEnvs());
 
   async function world() {
-    await siteAuthenticate(cookieJar);
     const event = await createEvent({ phase: "scheduling" });
     const guest = await createGuest({ eventId: event.id });
     cookieJar.set(GUEST_COOKIE_NAME, openGuestValue(guest.id));

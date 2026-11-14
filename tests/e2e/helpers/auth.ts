@@ -1,29 +1,10 @@
-import { expect, Page } from "@playwright/test";
+import { Page } from "@playwright/test";
 
-const DEFAULT_PASSWORD = process.env.TEST_PASSWORD || "testtest";
-
-export async function login(page: Page, password: string = DEFAULT_PASSWORD) {
-  // Exact: other forms label their fields "Current password", "New password"
-  // or "Password or emailed code", which a substring match would also pick up.
-  const passwordInput = page.getByLabel("Password", { exact: true });
-  if (!(await passwordInput.isVisible())) {
-    await page.goto("/");
-    // Already through the site password, e.g. by signing in to /admin first.
-    if (new URL(page.url()).pathname !== "/login") return;
-  }
-  await passwordInput.fill(password);
-  await page.click('button[type="submit"]');
-  // Not waitForURL: a request that reaches the login form via a redirect
-  // chain (e.g. logging out from an authenticated page) can already show
-  // "/" in the address bar, so waiting for the URL to leave "/login"
-  // resolves immediately, before the login request completes.
-  await expect(passwordInput).toBeHidden();
-  // Login ends in a hard reload. Leaving that page while it still streams
-  // makes Firefox end its parse early, and Next throws React error #412.
-  await page.waitForLoadState("load");
+/** Opens the site. The app asks for no site password; this keeps the specs' common entry point. */
+export async function login(page: Page) {
+  await page.goto("/");
 }
 
 export async function loginAndGoto(page: Page, path: string) {
-  await login(page);
   await page.goto(path);
 }

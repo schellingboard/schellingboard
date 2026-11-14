@@ -245,7 +245,7 @@ formatted in an explicit zone — the event's — never the process's.
 `large` seed, as `make screenshots` does). It is not part of `make precommit` or `make test`.
 
 - `make load USERS=1000 DURATION=15m` — background load while you explore the UI by hand. The output
-  names the URL and site password.
+  names the URL.
 - `make load-test` — 200 attendees for a minute, then fails on a 5xx, a 429, a p95/p99 above the
   thresholds in `scripts/load/index.ts`, or RSVP counts that differ from the confirmed responses.
   `--report out.json` writes the figures; `--no-build` reuses `dist/`.

@@ -5,8 +5,8 @@ import { notFound, ok, type Result } from "@/server/kernel/result";
 
 import type { SessionDeps } from "../ports";
 
-// Sessions are public to everyone past the site password; the actor is part
-// of the signature so a visibility rule can arrive without changing callers.
+// The HTTP event gate checks read access first; the actor is part of the
+// signature so a visibility rule can arrive without changing callers.
 export const getSession =
   ({ repos }: SessionDeps) =>
   async (

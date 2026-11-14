@@ -50,16 +50,13 @@ The flake also has `packages.<system>.default` (Linux only) and `overlays.defaul
 
 `services.schellingboard.settings` takes the environment variables from
 [Configuration](configuration.md), except the secret ones. Those end up in the Nix store, which
-every user on the machine can read, so `SITE_PASSWORD`, `AUTH_SECRET`, `SMTP_PASSWORD` and
-`SMTP_URL` go in `environmentFile` instead: a file of `NAME=value` lines placed by your secret
-manager or by hand with mode `0400`. The module refuses to build if one of them is in `settings`.
+every user on the machine can read, so `SMTP_PASSWORD` and `SMTP_URL` go in `environmentFile`
+instead: a file of `NAME=value` lines placed by your secret manager or by hand with mode `0400`. The
+module refuses to build if one of them is in `settings`.
 
 ```nix
 services.schellingboard.environmentFile = "/run/secrets/schellingboard";
 ```
-
-You don't need to set `AUTH_SECRET`: without one, the service generates it on the first start and
-keeps it in `/var/lib/schellingboard/auth-secret`.
 
 ## The first site admin
 
@@ -98,10 +95,10 @@ the venue's wifi for a trial run, where installing to the home screen is not wan
 
 ## Data and backups
 
-Everything is in `/var/lib/schellingboard`: `data.db`, the uploaded files, and the generated
-`auth-secret`. The service runs as a dynamic user, so systemd keeps the directory at
-`/var/lib/private/schellingboard` and links it to the usual path. Your `environmentFile` is not in
-it; keep a copy of that with your system's configuration.
+Everything is in `/var/lib/schellingboard`: `data.db` and the uploaded files. The service runs as a
+dynamic user, so systemd keeps the directory at `/var/lib/private/schellingboard` and links it to
+the usual path. Your `environmentFile` is not in it; keep a copy of that with your system's
+configuration.
 
 As [Backup and restore](backup.md) explains for Docker, never `cp` or `tar` a live `data.db`.
 SQLite's own backup command takes a consistent snapshot while the site runs:

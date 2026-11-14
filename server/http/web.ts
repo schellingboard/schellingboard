@@ -1,9 +1,8 @@
 import { getConnInfo } from "@hono/node-server/conninfo";
-import { type Context, Hono } from "hono";
+import { Hono } from "hono";
 
 import { dispatchReminders, pageReads } from "@/server/composition";
 import { readProxyIdentity } from "@/server/kernel/proxy-actor";
-import { isPasswordProtectionEnabled } from "@/utils/auth";
 import { getBuildId } from "@/utils/build-id";
 import { getImageRepositories, requestedWidth } from "@/utils/images";
 import { readMapImage } from "@/utils/map-image";
@@ -13,12 +12,7 @@ import { LIGHT_SURFACE } from "@/utils/theme";
 import { api } from "./app";
 import { addDevRoutes } from "./dev";
 import { addEventLinkRoute } from "./event-link";
-import {
-  adminApiRefusal,
-  hasSiteCookie,
-  isTrustedOrigin,
-  siteApiRefusal,
-} from "./gates";
+import { adminApiRefusal, authApiRefusal, isTrustedOrigin } from "./gates";
 import { problemResponse } from "./problem";
 
 const MEDIA_CACHE_CONTROL = "private, max-age=31536000, immutable";
@@ -63,20 +57,8 @@ const remoteAddressOf = (c: Parameters<typeof getConnInfo>[0]) => {
   }
 };
 
-const proxyIdentityOf = (
-  c: Parameters<typeof getConnInfo>[0],
-  anyOrigin = false
-) =>
-  readProxyIdentity(
-    c.req.raw,
-    remoteAddressOf(c),
-    anyOrigin || isTrustedOrigin(c.req.raw)
-  );
-
-// Pages and media only read, so a link from a mail or chat (a cross-site
-// navigation) must pass the gate; the origin rule guards acting, in the API.
-const pageSignedInByProxy = async (c: Parameters<typeof getConnInfo>[0]) =>
-  (await proxyIdentityOf(c, true)).guestId !== null;
+const proxyIdentityOf = (c: Parameters<typeof getConnInfo>[0]) =>
+  readProxyIdentity(c.req.raw, remoteAddressOf(c), isTrustedOrigin(c.req.raw));
 
 web.all("/api/v1/*", async (c) => {
   const { pathname } = new URL(c.req.url);
@@ -84,33 +66,8 @@ web.all("/api/v1/*", async (c) => {
   const proxySignedIn = proxy.guestId !== null;
   const refusal = underRoot(pathname, "/api/v1/admin")
     ? adminApiRefusal(c.req.raw, proxySignedIn)
-    : await siteApiRefusal(c.req.raw, proxySignedIn);
+    : authApiRefusal(c.req.raw);
   return refusal ? problemResponse(refusal) : api.fetch(c.req.raw, { proxy });
-});
-
-const requireSiteCookie = async (c: Context) => {
-  if (
-    !isPasswordProtectionEnabled() ||
-    (await hasSiteCookie(c.req.raw)) ||
-    (await pageSignedInByProxy(c))
-  )
-    return null;
-  const url = new URL(c.req.url);
-  const login = new URL("/login", url);
-  login.searchParams.set("redirect", url.pathname + url.search);
-  return c.redirect(login.toString(), 307);
-};
-
-// Answers 401 rather than redirecting: an <img> that follows a redirect to an
-// HTML page renders a broken image either way.
-web.use("/media/*", async (c: Context, next) => {
-  if (
-    !isPasswordProtectionEnabled() ||
-    (await hasSiteCookie(c.req.raw)) ||
-    (await pageSignedInByProxy(c))
-  )
-    return next();
-  return c.text("Unauthorized", 401, { "cache-control": "no-store" });
 });
 
 const mediaResponse = (
@@ -197,14 +154,9 @@ web.get("/_spa/*", (c) =>
   serveSpaAsset(spaDir(), c.req.path.slice("/_spa/".length).split("/"))
 );
 
-// Any other path is a page of the SPA. The admin pages and the site password
-// screen get the shell without the cookie: the admin API holds the gate, and
-// the screen is how a visitor gets past it.
+// Any other path is a page of the SPA.
 web.all("*", async (c) => {
   const { pathname } = new URL(c.req.url);
-  const open = underRoot(pathname, "/admin") || pathname === "/login";
-  const refusal = open ? null : await requireSiteCookie(c);
-  if (refusal) return refusal;
   const served = ["/api", "/media"].some((r) => underRoot(pathname, r));
   if (served || (c.req.method !== "GET" && c.req.method !== "HEAD"))
     return problemResponse({ status: 404, code: "route.notFound" });

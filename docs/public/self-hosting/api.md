@@ -49,25 +49,20 @@ Both need the same login as the rest of `/api/v1` (see below). To stop serving t
 
 ## Signing in
 
-A request carries the same cookies the site sets in a browser: the site password's and the login
-session's. There are no API tokens yet; they are planned.
+A request carries the same cookie the site sets in a browser: the login session's. There are no API
+tokens yet; they are planned.
 
-- **Site password.** When `SITE_PASSWORD` is set, every `/api/v1` endpoint outside `/api/v1/admin/`
-  needs the site cookie. `DELETE /api/v1/auth/site` clears it and ends the login session.
+- **Attendee endpoints.** Which events they read follows each event's read setting.
+  `POST /api/v1/auth/sign-out` ends the login session.
 - **Site admin.** `/api/v1/admin/` needs the login session of a
-  [site admin](../organizers/admin-guide.md#site-admins), and nothing else: the site password is not
-  asked for there. Without a session these endpoints answer `401`, and `403` for a guest who is not
-  a site admin.
+  [site admin](../organizers/admin-guide.md#site-admins). Without a session these endpoints answer
+  `401`, and `403` for a guest who is not a site admin.
 
 Scripts sign in as a site admin with a username and password (the user's page in the admin UI sets
 them), then send the cookies on each request:
 
 ```bash
 SITE=https://sessions.example.org
-
-curl -c cookies.txt -H 'content-type: application/json' \
-  -d '{"password": "your site password"}' \
-  "$SITE/api/v1/auth/site"
 
 curl -b cookies.txt -c cookies.txt -H 'content-type: application/json' \
   -d '{"identifier": "your-username", "credential": "your password"}' \
@@ -100,8 +95,7 @@ release.
 
 **Deprecation.** An endpoint or field to be removed is marked `deprecated` in `openapi.json`, named
 in the changelog, answered with `Deprecation` and `Sunset` headers, and kept for at least one major
-release. `SITE_PASSWORD` follows the same rule: once it is deprecated it logs a warning and keeps
-working until a major release removes it.
+release.
 
 **Clients must tolerate** unknown response fields; unknown enum values (treat them as "other");
 unknown problem `code`s (fall back to the status); unknown feed `type`s (ignore them, and read the
@@ -138,7 +132,7 @@ attach the same list to their own codes, such as `guest.invalid`.
 | Status | Means                                                               |
 | ------ | ------------------------------------------------------------------- |
 | `400`  | The request is invalid (`request.invalid`, or a field's code)       |
-| `401`  | Not signed in (`site.unauthenticated`, `admin.unauthenticated`)     |
+| `401`  | Not signed in (`admin.unauthenticated`)                             |
 | `403`  | Not allowed (`admin.required`, `guest.protected`, …)                |
 | `404`  | Not found                                                           |
 | `409`  | Conflicts with the current state (`session.full`, …)                |

@@ -25,7 +25,7 @@ is committed to until an ADR adopts it. The earlier long form of the design is i
 - **The read setting** ([ADR 0017](../adr/0017-identity-and-roles.md) point 11): an event readable
   by `public`, by `link` (a secret event link, rotatable, hidden from the root list) or by
   `participants` (the default). With it comes a public read-only schedule without a login, a kiosk
-  device link, and the end of `SITE_PASSWORD`.
+  device link.
 - **Account export and deletion**, with deleted guests' changes anonymised, and a data collection
   statement generated from the schema.
 - **Scheduled jobs table.** Reminders run as a loop job over the sessions' reminder rows; a general

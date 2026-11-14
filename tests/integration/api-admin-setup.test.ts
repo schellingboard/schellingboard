@@ -21,7 +21,6 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createDay, createEvent, createLocation } from "../helpers/factories";
 import { createImageFile } from "../helpers/utils";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const DAY = isoDay(30);
 const at = (time: string) => `${DAY}T${time}:00.000Z`;
 
@@ -68,7 +67,6 @@ const dayBody = {
 beforeAll(() => setupTestDb());
 beforeEach(async () => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   const c = await createAdminAuthCookie();
   admin = `${c.name}=${c.value}`;
 });

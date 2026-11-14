@@ -35,10 +35,10 @@ import {
 } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
 import type { SessionParams } from "../helpers/session-form";
-import { addSession as addPOST } from "../helpers/session-form";
-import { deleteSession as POST } from "../helpers/session-form";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
+import {
+  addSession as addPOST,
+  deleteSession as POST,
+} from "../helpers/session-form";
 
 async function protectGuest(guestId: string): Promise<void> {
   await getRepositories().guests.setAuthProtection(guestId, {
@@ -110,7 +110,6 @@ describe("session form: delete session", () => {
   beforeAll(() => setupTestDb());
   beforeEach(() => {
     resetTestDb();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 
