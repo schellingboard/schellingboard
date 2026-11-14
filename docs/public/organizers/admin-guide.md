@@ -140,8 +140,10 @@ ignored), so a wrong setup is visible at once.
   title, optional details, a start and end time and the days it happens on (all ticked by default,
   one moment per day, each edited or deleted on its own). It blocks nothing; to make a time
   unbookable, add a blocker session in every room instead. Deleting a day deletes its moments.
-- **Deleting an event** requires typing the event name to confirm, and cascades to its days,
-  proposals, sessions, RSVPs, and guest/location assignments.
+- **Deleting an event** shows what goes (days, sessions, proposals, members) and requires typing the
+  event name to confirm. It deletes everything in the event, and every member who is in no other
+  event, except site admins. **Keep locations** is ticked by default; clear it to delete also the
+  locations no other event uses. There is no undo, and backups keep a copy until they are rotated.
 
 ![Admin event configuration form with name, dates, timezone, and scheduling settings](../../screenshots/admin-event-settings.webp)
 

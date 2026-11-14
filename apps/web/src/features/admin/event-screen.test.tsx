@@ -62,10 +62,22 @@ const setup = (
     sessions = [],
   }: Partial<
     Pick<Parameters<typeof EventConfigTab>[0], "days" | "sessions">
-  > = {}
+  > = {},
+  deletion?: () => Response
 ) => {
   const calls: FakeCall[] = [];
   const { api } = fakeApi((call) => {
+    if (call.method === "GET" && call.path.endsWith("/deletion") && deletion)
+      return deletion();
+    if (call.method === "GET" && call.path.endsWith("/deletion"))
+      return Response.json({
+        days: 2,
+        sessions: 5,
+        proposals: 3,
+        members: 4,
+        membersDeleted: 3,
+        locationsDeleted: 1,
+      });
     if (call.method === "GET")
       return Response.json({
         ...event(),
@@ -634,7 +646,40 @@ describe("the danger zone", { tags: ["015-US2"] }, () => {
 
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(calls[0].method).toBe("DELETE");
-    expect(calls[0].path).toBe("/api/v1/admin/events/e1");
+    expect(calls[0].path).toBe("/api/v1/admin/events/e1?keepLocations=true");
+  });
+
+  it("counts what goes, and deletes the locations only when they are not kept", async () => {
+    const user = userEvent.setup();
+    const { calls, onDeleted } = setup(
+      () => new Response(null, { status: 204 })
+    );
+
+    await user.click(screen.getByRole("button", { name: "Delete event" }));
+    expect(await screen.findByText(/5 sessions/)).toBeTruthy();
+    expect(screen.getByText(/3 of 4 members/)).toBeTruthy();
+    const keep = screen.getByRole("checkbox", { name: "Keep locations" });
+    expect((keep as HTMLInputElement).checked).toBe(true);
+    await user.click(keep);
+    await user.type(
+      screen.getByLabelText("Type the event name to confirm"),
+      "Con"
+    );
+    await user.click(screen.getByRole("button", { name: "Confirm delete" }));
+
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(calls[0].path).toBe("/api/v1/admin/events/e1?keepLocations=false");
+  });
+
+  it("says so when the counts cannot be loaded", async () => {
+    const user = userEvent.setup();
+    setup(undefined, undefined, {}, () => problem(500, "server.error"));
+
+    await user.click(screen.getByRole("button", { name: "Delete event" }));
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /could not count/i
+    );
   });
 
   it("can be cancelled and shows why a delete was refused", async () => {

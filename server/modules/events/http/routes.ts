@@ -4,6 +4,7 @@ import {
   dayBodySchema,
   dayUpdateBodySchema,
   dayViewSchema,
+  eventDeletionPreviewSchema,
   eventDetailSchema,
   eventListSchema,
   eventPhasesUpdateBodySchema,
@@ -137,13 +138,35 @@ const rotateLink = createRoute({
   },
 });
 
+const eventDeletion = createRoute({
+  method: "get",
+  path: "/admin/events/{id}/deletion",
+  tags,
+  description:
+    "What deleting the event would remove: its content, the members who are in no other event and are not site admins, and the locations no other event uses.",
+  request: { params: idParam },
+  responses: {
+    200: json(eventDeletionPreviewSchema, "The counts"),
+    ...problemDefault,
+  },
+});
+
 const deleteEvent = createRoute({
   method: "delete",
   path: "/admin/events/{id}",
   tags,
   description:
-    "Deletes the event with its days, proposals, sessions and everything attached.",
-  request: { headers: idempotencyHeaders, params: idParam },
+    "Deletes the event with its days, proposals, sessions and everything attached, and the members who are in no other event unless they are site admins. Locations stay unless `keepLocations` is `false`; then those no other event uses go too. There is no undo.",
+  request: {
+    headers: idempotencyHeaders,
+    params: idParam,
+    query: z.object({
+      keepLocations: z
+        .enum(["true", "false"])
+        .optional()
+        .describe("Default `true`"),
+    }),
+  },
   responses: { 204: noContent("Deleted"), ...problemDefault },
 });
 
@@ -312,10 +335,22 @@ export function addAdminEventRoutes(app: App, events: () => EventUseCases) {
     return c.json(toAdminEventView(result.value), 200);
   });
 
+  app.openapi(eventDeletion, async (c) => {
+    const result = await events().eventDeletionPreview(
+      c.var.actor,
+      c.req.valid("param")
+    );
+    if (!result.ok) return problem(result.error);
+    return c.json(result.value, 200);
+  });
+
   app.openapi(deleteEvent, async (c) => {
     const result = await events().deleteEvent(
       c.var.actor,
-      c.req.valid("param"),
+      {
+        ...c.req.valid("param"),
+        keepLocations: c.req.valid("query").keepLocations !== "false",
+      },
       c.var.now
     );
     if (!result.ok) return problem(result.error);

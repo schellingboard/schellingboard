@@ -11,10 +11,12 @@ import {
 } from "vitest";
 
 import { getRepositories } from "@/db/container";
+import { onCredentialsChanged } from "@/server/kernel/credential-changes";
 
 import {
   createEventAction,
   deleteEventAction,
+  eventDeletionPreview,
   loginAsAdmin,
   logoutAdmin,
   updateEventAction,
@@ -276,6 +278,13 @@ describe("event actions", () => {
         ...VALID_EVENT_INPUT,
       });
       expect(!result.ok && result.error).toBe("Unauthorized");
+    });
+
+    it("refuses the deletion counts without an admin cookie", async () => {
+      logoutAdmin();
+      const event = await createEvent();
+      const result = await eventDeletionPreview({ id: event.id });
+      expect(result.ok).toBe(false);
     });
 
     it("rejects deleteEventAction without admin cookie", async () => {
@@ -812,6 +821,60 @@ describe("event actions", () => {
     it("errors for unknown id", async () => {
       const result = await deleteEventAction({ id: "no-such-id" });
       expect(!result.ok && result.error).toBe("Event not found");
+    });
+
+    const world = async () => {
+      const repos = getRepositories();
+      const event = await createEvent();
+      const other = await createEvent();
+      const only = await createGuest({ eventId: event.id, name: "Only Here" });
+      const both = await createGuest({ eventId: event.id, name: "Both" });
+      await repos.guests.assignToEvent(other.id, [both.id]);
+      const admin = await createGuest({ eventId: event.id, name: "Admin" });
+      await repos.guests.setSiteAdmin(admin.id, true);
+      await createDay(event.id);
+      await createSession(event.id, { hostIds: [only.id] });
+      await createProposal(event.id, [only.id]);
+      const here = await createLocation({ eventId: event.id });
+      const shared = await createLocation({ eventId: event.id });
+      await repos.locations.assignToEvent(other.id, [shared.id]);
+      return { repos, event, only, both, admin, here, shared };
+    };
+
+    it("counts what goes, before anything is deleted", async () => {
+      const { event } = await world();
+      const preview = await eventDeletionPreview({ id: event.id });
+      expect(preview.ok && preview.data).toEqual({
+        days: 1,
+        sessions: 1,
+        proposals: 1,
+        members: 3,
+        membersDeleted: 1,
+        locationsDeleted: 1,
+      });
+    });
+
+    it("deletes members who are in no other event, not site admins or members elsewhere", async () => {
+      const { repos, event, only, both, admin } = await world();
+      const told: string[] = [];
+      const stop = onCredentialsChanged((id) => told.push(id));
+      expect((await deleteEventAction({ id: event.id })).ok).toBe(true);
+      stop();
+      expect(told).toEqual([only.id]);
+      expect(await repos.guests.findById(only.id)).toBeUndefined();
+      expect(await repos.guests.findById(both.id)).toBeDefined();
+      expect(await repos.guests.findById(admin.id)).toBeDefined();
+    });
+
+    it("keeps the locations unless asked, and then only those no other event uses", async () => {
+      const { repos, event, here } = await world();
+      await deleteEventAction({ id: event.id, keepLocations: true });
+      expect(await repos.locations.findById(here.id)).toBeDefined();
+
+      const second = await world();
+      await deleteEventAction({ id: second.event.id, keepLocations: false });
+      expect(await repos.locations.findById(second.here.id)).toBeUndefined();
+      expect(await repos.locations.findById(second.shared.id)).toBeDefined();
     });
   });
 

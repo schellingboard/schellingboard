@@ -9,6 +9,7 @@ import { createCommentUseCases } from "@/server/modules/comments/module";
 import { createEventUseCases } from "@/server/modules/events/module";
 
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import {
   createEvent,
   createGuest,
@@ -27,7 +28,11 @@ const verified = (id: string): Actor => ({
 });
 
 const events = () =>
-  createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+  createEventUseCases({
+    ...eventFiles(),
+    repos: getRepositories(),
+    uow: unitOfWork,
+  });
 const settings = {
   name: "Camp",
   description: "",

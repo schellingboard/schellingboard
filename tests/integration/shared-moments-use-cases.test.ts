@@ -8,13 +8,18 @@ import { createEventUseCases } from "@/server/modules/events/module";
 
 import { isoDay } from "../helpers/dates";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import { createDay, createEvent } from "../helpers/factories";
 
 const ADMIN: Actor = { admin: true, guest: null };
 const NOBODY: Actor = { admin: false, guest: null };
 const NOW = new Date();
 const events = () =>
-  createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+  createEventUseCases({
+    ...eventFiles(),
+    repos: getRepositories(),
+    uow: unitOfWork,
+  });
 
 function value<T>(result: Result<T>): T {
   if (!result.ok) throw new Error(result.error.code);

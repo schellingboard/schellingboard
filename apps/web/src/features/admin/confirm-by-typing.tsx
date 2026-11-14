@@ -14,6 +14,7 @@ export function ConfirmByTyping<R>({
   label,
   expected,
   warning,
+  details,
   heading,
   call,
   onDeleted,
@@ -22,6 +23,7 @@ export function ConfirmByTyping<R>({
   label: string;
   expected: string;
   warning: ReactNode;
+  details?: ReactNode;
   heading?: string;
   call: (key: string) => Promise<CommandResponse<R>>;
   onDeleted: () => void;
@@ -37,6 +39,7 @@ export function ConfirmByTyping<R>({
     <div className="space-y-2">
       {heading && <p className="font-medium text-fg">{heading}</p>}
       <p className="text-sm text-danger-fg">{warning}</p>
+      {details}
       <TextField
         label={label}
         value={typed}
