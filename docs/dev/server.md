@@ -109,10 +109,13 @@ verified as that guest (`people/application/join-links.ts`).
 [ADR 0022](adr/0022-event-access-and-people-scope.md) has the decisions.
 `eventAccess(request, event)` (`server/http/event-access.ts`) answers `none`, `program` or `insider`
 from the read setting, the `/e/<token>` cookies and membership. `eventGate`
-(`server/http/event-gate.ts`) is the one place that applies it to `GET`s: a rule per path says which
-event it is about and which tier it needs, and a refusal is `403` `event.noAccess` or
-`event.peopleHidden`. A new read route that shows the program or people needs a rule there, and a
-test per role. `GET /events` lists only readable events.
+(`server/http/event-gate.ts`) is the one place that applies it: a rule per path says which event it
+is about and which tier it needs, and a refusal is `403` `event.noAccess` or `event.peopleHidden`. A
+new read route that shows the program or people needs a `RULES` entry; a new write route needs a
+`WRITE_RULES` entry (writes need an insider, since a picked name is no proof), and each a test per
+role. `PUT /me/identity` refuses a name unless the caller reads every one of its events as an
+insider (`mayTakeName`); a person in no event is for site admins only; one's own name and protected
+names (the login decides) pass. `GET /events` lists only readable events.
 
 ## The feed and the snapshot
 

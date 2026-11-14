@@ -14,7 +14,11 @@ import {
   createProposal,
   createSession,
 } from "../helpers/factories";
-import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
+import {
+  GUEST_COOKIE_NAME,
+  openGuestValue,
+  verifiedGuestValue,
+} from "../helpers/guest-cookie";
 
 beforeAll(() => setupTestDb());
 beforeEach(() => resetTestDb());
@@ -36,8 +40,11 @@ const send = async (write: Write, cookie: string) => {
   return { status: res.status, code };
 };
 
-const world = async (readAccess: ReadAccess) => {
-  const created = await createEvent({ identityMode: "verified" });
+const world = async (
+  readAccess: ReadAccess,
+  identityMode: "open" | "verified" = "verified"
+) => {
+  const created = await createEvent({ identityMode });
   const { events, sessionComments } = getRepositories();
   await events.update(created.id, { readAccess });
   const event = (await events.findById(created.id))!;
@@ -106,12 +113,12 @@ const world = async (readAccess: ReadAccess) => {
       body: { body: "x" },
     },
   ];
-  return { roles, writes };
+  return { roles, writes, member, event };
 };
 
 const gateCodes = ["event.noAccess", "event.peopleHidden"];
 
-describe("event gates on writes", { tags: ["023-US3"] }, () => {
+describe("event gates on writes", { tags: ["023-US7"] }, () => {
   it.each(["link", "participants", "public"] as const)(
     "turn away an outsider, a stranger and the kiosk on a %s event",
     async (readAccess) => {
@@ -143,4 +150,116 @@ describe("event gates on writes", { tags: ["023-US3"] }, () => {
       }
     }
   );
+});
+
+describe("a name picked on a link event", { tags: ["023-US7"] }, () => {
+  it("does not let the browser write or take a member's name without the link", async () => {
+    const { roles, writes, member, event } = await world("link", "open");
+    const picked = `${GUEST_COOKIE_NAME}=${openGuestValue(member.id)}`;
+    for (const write of writes) {
+      const { status, code } = await send(write, picked);
+      expect([write.path, status]).toEqual([write.path, 403]);
+      expect(gateCodes).toContain(code);
+    }
+
+    const pick = (cookie: string) =>
+      send(
+        { method: "PUT", path: "/me/identity", body: { guestId: member.id } },
+        cookie
+      );
+    expect(await pick(roles.outsider)).toEqual({
+      status: 403,
+      code: "event.noAccess",
+    });
+    const link = `${eventLinkCookieName(event.id)}=${event.linkToken}`;
+    expect((await pick(link)).status).toBe(200);
+  });
+
+  it("lets anyone pick a name on a public, open event", async () => {
+    const { roles, member } = await world("public", "open");
+    const { status } = await send(
+      { method: "PUT", path: "/me/identity", body: { guestId: member.id } },
+      roles.outsider
+    );
+    expect(status).toBe(200);
+  });
+
+  const pickMember = (readAccess: ReadAccess) =>
+    world(readAccess, "open").then(({ roles, member }) => ({
+      member,
+      pick: (cookie: string) =>
+        send(
+          { method: "PUT", path: "/me/identity", body: { guestId: member.id } },
+          cookie
+        ),
+      roles,
+    }));
+
+  it.each(["link", "participants"] as const)(
+    "turns away an outsider, a stranger and the kiosk picking a member's name on a %s event",
+    async (readAccess) => {
+      const { roles, pick } = await pickMember(readAccess);
+      for (const role of ["outsider", "stranger", "kiosk"])
+        expect([role, await pick(roles[role])]).toEqual([
+          role,
+          { status: 403, code: "event.noAccess" },
+        ]);
+    }
+  );
+
+  it.each(["member", "host", "admin"])(
+    "lets %s pick a member's name on a link event",
+    async (role) => {
+      const { roles, pick } = await pickMember("link");
+      const { status } = await pick(roles[role]);
+      expect(status).toBe(200);
+    }
+  );
+
+  it("refuses a name shared with an event the caller cannot read as an insider", async () => {
+    const { roles, event } = await world("public", "open");
+    const hidden = await createEvent();
+    await getRepositories().events.update(hidden.id, { readAccess: "link" });
+    const shared = await createGuest({ eventId: event.id });
+    await getRepositories().guests.assignToEvent(hidden.id, [shared.id]);
+    const { status } = await send(
+      { method: "PUT", path: "/me/identity", body: { guestId: shared.id } },
+      roles.outsider
+    );
+    expect(status).toBe(403);
+  });
+
+  it("lets a protected name through to the login, and a caller keep their own name", async () => {
+    const { roles, event } = await world("public", "open");
+    const hidden = await createEvent();
+    await getRepositories().events.update(hidden.id, { readAccess: "link" });
+    const shared = await createGuest({ eventId: event.id });
+    await getRepositories().guests.assignToEvent(hidden.id, [shared.id]);
+    const pick = (cookie: string) =>
+      send(
+        { method: "PUT", path: "/me/identity", body: { guestId: shared.id } },
+        cookie
+      );
+    expect((await pick(roles.outsider)).code).toBe("event.noAccess");
+
+    await getRepositories().guests.setAuthProtection(shared.id, {
+      authProtected: true,
+      passwordHash: null,
+    });
+    expect((await pick(roles.outsider)).code).toBe("guest.protected");
+    const own = `${GUEST_COOKIE_NAME}=${await verifiedGuestValue(shared.id)}`;
+    expect((await pick(own)).status).toBe(200);
+  });
+
+  it("leaves a person in no event to site admins", async () => {
+    const { roles } = await world("public", "open");
+    const loner = await createGuest();
+    const pick = (cookie: string) =>
+      send(
+        { method: "PUT", path: "/me/identity", body: { guestId: loner.id } },
+        cookie
+      );
+    expect((await pick(roles.outsider)).status).toBe(403);
+    expect((await pick(roles.admin)).status).toBe(200);
+  });
 });

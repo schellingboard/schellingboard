@@ -14,7 +14,7 @@ import { hashSessionToken } from "@/utils/login-session-token";
 import { realNow } from "@/utils/real-clock";
 
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createGuest } from "../helpers/factories";
+import { createPickableGuest as createGuest } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, sessionGuestValue } from "../helpers/guest-cookie";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

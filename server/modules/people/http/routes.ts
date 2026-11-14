@@ -15,7 +15,7 @@ import {
   publicProfileSchema,
 } from "@schellingboard/contracts/guest";
 
-import { readableEventIds } from "@/server/http/event-access";
+import { mayTakeName, readableEventIds } from "@/server/http/event-access";
 import { idempotencyHeaders } from "@/server/http/idempotency";
 import { pageOf } from "@/server/http/pagination";
 import {
@@ -261,6 +261,11 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
   );
 
   app.openapi(chooseIdentity, async (c) => {
+    if (
+      c.var.actor.guest?.via !== "proxy" &&
+      !(await mayTakeName(c.req.raw, c.req.valid("json").guestId))
+    )
+      return problem({ kind: "forbidden", code: "event.noAccess" });
     const result = await people().chooseGuest(c.var.actor, {
       ...c.req.valid("json"),
       device: c.req.header("user-agent")?.slice(0, 200) ?? null,

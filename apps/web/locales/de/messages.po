@@ -6684,6 +6684,10 @@ msgstr "Das ist mehr, als {roomName} fasst ({roomCapacity})."
 msgid "That length is not allowed for this event."
 msgstr "Diese Länge ist für diese Veranstaltung nicht erlaubt."
 
+#: src/app/user-menu.tsx
+msgid "That person is also in an event you cannot read, so you cannot pick their name here."
+msgstr "Diese Person ist auch in einer Veranstaltung, die du nicht lesen kannst, daher kannst du ihren Namen hier nicht wählen."
+
 #: src/commands/failure-message.ts
 msgid "That picture cannot be used."
 msgstr "Dieses Bild kann nicht verwendet werden."
