@@ -108,6 +108,23 @@ export const adminEventViewSchema = eventViewSchema
   })
   .meta({ id: "AdminEvent" });
 
+export const eventDeletionPreviewSchema = z
+  .object({
+    days: z.number().int(),
+    sessions: z.number().int(),
+    proposals: z.number().int(),
+    members: z.number().int(),
+    membersDeleted: z
+      .number()
+      .int()
+      .describe("Members in no other event and not site admins: deleted too"),
+    locationsDeleted: z
+      .number()
+      .int()
+      .describe("Locations no other event uses, deleted unless kept"),
+  })
+  .meta({ id: "EventDeletionPreview" });
+
 export const rotateLinkBodySchema = z.object({
   kind: z
     .enum(["link", "kiosk"])

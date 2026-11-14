@@ -115,7 +115,9 @@ new read route that shows the program or people needs a `RULES` entry; a new wri
 `WRITE_RULES` entry (writes need an insider, since a picked name is no proof), and each a test per
 role. `PUT /me/identity` refuses a name unless the caller reads every one of its events as an
 insider (`mayTakeName`); a person in no event is for site admins only; one's own name and protected
-names (the login decides) pass. `GET /events` lists only readable events.
+names (the login decides) pass. `DELETE /admin/events/{id}` also deletes the members in no other
+event (not site admins) and, with `keepLocations=false`, the locations no other event uses;
+`GET /admin/events/{id}/deletion` counts them. `GET /events` lists only readable events.
 
 ## The feed and the snapshot
 

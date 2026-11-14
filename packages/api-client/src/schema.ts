@@ -5619,10 +5619,13 @@ export interface paths {
       };
     };
     post?: never;
-    /** @description Deletes the event with its days, proposals, sessions and everything attached. */
+    /** @description Deletes the event with its days, proposals, sessions and everything attached, and the members who are in no other event unless they are site admins. Locations stay unless `keepLocations` is `false`; then those no other event uses go too. There is no undo. */
     delete: {
       parameters: {
-        query?: never;
+        query?: {
+          /** @description Default `true` */
+          keepLocations?: "true" | "false";
+        };
         header?: {
           /** @description Retries with the same key get the first response (24 h) */
           "idempotency-key"?: string;
@@ -5939,6 +5942,53 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/events/{id}/deletion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description What deleting the event would remove: its content, the members who are in no other event and are not site admins, and the locations no other event uses. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The counts */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["EventDeletionPreview"];
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -9788,6 +9838,16 @@ export interface components {
           type: "vote.withdrawn";
           proposalId: string;
         };
+    EventDeletionPreview: {
+      days: number;
+      sessions: number;
+      proposals: number;
+      members: number;
+      /** @description Members in no other event and not site admins: deleted too */
+      membersDeleted: number;
+      /** @description Locations no other event uses, deleted unless kept */
+      locationsDeleted: number;
+    };
     Location: {
       id: string;
       name: string;

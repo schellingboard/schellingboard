@@ -14,6 +14,7 @@ import { createVenueUseCases } from "@/server/modules/venue/module";
 
 import { deleteLoggedSession, updateLoggedSession } from "../helpers/changes";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import {
   createDay,
   createEvent,
@@ -423,6 +424,7 @@ describe("change log", () => {
       });
 
       await createEventUseCases({
+        ...eventFiles(),
         repos: getRepositories(),
         uow: unitOfWork,
       }).deleteDay({ admin: true, guest: null }, { id: day.id }, AT);
@@ -444,6 +446,7 @@ describe("change log", () => {
     const { event, session } = await world();
 
     await createEventUseCases({
+      ...eventFiles(),
       repos: getRepositories(),
       uow: unitOfWork,
     }).deleteEvent({ admin: true, guest: null }, { id: event.id }, AT);

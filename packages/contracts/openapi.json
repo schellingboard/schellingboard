@@ -2036,6 +2036,31 @@
           }
         ]
       },
+      "EventDeletionPreview": {
+        "type": "object",
+        "properties": {
+          "days": { "type": "integer" },
+          "sessions": { "type": "integer" },
+          "proposals": { "type": "integer" },
+          "members": { "type": "integer" },
+          "membersDeleted": {
+            "type": "integer",
+            "description": "Members in no other event and not site admins: deleted too"
+          },
+          "locationsDeleted": {
+            "type": "integer",
+            "description": "Locations no other event uses, deleted unless kept"
+          }
+        },
+        "required": [
+          "days",
+          "sessions",
+          "proposals",
+          "members",
+          "membersDeleted",
+          "locationsDeleted"
+        ]
+      },
       "Location": {
         "type": "object",
         "properties": {
@@ -8341,13 +8366,24 @@
       },
       "delete": {
         "tags": ["admin"],
-        "description": "Deletes the event with its days, proposals, sessions and everything attached.",
+        "description": "Deletes the event with its days, proposals, sessions and everything attached, and the members who are in no other event unless they are site admins. Locations stay unless `keepLocations` is `false`; then those no other event uses go too. There is no undo.",
         "parameters": [
           {
             "schema": { "type": "string", "minLength": 1 },
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "Default `true`"
+            },
+            "required": false,
+            "description": "Default `true`",
+            "name": "keepLocations",
+            "in": "query"
           },
           {
             "schema": {
@@ -8692,6 +8728,41 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AdminEvent" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "guestAuth": [] }]
+      }
+    },
+    "/api/v1/admin/events/{id}/deletion": {
+      "get": {
+        "tags": ["admin"],
+        "description": "What deleting the event would remove: its content, the members who are in no other event and are not site admins, and the locations no other event uses.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDeletionPreview"
+                }
               }
             }
           },

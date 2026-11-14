@@ -59,9 +59,16 @@ export function adminEventCalls(api: ApiClient) {
         body: { kind },
         headers: { "Idempotency-Key": key },
       }),
-    remove: (id: string, key: string) =>
-      api.DELETE("/api/v1/admin/events/{id}", {
+    deletionPreview: (id: string) =>
+      api.GET("/api/v1/admin/events/{id}/deletion", {
         params: { path: { id } },
+      }),
+    remove: (id: string, keepLocations: boolean, key: string) =>
+      api.DELETE("/api/v1/admin/events/{id}", {
+        params: {
+          path: { id },
+          query: { keepLocations: keepLocations ? "true" : "false" },
+        },
         headers: { "Idempotency-Key": key },
       }),
     updateMeetings: (
