@@ -1296,9 +1296,25 @@ msgstr "Neste momento, qualquer pessoa pode agir em teu nome. Ativa a proteção
 msgid "Anyone can currently act under your name. Protect it so switching to your name requires your password."
 msgstr "Neste momento, qualquer pessoa pode agir em teu nome. Protege-o para que mudar para o teu nome exija a tua palavra-passe."
 
+#: src/features/admin/access-text.ts
+msgid "Anyone can see the schedule, sessions and proposals."
+msgstr "Qualquer pessoa pode ver o programa, as sessões e as propostas."
+
 #: src/features/admin/proxy-sign-in-card.tsx
 msgid "Anyone who reaches the app without the proxy can send the header and become any person. Set a secret or proxy addresses, unless no other path to the app exists."
 msgstr "Quem chegar à app sem passar pelo proxy pode enviar o cabeçalho e passar por qualquer pessoa. Defina um segredo ou endereços do proxy, a menos que não exista outro caminho até à app."
+
+#: src/features/admin/access-text.ts
+msgid "Anyone will be able to act as any member by picking a name."
+msgstr "Qualquer pessoa poderá agir como qualquer membro escolhendo um nome."
+
+#: src/features/admin/access-text.ts
+msgid "Anyone will be able to see the schedule."
+msgstr "Qualquer pessoa poderá ver o programa."
+
+#: src/features/admin/access-text.ts
+msgid "Anyone with the event link will be able to see the event."
+msgstr "Qualquer pessoa com a ligação do evento poderá ver o evento."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Appearance (this device)"
@@ -1705,6 +1721,7 @@ msgstr "Calendário"
 #: src/features/admin/confirm-by-typing.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
+#: src/features/admin/event-links.tsx
 #: src/features/admin/event-meetings.tsx
 #: src/features/admin/event-moments.tsx
 #: src/features/admin/event-proposals.tsx
@@ -2170,9 +2187,14 @@ msgstr "Conversão em sessões por interesse"
 msgid "Copied"
 msgstr "Copiado"
 
+#: src/features/admin/event-links.tsx
 #: src/features/admin/join-links.tsx
 msgid "Copy"
 msgstr "Copiar"
+
+#: src/features/admin/event-links.tsx
+msgid "Copy {title}"
+msgstr "Copiar {title}"
 
 #: src/ui/markdown.tsx
 msgid "Copy code"
@@ -2304,6 +2326,10 @@ msgstr "Não foi possível carregar os convidados."
 #: src/app/admin-pages.tsx
 msgid "Could not load the labels."
 msgstr "Não foi possível carregar as etiquetas."
+
+#: src/features/admin/event-links.tsx
+msgid "Could not load the links."
+msgstr "Não foi possível carregar as ligações."
 
 #: src/app/admin-pages.tsx
 #: src/features/admin/locations-screen.tsx
@@ -3066,6 +3092,10 @@ msgstr "Evento"
 msgid "Event details"
 msgstr "Detalhes do evento"
 
+#: src/features/admin/event-links.tsx
+msgid "Event link"
+msgstr "Ligação do evento"
+
 #: src/app/event-page.tsx
 msgid "Event not found"
 msgstr "Evento não encontrado"
@@ -3098,9 +3128,29 @@ msgstr "Eventos"
 msgid "Every proposal is in the Proposals table."
 msgstr "Todas as propostas estão na tabela Propostas."
 
+#: src/features/admin/access-text.ts
+msgid "Everyone can see the attendees and their profiles, because anyone can pick a name."
+msgstr "Todos podem ver os participantes e os seus perfis, porque qualquer pessoa pode escolher um nome."
+
 #: src/features/proposals/default-proposal-help.ts
 msgid "Everyone then votes on the proposals, and the most wanted ones go on the schedule."
 msgstr "Depois todos votam nas propostas e as mais desejadas passam para o programa."
+
+#: src/features/admin/event-links.tsx
+msgid "Everyone who has the old event link loses access. Share the new link with the people who should keep it."
+msgstr "Todas as pessoas com a ligação antiga do evento perdem o acesso. Partilha a nova ligação com quem a deva manter."
+
+#: src/features/admin/access-text.ts
+msgid "Everyone who is not a signed-in member loses access, event link holders included."
+msgstr "Todas as pessoas que não sejam membros com sessão iniciada perdem o acesso, incluindo quem tem a ligação do evento."
+
+#: src/features/admin/access-text.ts
+msgid "Everyone will have to prove who they are."
+msgstr "Todas as pessoas terão de provar quem são."
+
+#: src/features/admin/access-text.ts
+msgid "Everyone without the event link loses access."
+msgstr "Todas as pessoas sem a ligação do evento perdem o acesso."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Everything here is private and never shown to other attendees. Your <0>public profile</0> is edited separately."
@@ -3255,6 +3305,10 @@ msgstr "Lembrete de seguimento enviado"
 #: src/features/settings/settings-screen.tsx
 msgid "Following the system means the site is dark whenever your phone or laptop is."
 msgstr "Seguir o sistema significa que o site fica escuro sempre que o teu telemóvel ou computador estiver."
+
+#: src/features/admin/event-links.tsx
+msgid "For a screen at the venue: it shows the schedule only, no people."
+msgstr "Para um ecrã no local do evento: mostra apenas o programa, sem pessoas."
 
 #: src/features/admin/stats-figures.tsx
 msgid "For each voter, the share of their votes that were \"interested\". Bars on the left are picky voters, bars on the right voters who liked most proposals."
@@ -3808,6 +3862,10 @@ msgstr "Mantém abaixo de 100 caracteres"
 msgid "Kind"
 msgstr "Tipo"
 
+#: src/features/admin/event-links.tsx
+msgid "Kiosk link"
+msgstr "Ligação de quiosque"
+
 #: src/features/people/label-menu.tsx
 #: src/features/people/profile-form.tsx
 msgid "Label"
@@ -3905,11 +3963,20 @@ msgctxt "Location colour"
 msgid "Lime"
 msgstr "Lima"
 
+#: src/features/admin/event-links.tsx
 #: src/features/admin/join-links.tsx
 #: src/features/admin/password-link-dialog.tsx
 #: src/ui/copy-link-button.tsx
 msgid "Link copied"
 msgstr "Ligação copiada"
+
+#: src/features/admin/access-text.ts
+msgid "Link: only people with the event link"
+msgstr "Ligação: apenas pessoas com a ligação do evento"
+
+#: src/features/admin/event-links.tsx
+msgid "Links"
+msgstr "Ligações"
 
 #: src/features/proposals/proposal-form.tsx
 msgid "Lists the proposal under “Host wanted” and lets anyone join as a co-host. Stops as soon as someone joins."
@@ -4781,6 +4848,22 @@ msgstr "Só um anfitrião desta sessão a pode alterar."
 msgid "Only people who marked this time free are listed. Nobody is told you looked."
 msgstr "Só aparecem as pessoas que marcaram esta hora como livre. Ninguém é avisado de que espreitaste."
 
+#: src/features/admin/access-text.ts
+msgid "Only people who opened the event link can see the attendees and their profiles."
+msgstr "Apenas quem abriu a ligação do evento pode ver os participantes e os seus perfis."
+
+#: src/features/admin/access-text.ts
+msgid "Only people who opened the event link can see the schedule, sessions and proposals."
+msgstr "Apenas quem abriu a ligação do evento pode ver o programa, as sessões e as propostas."
+
+#: src/features/admin/access-text.ts
+msgid "Only signed-in members can see the attendees and their profiles."
+msgstr "Apenas os membros com sessão iniciada podem ver os participantes e os seus perfis."
+
+#: src/features/admin/access-text.ts
+msgid "Only signed-in members can see the schedule, sessions and proposals."
+msgstr "Apenas os membros com sessão iniciada podem ver o programa, as sessões e as propostas."
+
 #: src/commands/failure-message.ts
 msgid "Only the author can change a comment."
 msgstr "Só o autor pode alterar um comentário."
@@ -4946,6 +5029,10 @@ msgstr "Sessões paralelas"
 msgid "Parallel sessions and RSVPs by hour"
 msgstr "Sessões paralelas e confirmações por hora"
 
+#: src/features/admin/access-text.ts
+msgid "Participants: only signed-in members"
+msgstr "Participantes: apenas membros com sessão iniciada"
+
 #: src/features/admin/stats-text.ts
 msgid "Participation funnel"
 msgstr "Funil de participação"
@@ -4987,6 +5074,14 @@ msgstr "Pendente"
 #: src/features/admin/stats-text.ts
 msgid "People"
 msgstr "Pessoas"
+
+#: src/features/admin/access-text.ts
+msgid "People get in by picking a name."
+msgstr "As pessoas entram escolhendo um nome."
+
+#: src/features/admin/access-text.ts
+msgid "People get in with a personal join link, an emailed code or a password."
+msgstr "As pessoas entram com uma ligação de acesso pessoal, um código enviado por email ou uma palavra-passe."
 
 #: src/features/admin/stats-figures.tsx
 msgid "People have no names here: P001, P002… are numbered anew in every table and every request, so rows cannot be matched to a person."
@@ -5310,6 +5405,10 @@ msgstr "Endereços do proxy"
 msgid "Proxy sign-in saved."
 msgstr "Início de sessão através de proxy guardado."
 
+#: src/features/admin/access-text.ts
+msgid "Public: anyone can see the schedule"
+msgstr "Público: qualquer pessoa pode ver o programa"
+
 #: src/ui/label-badge.tsx
 msgid "Purple"
 msgstr "Roxo"
@@ -5416,6 +5515,22 @@ msgstr "Remover este comentário? O seu autor não é avisado."
 #: src/features/admin/event-sessions.tsx
 msgid "Remove?"
 msgstr "Remover?"
+
+#: src/features/admin/event-links.tsx
+msgid "Replace"
+msgstr "Substituir"
+
+#: src/features/admin/event-links.tsx
+msgid "Replace {title}"
+msgstr "Substituir {title}"
+
+#: src/features/admin/event-links.tsx
+msgid "Replace {title}?"
+msgstr "Substituir {title}?"
+
+#: src/features/admin/event-links.tsx
+msgid "Replace link"
+msgstr "Substituir ligação"
 
 #: src/features/admin/proxy-sign-in-card.tsx
 msgid "Replace secret"
@@ -5747,6 +5862,10 @@ msgstr "O agendamento será ativado a {opensAt}"
 #: src/features/proposals/list-model.ts
 msgid "Scheduling will be enabled at {schedulingAt}"
 msgstr "O agendamento será ativado a {schedulingAt}"
+
+#: src/features/admin/event-links.tsx
+msgid "Screens that use the old kiosk link stop working. Open the new link on them."
+msgstr "Os ecrãs que usam a ligação de quiosque antiga deixam de funcionar. Abre neles a nova ligação."
 
 #: src/features/people/directory-screen.tsx
 #: src/ui/data-table.tsx
@@ -6085,6 +6204,10 @@ msgstr "Proporção dentro"
 #: src/features/admin/stats-text.ts
 msgid "Share interested"
 msgstr "Proporção de interesse"
+
+#: src/features/admin/event-links.tsx
+msgid "Share it with the people who should see this event. Opening it once is enough on that device."
+msgstr "Partilha-a com as pessoas que devam ver este evento. Basta abri-la uma vez em cada dispositivo."
 
 #: src/features/admin/stats-text.ts
 msgid "Share of gaps"
@@ -7562,6 +7685,10 @@ msgstr "Quando chego e como chego lá"
 msgid "When I leave, and where I could share a ride to"
 msgstr "Quando saio e para onde poderia partilhar boleia"
 
+#: src/features/admin/event-config.tsx
+msgid "When you save:"
+msgstr "Ao guardar:"
+
 #: src/features/settings/settings-screen.tsx
 msgid "When you're free to meet other attendees, event by event. Only the events you're attending that offer 1-on-1s are listed."
 msgstr "Quando estás livre para te encontrares com outros participantes, evento a evento. Só aparecem os eventos em que participas que oferecem 1 a 1."
@@ -7626,6 +7753,10 @@ msgstr "Quem procuras?"
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "Who are you?"
 msgstr "Quem és tu?"
+
+#: src/features/admin/event-config.tsx
+msgid "Who can read"
+msgstr "Quem pode ler"
 
 #: src/features/admin/stats-text.ts
 msgid "Who did what"

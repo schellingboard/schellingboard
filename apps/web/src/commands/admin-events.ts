@@ -51,6 +51,14 @@ export function adminEventCalls(api: ApiClient) {
         body: { ...body, expectedVersion },
         headers: { "Idempotency-Key": key },
       }),
+    links: (id: string) =>
+      api.GET("/api/v1/admin/events/{id}", { params: { path: { id } } }),
+    rotateLink: (id: string, kind: "link" | "kiosk", key: string) =>
+      api.POST("/api/v1/admin/events/{id}/rotate-link", {
+        params: { path: { id } },
+        body: { kind },
+        headers: { "Idempotency-Key": key },
+      }),
     remove: (id: string, key: string) =>
       api.DELETE("/api/v1/admin/events/{id}", {
         params: { path: { id } },
