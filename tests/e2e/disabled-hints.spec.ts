@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { dismissToast, toast } from "./helpers/toast";
 import { selectUser } from "./helpers/user";
@@ -14,7 +13,6 @@ test.use({ viewport: { width: 390, height: 844 } });
 test("proposal phase: tapping a greyed-out vote button says when voting opens @006-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   // Bob hosts none of Alpha's deterministic seed proposals, so the only thing
   // gating his vote buttons is the phase.
@@ -48,7 +46,6 @@ function daysFromNow(days: number): string {
 test("after the event: a greyed-out control with no reason to give still does nothing @006-US2", async ({
   page,
 }) => {
-  await login(page);
   // ?dev=1 reveals the dev clock toolbar (enabled by SB_ENABLE_DEV_TOOLS).
   await page.goto("/Hackathon/proposals?dev=1");
   await selectUser(page, /Bob Test/i);
@@ -70,7 +67,6 @@ test("after the event: a greyed-out control with no reason to give still does no
 test("voting phase: tapping a greyed-out Schedule button says when scheduling opens @006-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   // Bob hosts Beta's Lightning Talks, so its page offers him Schedule.
   await selectUser(page, /Bob Test/i);

@@ -1,5 +1,4 @@
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 
@@ -35,7 +34,8 @@ test("an organizer's personal link signs a guest in and opens the event @003-US6
   const attendee = await browser.newContext();
   const visitor = await attendee.newPage();
   await visitor.goto(first);
-  await login(visitor);
+  await expect(visitor).not.toHaveURL(/\/join\//);
+  await visitor.goto("/");
   await expect(
     visitor.getByRole("button", { name: /^Your name: Alice Test/ })
   ).toBeVisible();
@@ -107,7 +107,8 @@ test("a guest without an email gets a link from the organizer and sets a passwor
   const attendee = await browser.newContext();
   const visitor = await attendee.newPage();
   await visitor.goto(link);
-  await login(visitor);
+  await expect(visitor).not.toHaveURL(/\/join\//);
+  await visitor.goto("/");
   await expect(
     visitor.getByRole("button", {
       name: new RegExp(`^Your name: ${guestName}`),

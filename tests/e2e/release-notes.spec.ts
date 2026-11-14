@@ -3,7 +3,6 @@ import {
   SHOWN_RELEASES,
 } from "@schellingboard/domain/release-notes";
 
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 
 // What the notes actually say is the release notes' own business (see
@@ -12,7 +11,6 @@ import { expect, test } from "./helpers/fixtures";
 test("the footer's version opens the recent release notes @014-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/");
 
   await page.getByRole("button", { name: /what's new/i }).click();

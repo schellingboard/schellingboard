@@ -1,7 +1,6 @@
 import { Page } from "@playwright/test";
 
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import {
   dayRadios,
@@ -45,7 +44,6 @@ test("a room marked unavailable cannot be booked then @017-US4", async ({
     .filter({ hasText: "Rooftop Terrace" });
   await expect(period).toBeVisible();
 
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   await page.getByRole("link", { name: "Add session" }).first().click();

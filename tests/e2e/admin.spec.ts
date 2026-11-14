@@ -2,7 +2,6 @@ import { Page, Route } from "@playwright/test";
 import sharp from "sharp";
 
 import { adminLogin } from "./helpers/admin";
-import { login, loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { expectImageLoaded } from "./helpers/images";
 import { uniqueSuffix } from "./helpers/unique";
@@ -125,7 +124,6 @@ test.describe("Admin UI", () => {
   test("guards new admin routes when not authenticated @015-US1", async ({
     page,
   }) => {
-    await page.goto("/admin/users");
     for (const path of ["/admin/users", "/admin/locations", "/admin/events"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
@@ -152,7 +150,7 @@ test.describe("Admin UI", () => {
   test("keeps a signed-in guest who is no site admin out @015-US1", async ({
     page,
   }) => {
-    await loginAndGoto(page, "/");
+    await page.goto("/Hackathon");
     await selectUser(page, /Alice Test/i);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
@@ -432,8 +430,7 @@ test.describe("Admin UI", () => {
 
     const attendee = await browser.newContext();
     const visitor = await attendee.newPage();
-    await visitor.goto("/");
-    await login(visitor);
+    await visitor.goto(`/${eventName.replace(/ /g, "-")}`);
     await selectUser(visitor, other);
     await visitor.goto(`/${eventName.replace(/ /g, "-")}/people`);
     await visitor.getByLabel("Search", { exact: true }).fill(unique);
@@ -1559,7 +1556,7 @@ test.describe("Admin UI proposals", () => {
 
   test("deletes a proposal via named confirm @018-US1", async ({ page }) => {
     // Create a fresh proposal so we never permanently delete seeded data
-    await loginAndGoto(page, "/Hackathon/proposals");
+    await page.goto("/Hackathon/proposals");
     await selectUser(page, /Bob Test/i);
     await page.getByRole("link", { name: /Add Proposal/i }).click();
     const title = `E2E Delete Test ${uniqueSuffix()}`;
@@ -2028,7 +2025,7 @@ test.describe("Admin UI sessions", () => {
     // guaranteed a clean "no prior RSVP" state on the keynote by the seed and
     // is used by no other spec (Bob Test's keynote slot belongs to
     // rsvp.spec.ts).
-    await loginAndGoto(page, "/Web-Unconference");
+    await page.goto("/Web-Unconference");
     // Open the header name picker, then filter to Yuki (who sorts last and
     // would otherwise fall outside the combobox's visible options).
     await page.getByRole("button", { name: /your name/i }).click();

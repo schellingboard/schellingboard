@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   someone who is not in the event asks to add them to it.
 - **The site password is gone**: each event decides who reads it. Before upgrading, see "Upgrading
   from a site password" in the deployment guide.
+- **A home page that shows only what you may see**: visitors get the public events and a login form,
+  never a list of names; once logged in, your own events appear too.
 
 ### Fixed
 

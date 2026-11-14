@@ -5,7 +5,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "../ui/dialog";
 import { useDismiss } from "../ui/use-dismiss";
 import { hardNavigate, hardReload } from "./hard-navigate";
-import { goToSignIn } from "./sign-in-redirect";
+import { goToSignIn, signInHref } from "./sign-in-redirect";
 import type { Viewer } from "./viewer";
 
 export type PickableGuest = {
@@ -69,13 +69,12 @@ export function UserMenu({
   if (!current && viewer.fixed) return null;
   if (signInOnly && !current)
     return (
-      <button
-        type="button"
-        onClick={() => goToSignIn()}
+      <a
+        href={signInHref()}
         className={`${chip} bg-brand-tint text-brand-fg hover:bg-brand-tint-hover`}
       >
         {t`Log in`}
-      </button>
+      </a>
     );
   if (!current) {
     return (

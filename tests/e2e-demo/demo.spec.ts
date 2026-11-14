@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { openNameSwitcher } from "../e2e/helpers/user";
-
 test("the demo says what it is, refuses a password change, and signs in with the shown credentials @024-US1 @024-US2", async ({
   page,
 }) => {
@@ -12,12 +10,9 @@ test("the demo says what it is, refuses a password change, and signs in with the
   await expect(credentials).toBeVisible();
   await expect(notice).toContainText(/Resets in \d\d:\d\d:\d\d/);
 
-  const nameBox = await openNameSwitcher(page);
-  await nameBox.fill("Site Admin");
-  await page.getByRole("option", { name: "Site Admin" }).click();
-  const field = page.getByLabel("Password or emailed code");
-  await field.fill("schelling");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByLabel("Email or username").fill("site-admin");
+  await page.getByLabel("Password or emailed code").fill("schelling");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(
     page.getByRole("button", { name: /^Your name: Site Admin/ })
   ).toBeVisible();

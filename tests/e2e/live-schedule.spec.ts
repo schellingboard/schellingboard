@@ -1,6 +1,5 @@
 import { Browser, Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { switchToView } from "./helpers/schedule";
 import { dayRadios, selectOption } from "./helpers/session-form";
@@ -14,7 +13,6 @@ import { selectUser } from "./helpers/user";
 async function openSchedule(browser: Browser, path: string, user?: RegExp) {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await login(page);
   await page.goto(path);
   if (user) await selectUser(page, user);
   return { context, page };
@@ -63,7 +61,6 @@ test("another attendee's screen follows a session being created, moved and delet
   browser,
 }) => {
   test.slow();
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
 
@@ -112,7 +109,6 @@ test("a kiosk screen shows sessions as they are added and removed without a relo
   browser,
 }) => {
   test.slow();
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
 

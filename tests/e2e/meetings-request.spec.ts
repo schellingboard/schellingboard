@@ -2,7 +2,6 @@ import { Page } from "@playwright/test";
 
 import { isoDay } from "../helpers/dates";
 import { adminLogin } from "./helpers/admin";
-import { loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { openAvailability } from "./helpers/meetings";
 import { openNotifications } from "./helpers/notifications";
@@ -224,7 +223,7 @@ test.describe("1-on-1 meetings", () => {
 
     // The askee is bookable; the asker is not, which is what makes the column
     // theirs to book *from* rather than to be booked in.
-    await loginAndGoto(page, "/settings");
+    await page.goto(`/${slug}`);
     await actAs(page, new RegExp(askee));
     await page.goto("/settings");
     const availability = await openAvailability(page, eventName);
@@ -236,6 +235,7 @@ test.describe("1-on-1 meetings", () => {
 
     // The asker keeps 09:00 off their own offer, so it is hatched on their
     // column: what you declare says who may book *you*, not whom you may ask.
+    await page.goto(`/${slug}`);
     await actAs(page, new RegExp(asker));
     await page.goto("/settings");
     const mine = await openAvailability(page, eventName);
@@ -309,7 +309,7 @@ test.describe("1-on-1 meetings", () => {
     const slug = eventName.replace(/ /g, "-");
 
     // Nobody is bookable yet, so the profile offers nothing.
-    await loginAndGoto(page, `/${slug}/people`);
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(asker));
     await openProfile(page, slug, askee);
     await expect(
@@ -318,7 +318,7 @@ test.describe("1-on-1 meetings", () => {
 
     // The askee declares they are open to 1-on-1s, under Settings. The goto
     // first: the profile modal is still up, over the header actAs needs.
-    await page.goto("/settings");
+    await page.goto(`/${slug}`);
     await actAs(page, new RegExp(askee));
     await page.goto("/settings");
     const availability = await openAvailability(page, eventName);
@@ -329,6 +329,7 @@ test.describe("1-on-1 meetings", () => {
     await expect(availability.getByText("Saved!")).toBeVisible();
 
     // Alice books him from his profile.
+    await page.goto(`/${slug}`);
     await actAs(page, new RegExp(asker));
     await openProfile(page, slug, askee);
 
@@ -524,7 +525,7 @@ test.describe("1-on-1 meetings", () => {
     await meetingsEvent(page, eventName, [asker, askee]);
     leftBehind.events.push(eventName);
 
-    await loginAndGoto(page, `/${slug}/people`);
+    await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(asker));
     await openProfile(page, slug, askee);
     await page.getByRole("button", { name: "Ask them to open up" }).click();

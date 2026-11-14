@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login, loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 import { selectUser } from "./helpers/user";
@@ -8,8 +7,6 @@ import { selectUser } from "./helpers/user";
 test("should allow voting on proposals with different choices @005-US1", async ({
   page,
 }) => {
-  await login(page);
-
   // Go to proposals list for Open Source Summit (voting phase)
   await page.goto("/Open-Source-Summit/proposals");
 
@@ -56,8 +53,6 @@ test("should allow voting on proposals with different choices @005-US1", async (
 test("should navigate to quick voting and allow voting on proposals @005-US2", async ({
   page,
 }) => {
-  await login(page);
-
   // Go to proposals list for Open Source Summit (voting phase)
   await page.goto("/Open-Source-Summit/proposals");
 
@@ -103,7 +98,6 @@ test("should navigate to quick voting and allow voting on proposals @005-US2", a
 test("shows a proposal's comments read-only while quick voting @005-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   await selectUser(page, "Marta Horvat");
   await page.getByRole("link", { name: /Go to Quick Voting!/i }).click();
@@ -118,7 +112,6 @@ test("shows a proposal's comments read-only while quick voting @005-US2", async 
 test("opens the full proposal from Quick Voting and returns to the same place @005-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   await selectUser(page, "Dmitri Volkov");
   await page.getByRole("link", { name: /Go to Quick Voting!/i }).click();
@@ -145,7 +138,6 @@ test("opens the full proposal from Quick Voting and returns to the same place @0
 test("votes from two users persist independently across reloads @005-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
 
   // Create a throwaway proposal as Bob Test, who is prefilled as its host.
@@ -219,7 +211,7 @@ test("votes from two users persist independently across reloads @005-US1", async
 test("voting without a name opens the name picker, then votes once one is chosen @005-US1", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Open-Source-Summit/proposals");
+  await page.goto("/Open-Source-Summit/proposals");
 
   // Not the first row: the voting-phase sort puts proposals other tests have
   // just created there, and voting on them breaks those tests.
@@ -266,7 +258,7 @@ const openGammaProposal = (page: Page, title: string) =>
 test("a host sees the vote breakdown of their own proposal @005-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, "Hana Kobayashi");
 
   const modal = await openGammaProposal(page, HOSTED_PROPOSAL);
@@ -285,7 +277,7 @@ test("a host sees the vote breakdown of their own proposal @005-US3", async ({
 test("someone else's proposal keeps its vote breakdown private @005-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, /Alice Test/i);
 
   const modal = await openGammaProposal(page, HOSTED_PROPOSAL);
@@ -298,7 +290,7 @@ test("someone else's proposal keeps its vote breakdown private @005-US3", async 
 test("a proposal nobody hosts shows its vote breakdown to everyone @005-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, /Alice Test/i);
 
   const modal = await openGammaProposal(page, HOSTLESS_PROPOSAL);
@@ -315,7 +307,7 @@ const UNVOTED_PROPOSAL = "Web Unconference Lightning Talks: Community Showcase";
 test("a proposal hardly anyone voted on gets no attendance guess @005-US4", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, /Charlie Test/i);
 
   const modal = await openGammaProposal(page, UNVOTED_PROPOSAL);
@@ -334,7 +326,7 @@ const BETA_HOSTED_PROPOSAL =
 test("a host sees the vote breakdown of their own proposal while voting @005-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Open-Source-Summit/proposals");
+  await page.goto("/Open-Source-Summit/proposals");
   await selectUser(page, "Charlie Test");
 
   const modal = await openProposal(

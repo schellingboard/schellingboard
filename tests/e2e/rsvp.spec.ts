@@ -1,5 +1,4 @@
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { dayRadios, selectOption } from "./helpers/session-form";
 import { toast } from "./helpers/toast";
@@ -8,7 +7,6 @@ import { selectUser } from "./helpers/user";
 test("RSVP to a session persists across reloads and can be removed again @009-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   // Bob is not a host of the seeded keynote, so he gets an RSVP button
@@ -45,7 +43,6 @@ test("RSVP to a session persists across reloads and can be removed again @009-US
 });
 
 test("a refused RSVP names the session and why @009-US2", async ({ page }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, "Maria Papadopoulou");
   await page.route("**/api/v1/sessions/*/rsvps/*", (route) =>
@@ -86,7 +83,6 @@ test("a refused RSVP names the session and why @009-US2", async ({ page }) => {
 test("RSVPing over a confirmed 1-on-1 warns about it first @009-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, "Zanele Khumalo");
 
@@ -128,7 +124,6 @@ test("a full session blocks further RSVPs when the event enforces capacity @009-
   await expect(page.getByText("Saved!")).toBeVisible();
 
   // Site: Alice hosts a fresh session, so it deterministically has no RSVPs.
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   const sessionTitle = "Tiny Room Tasting";
@@ -250,7 +245,7 @@ test("a full session blocks further RSVPs when the event enforces capacity @009-
 test("leaving an event page while its live feed is still connecting is quiet @009-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
 
   // Hold the feed's first request, so the reload below is certain to catch it
   // in flight, which is where the browser kills it. On a real network it takes

@@ -3,7 +3,6 @@ import {
   searchBySubject,
   skipWithoutMailpit,
 } from "../helpers/mailpit";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { dayRadios, selectOption } from "./helpers/session-form";
 import { dismissToast, toast } from "./helpers/toast";
@@ -22,7 +21,7 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
   // workers compete for the server.
   test.slow();
 
-  await login(page);
+  await page.goto("/");
   // The title doubles as the unique token for finding this test's emails
   // (both notification emails carry it in the subject), so leftover
   // mailbox contents from other tests or runs never match.
@@ -150,7 +149,6 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
 test("a host can fix a session placed where they could never have booked one @008-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   // "Evening Wrap-up" sits in day 2's tail after bookings close at 17:30, so
   // its slot is one the form never offers — but it is Charlie's session, not

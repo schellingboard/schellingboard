@@ -1,7 +1,6 @@
 import { Page } from "@playwright/test";
 import { DateTime } from "luxon";
 
-import { login } from "./auth";
 import { expect } from "./fixtures";
 import { gammaDay } from "./seed";
 
@@ -52,7 +51,7 @@ export async function setDevClock(page: Page, target: DateTime) {
  * right after that one sometimes never reaches "load" in Firefox.
  */
 export async function openGammaScheduleDuringEvent(page: Page, path: string) {
-  await login(page);
+  await page.goto("/");
   const url = path.includes("?") ? `${path}&dev=1` : `${path}?dev=1`;
   await page.goto(url);
   await setDevClock(page, duringGammaDayOne);

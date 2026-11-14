@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { switchToView } from "./helpers/schedule";
 
@@ -7,8 +6,6 @@ const KEYNOTE = /Opening Keynote/;
 test("hard-navigating to a session URL renders the modal without hydration errors @007-US5", async ({
   page,
 }) => {
-  await login(page);
-
   await page.goto("/Web-Unconference");
   await expect(page.getByRole("button", { name: "Grid" })).toBeVisible();
 
@@ -44,7 +41,6 @@ test("hard-navigating to a session URL renders the modal without hydration error
 test("the session panel keeps its address, and Close and Back return to the schedule @007-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await page.getByRole("link", { name: KEYNOTE }).first().click();
   const panel = page.getByRole("dialog", { name: "Session details" });
@@ -69,7 +65,6 @@ test("the session panel keeps its address, and Close and Back return to the sche
 test("an opened session link brings the session into view @007-US12", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   const block = page.getByRole("link", { name: /Evening Wrap-up/ }).first();
@@ -98,7 +93,7 @@ test("an opened session link brings the session into view @007-US12", async ({
 test("leaving a session modal whose RSVPs are still loading is quiet @007-US5", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
 
   // Hold the modal's first RSVP request, so the reload below is certain to
   // catch it in flight. That is where the browser kills the request; an
@@ -142,7 +137,6 @@ test("leaving a session modal whose RSVPs are still loading is quiet @007-US5", 
 test("a session held in several rooms names each of them @007-US5 @004-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   // The agenda lists the session once; the grid has a block per room.
   await switchToView(page, "Agenda");
