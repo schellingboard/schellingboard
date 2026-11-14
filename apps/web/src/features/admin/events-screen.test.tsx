@@ -32,7 +32,8 @@ const setup = (
   events: AdminEvent[],
   handler: (call: FakeCall) => Response = () => problem(404, "x"),
   status: "loading" | "ready" | "error" = "ready",
-  start = ""
+  start = "",
+  now = "2030-01-01T00:00:00Z"
 ) => {
   const { api, calls } = fakeApi(handler);
   const onCreated = vi.fn();
@@ -44,6 +45,7 @@ const setup = (
       <AdminEventsScreen
         status={status}
         events={events}
+        now={now}
         calls={adminEventCalls(api)}
         onCreated={onCreated}
         params={params}
@@ -210,6 +212,26 @@ describe("the admin events screen", { tags: ["015-US2"] }, () => {
 
     expect(screen.getByRole("button", { name: "New event" })).toBeTruthy();
     expect(calls).toHaveLength(0);
+  });
+
+  it("reminds the admin to delete an event 30 days after its last day ends", () => {
+    const reminder = "Ended 30 days ago or more. Delete it";
+    const events = [
+      event("e1", "Con", { lastDayStart: "2030-05-01T06:00:00Z" }),
+      event("e2", "Camp", { firstDayStart: null, lastDayStart: null }),
+    ];
+    const show = (now: string) => {
+      cleanup();
+      setup(events, undefined, "ready", "", now);
+      return screen.getAllByRole("listitem").map((li) => li.textContent);
+    };
+
+    const [conBefore] = show("2030-05-31T21:59:59Z");
+    expect(conBefore).not.toContain(reminder);
+
+    const [con, camp] = show("2030-05-31T22:00:00Z");
+    expect(con).toContain(reminder);
+    expect(camp).not.toContain(reminder);
   });
 
   it("says why the list could not load", () => {
