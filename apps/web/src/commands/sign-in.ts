@@ -66,6 +66,9 @@ export function signInCalls(api: ApiClient) {
         body,
         headers: keyed(key),
       }),
+    accountDeletion: () => api.GET("/api/v1/me/deletion"),
+    deleteAccount: (key: string) =>
+      api.DELETE("/api/v1/me", { headers: keyed(key) }),
     revokeLoginSession: (id: string, key: string) =>
       api.DELETE("/api/v1/me/login-sessions/{id}", {
         params: { path: { id } },

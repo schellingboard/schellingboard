@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Choose who can read an event**: organizers pick public, event link or signed-in members, see in
   plain words who gets access, and copy or replace the event and kiosk links.
+- **Delete your own account**: in Settings, once your name is protected. It lists what goes;
+  sessions and proposals you co-host stay with the others.
 
 ### Changed
 

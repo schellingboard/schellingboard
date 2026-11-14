@@ -9,7 +9,7 @@ import { TextField } from "../../ui/form";
 import { FormErrorSummary } from "../../ui/form-error-summary";
 import { shown } from "./use-section-save";
 
-/** A delete that stays disabled until the admin types the subject's name. */
+/** A delete that stays disabled until the subject's name is typed. */
 export function ConfirmByTyping<R>({
   label,
   expected,
