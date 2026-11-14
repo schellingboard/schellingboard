@@ -37,7 +37,12 @@ export function createAdminLabelsQuery({
           )
         );
         if (mine !== latest) return;
-        const failed = answers.find((a) => !a.data);
+        // Another admin may have deleted an event since the list was loaded.
+        const failed = answers.find(
+          (a) =>
+            !a.data &&
+            problemCode(a.error, a.response.status) !== "event.notFound"
+        );
         state.set(
           failed
             ? {
