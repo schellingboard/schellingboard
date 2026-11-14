@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { setDevClock } from "./helpers/dev-clock";
 import { expect, test } from "./helpers/fixtures";
 import { openNotifications } from "./helpers/notifications";
@@ -39,7 +38,6 @@ function bell(page: Page) {
 test("a comment on your profile becomes a notification you can open @013-US1 @010-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   await actAs(page, "Anna Kowalska");
@@ -73,7 +71,6 @@ test("a comment on your profile becomes a notification you can open @013-US1 @01
 test("marks a notification read without opening it @013-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   await actAs(page, "Anna Kowalska");
@@ -100,7 +97,6 @@ test("marks a notification read without opening it @013-US2", async ({
 test("acts on the ticked notifications and nothing else @013-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   // Two different commenters, so the two rows read differently and can be
@@ -160,7 +156,6 @@ async function openSession(page: Page, title: RegExp) {
 test("closing a session opened from a notification stays on the schedule @013-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   await actAs(page, "Anna Kowalska");
@@ -231,9 +226,9 @@ test.describe("attendee-count reminders", () => {
   test("a host finds the reminder in their notification list and records the count @001-US2", async ({
     page,
   }) => {
-    await login(page);
-    await page.goto("/settings?dev=1");
+    await page.goto("/Hackathon");
     await selectUser(page, "Charlie Test");
+    await page.goto("/settings?dev=1");
     await setDevClock(page, lateOnGammaDay(1));
     await page.reload();
 

@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 
 // The theme is per device rather than per attendee, so it lives in a cookie
@@ -11,7 +10,6 @@ const root = (page: import("@playwright/test").Page) => page.locator("html");
 test("the footer switches the whole site between light and dark @014-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/");
 
   const system = page.getByRole("button", { name: "System" });
@@ -59,14 +57,13 @@ test("the switch is on the password gate, before anyone has logged in @014-US1",
     "#16181d"
   );
 
-  await login(page);
+  await page.goto("/");
   await expect(root(page)).toHaveClass(/\bdark\b/);
 });
 
 test("appearance can also be set from the settings page @014-US1", async ({
   page,
 }) => {
-  await login(page);
   // Reachable without picking a name first: the setting is about the device,
   // and the rest of the settings page is not.
   await page.goto("/settings");
@@ -81,7 +78,6 @@ test("appearance can also be set from the settings page @014-US1", async ({
 test("times follow the chosen 12-hour or 24-hour format @014-US7", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/settings");
 
   const format = page.getByRole("group", { name: "Time format" });

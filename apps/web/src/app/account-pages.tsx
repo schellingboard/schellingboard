@@ -36,7 +36,7 @@ import { PageNotice } from "./page-notice";
 import type { AppServices } from "./services";
 import { ShellFrame } from "./shell";
 import { useNotificationRevision, useUnread } from "./unread-count";
-import { useDirectoryShell } from "./use-directory-shell";
+import { useBareShell } from "./use-bare-shell";
 import { useParamUpdates } from "./use-param-updates";
 import { useUrlSearchParams } from "./use-url-search-params";
 import { useViewer } from "./viewer";
@@ -130,7 +130,7 @@ function Frame({
   api: AppServices["api"];
   children: (shell: Shell) => ReactNode;
 }) {
-  const { now, frame } = useDirectoryShell(api);
+  const { now, frame } = useBareShell(api);
   return (
     <ShellFrame api={api} {...frame}>
       {children({ now })}

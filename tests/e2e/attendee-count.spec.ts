@@ -5,7 +5,6 @@ import {
   searchBySubject,
   skipWithoutMailpit,
 } from "../helpers/mailpit";
-import { login } from "./helpers/auth";
 import { setDevClock } from "./helpers/dev-clock";
 import { expect, test } from "./helpers/fixtures";
 import { gammaDay } from "./helpers/seed";
@@ -57,7 +56,7 @@ async function openSession(page: Page, title: RegExp) {
 test("a host records a count on a finished session and it persists @001-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   await landAs(page, "Yuki Tanaka");
   await openSession(page, /The Future of AI/);
 
@@ -87,7 +86,7 @@ test("a host records a count on a finished session and it persists @001-US1", as
 test("saving announces that it is in progress before it confirms @001-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   await landAs(page, "Isabella Rossi");
   await openSession(page, /Design Systems/);
 
@@ -120,7 +119,7 @@ test("saving announces that it is in progress before it confirms @001-US1", asyn
 test("an out-of-range value is reported on the field itself @001-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   await landAs(page, "Arjun Nair");
   await openSession(page, /API Design/);
 
@@ -142,7 +141,7 @@ test("an out-of-range value is reported on the field itself @001-US1", async ({
 test("an attendee who is not a host sees no count @001-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   await landAs(page, "Tereza Nováková");
   await openSession(page, /Open Source Sustainability/);
   await countInput(page).fill("42");
@@ -168,7 +167,7 @@ test("a host follows the link in the follow-up email and records the count @001-
     "mail env vars unset — start Mailpit (make mailpit) and set them in .env.test.local to run this test (see docs/dev/testing.md § Running tests)"
   );
 
-  await login(page);
+  await page.goto("/");
   // Day 2, 14:00–15:00 Berlin: by 17:00 the follow-up has long come due.
   await landAs(page, "Carlos Silva", 1);
 
@@ -222,7 +221,7 @@ test("the schedule no longer nags a host about uncounted sessions @001-US3", asy
   // Charlie Test hosts two Gamma sessions that have finished by 17:00 on day 1
   // — the opening keynote (day 0) and the React talk (day 1) — so this is the
   // host the prompt used to appear for.
-  await login(page);
+  await page.goto("/");
   await landAs(page, "Charlie Test", 1);
 
   const prompt = page.getByRole("region", {
@@ -238,7 +237,7 @@ test.describe("on a phone", () => {
   test("the control fits without scrolling the page sideways (SC-006) @001-US1", async ({
     page,
   }) => {
-    await login(page);
+    await page.goto("/");
     await landAs(page, "Min-jun Kim", 1);
 
     await openSession(page, /CRDT Show & Tell/);

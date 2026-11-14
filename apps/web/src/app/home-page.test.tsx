@@ -78,6 +78,36 @@ describe("the root page", { tags: ["002-US2"] }, () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/solo"));
   });
 
+  it("offers a sign-in form to a visitor who has not signed in, not a name picker", async () => {
+    const { calls } = await open({
+      path: "/",
+      handler: withEvents("a", "b"),
+      identity: null,
+    });
+
+    expect(await screen.findByLabelText("Email or username")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Your name" })).toBeNull();
+    expect(screen.queryByText("Select your name")).toBeNull();
+    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
+      false
+    );
+  });
+
+  it("shows a signed-in visitor their name from their own profile, with no form", async () => {
+    const { calls } = await open({
+      path: "/",
+      handler: withEvents("a", "b"),
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "Your name: Mia" })
+    ).toBeTruthy();
+    expect(screen.queryByLabelText("Email or username")).toBeNull();
+    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
+      false
+    );
+  });
+
   it("says so when there are no events", async () => {
     await open({ path: "/", handler: withEvents() });
 
