@@ -296,8 +296,6 @@ export interface GuestsRepository {
   listShownEventIds(guestId: string): Promise<string[]>;
   /** The lean fields, by id. */
   listByIds(ids: string[]): Promise<Guest[]>;
-  /** One event's guests with their whole public profile. */
-  listProfilesByEvent(eventId: string): Promise<Guest[]>;
   /**
    * All guests as attendees (public profile fields plus whether they host any
    * session), ordered by name with id tiebreaker. Search, filtering, sorting

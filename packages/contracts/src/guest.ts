@@ -207,8 +207,6 @@ export const publicProfileSchema = z
   })
   .meta({ id: "PublicProfile" });
 
-export const publicProfileListSchema = pageSchema(publicProfileSchema);
-
 // A directory entry: the public profile plus what the list filters on.
 export const attendeeViewSchema = publicProfileSchema
   .extend({

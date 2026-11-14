@@ -67,12 +67,12 @@ Who the browser acts as comes from `GET /api/v1/me/identity` (`ViewerProvider`, 
 command runner are opened for that guest, never for one read from a persisted copy. `choose` and
 `signOut` call `PUT`/`DELETE` on the same path. A protected name answers `guest.protected` and
 `UserMenu` sends the user to the sign-in, `/auth/login?guest=<id>`; a successful login reloads `/`.
-The picker lists the guests it is given: the event snapshot's `guests` (members and hosts) on an
-event page, the attendee directory (`GET /attendees`, everyone) on `/guests`. Sign-out and a switch
-between names clear the device's persisted replicas (`persistence.clear()`); a change of `guestId`
-also closes the feed and reopens the replica, the command runner and the queries
-(`useScheduleSession` does: the viewer is part of its effect key). The provider asks again every 5 s
-while the first identity fetch fails. `commands/keys.ts` holds the `newKey` the runner needs.
+The picker lists the event snapshot's `guests` (members and hosts) on an event page; outside an
+event there is no picker. Sign-out and a switch between names clear the device's persisted replicas
+(`persistence.clear()`); a change of `guestId` also closes the feed and reopens the replica, the
+command runner and the queries (`useScheduleSession` does: the viewer is part of its effect key).
+The provider asks again every 5 s while the first identity fetch fails. `commands/keys.ts` holds the
+`newKey` the runner needs.
 
 ## Theme, footer and dev clock
 

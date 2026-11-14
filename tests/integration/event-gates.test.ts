@@ -58,10 +58,6 @@ const world = async (readAccess: ReadAccess) => {
       `/proposals/${proposal.id}`,
     ],
     insider: [
-      `/guests?eventId=${event.id}`,
-      `/attendees`,
-      `/guests/${member.id}`,
-      `/guests/${member.id}/activity`,
       `/events/${event.slug}/people/${member.id}/comments`,
       `/sessions/${session.id}/rsvps`,
       `/sessions/${session.id}/comments`,
@@ -133,11 +129,9 @@ describe("event gates on a link event", { tags: ["023-US3"] }, () => {
     "let %s read the program and the people",
     async (role) => {
       const { roles, paths } = await world("link");
-      // The member list still wants membership; hosts become members in 36e.
-      const people = paths.insider.filter(
-        (p) => role !== "host" || !p.startsWith("/guests?")
-      );
-      expect(await refused([...paths.program, ...people], roles[role])).toBe(0);
+      expect(
+        await refused([...paths.program, ...paths.insider], roles[role])
+      ).toBe(0);
     }
   );
 
@@ -183,8 +177,9 @@ describe(
     it("lets an outsider read the people, as anyone could pick a name", async () => {
       const created = await createEvent({ identityMode: "open" });
       const member = await createGuest({ eventId: created.id });
-      expect(await statusOf("/attendees", "")).toBe(200);
-      expect(await statusOf(`/guests/${member.id}`, "")).toBe(200);
+      expect(
+        await statusOf(`/events/${created.slug}/people/${member.id}`, "")
+      ).toBe(200);
       expect(
         await statusOf(
           `/sessions/${(await createSession(created.id)).id}/comments`,

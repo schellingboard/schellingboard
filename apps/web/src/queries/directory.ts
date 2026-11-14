@@ -39,13 +39,13 @@ export type DirectoryState = {
   code?: string;
 };
 
-/** An event's people; without a slug, everyone on the site (until the site-wide pages go). */
+/** An event's people. */
 export function createDirectoryQuery({
   api,
   slug,
 }: {
   api: ApiClient;
-  slug?: string;
+  slug: string;
 }) {
   const state = createObservable<DirectoryState>({
     status: "idle",
@@ -69,11 +69,10 @@ export function createDirectoryQuery({
         let cursor: string | undefined;
         do {
           const query = { limit: 1000, cursor };
-          const { data, error, response } = slug
-            ? await api.GET("/api/v1/events/{slug}/people", {
-                params: { path: { slug }, query },
-              })
-            : await api.GET("/api/v1/attendees", { params: { query } });
+          const { data, error, response } = await api.GET(
+            "/api/v1/events/{slug}/people",
+            { params: { path: { slug }, query } }
+          );
           if (!current()) return;
           if (!data) {
             state.set({

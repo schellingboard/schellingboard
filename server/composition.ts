@@ -32,7 +32,6 @@ import {
 } from "@/server/modules/notifications/module";
 import {
   allGuests,
-  attendees,
   createPeopleUseCases,
   guestAuthProtection,
   guestById,
@@ -228,8 +227,7 @@ export function updateUseCases(): UpdateUseCases {
   return createUpdateUseCases({ check: releaseCheck, version: getAppVersion });
 }
 
-// What server-rendered pages read. No actor: these sit behind the site
-// password only.
+// What the server's own pages and utils read. No actor: callers decide who may see what.
 export function pageReads() {
   const repos = getRepositories();
   return {
@@ -241,7 +239,6 @@ export function pageReads() {
     allGuests: () => allGuests(repos),
     guestById: (id: string) => guestById(repos, id),
     guestAuthProtection: (id: string) => guestAuthProtection(repos, id),
-    attendees: (now: Date) => attendees(repos, now),
     unreadNotificationCount: (guestId: string) =>
       unreadNotificationCount(repos, guestId),
     eventProposals: (eventId: string) => eventProposals(repos, eventId),
