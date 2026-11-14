@@ -743,9 +743,6 @@ test.describe("Admin UI events", () => {
     await nameInput.fill(renamed);
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Saved!")).toBeVisible();
-    // The heading follows the reloaded event. A section edited before that
-    // keeps the old version, and its save would be refused.
-    await expect(page.getByRole("heading", { name: renamed })).toBeVisible();
 
     // Another section of the same event saves right after, untouched by the
     // first save, without being told someone else changed the event.

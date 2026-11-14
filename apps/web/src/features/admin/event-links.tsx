@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 
 import type { AdminEventCalls } from "../../commands/admin-events";
 import { useFormMutation } from "../../commands/use-form-mutation";
+import type { AdminEvent } from "../../queries/admin-events";
 import { Button } from "../../ui/button";
 import { ConfirmDialog } from "../../ui/confirm-dialog";
 
 type Kind = "link" | "kiosk";
+
+type WithTokens = AdminEvent & { linkToken: string; kioskToken: string };
 
 function LinkBox({
   eventId,
@@ -26,7 +29,7 @@ function LinkBox({
   rotateWarning: string;
   token: string;
   calls: AdminEventCalls;
-  onRotated: (token: string) => void;
+  onRotated: (event: WithTokens) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -47,10 +50,7 @@ function LinkBox({
     setConfirming(false);
     setCopied(false);
     const result = await mutation.submit();
-    if (result?.ok && result.data)
-      onRotated(
-        kind === "link" ? result.data.linkToken : result.data.kioskToken
-      );
+    if (result?.ok && result.data) onRotated(result.data);
   };
 
   return (
@@ -109,11 +109,13 @@ export function EventLinks({
   eventId,
   readAccess,
   calls,
+  onSaved,
   onChanged,
 }: {
   eventId: string;
   readAccess: string;
   calls: AdminEventCalls;
+  onSaved: (event: AdminEvent) => void;
   /** A replaced link bumps the event's version: the page must load it again. */
   onChanged: () => void;
 }) {
@@ -155,8 +157,9 @@ export function EventLinks({
           rotateWarning={t`Everyone who has the old event link loses access. Share the new link with the people who should keep it.`}
           token={tokens.link}
           calls={calls}
-          onRotated={(link) => {
-            setTokens({ ...tokens, link });
+          onRotated={(event) => {
+            setTokens({ ...tokens, link: event.linkToken });
+            onSaved(event);
             onChanged();
           }}
         />
@@ -169,8 +172,9 @@ export function EventLinks({
         rotateWarning={t`Screens that use the old kiosk link stop working. Open the new link on them.`}
         token={tokens.kiosk}
         calls={calls}
-        onRotated={(kiosk) => {
-          setTokens({ ...tokens, kiosk });
+        onRotated={(event) => {
+          setTokens({ ...tokens, kiosk: event.kioskToken });
+          onSaved(event);
           onChanged();
         }}
       />

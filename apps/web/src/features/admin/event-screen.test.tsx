@@ -628,6 +628,49 @@ describe("the phases form", { tags: ["015-US2"] }, () => {
   });
 });
 
+describe("two sections saved in a row", { tags: ["015-US2"] }, () => {
+  it("sends the first save's version before the event is reloaded", async () => {
+    const user = userEvent.setup();
+    const { calls } = setup(() =>
+      Response.json(event({ name: "Con 2", version: 3 + calls.length }))
+    );
+
+    await user.type(screen.getByLabelText(/^Name/), " 2");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await screen.findByText("Saved!");
+    await user.clear(screen.getAllByLabelText("Start")[0]);
+    await user.click(screen.getByRole("button", { name: "Save phases" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].body).toMatchObject({ expectedVersion: 4 });
+  });
+
+  it("sends a replaced link's version before the event is reloaded", async () => {
+    const user = userEvent.setup();
+    const { calls } = setup(() =>
+      Response.json({
+        ...event({ version: 3 + calls.length }),
+        linkToken: "aa11",
+        kioskToken: "cc33",
+      })
+    );
+
+    await user.click(
+      await screen.findByRole("button", { name: "Replace Kiosk link" })
+    );
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Replace link",
+      })
+    );
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].body).toMatchObject({ expectedVersion: 4 });
+  });
+});
+
 describe("the danger zone", { tags: ["015-US2"] }, () => {
   it("deletes only once the event's name is typed", async () => {
     const user = userEvent.setup();
