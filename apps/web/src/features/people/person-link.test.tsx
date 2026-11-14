@@ -35,7 +35,7 @@ function fakeApi(entry: typeof person) {
   const api = { GET: get } as unknown as Parameters<
     typeof createDirectoryQuery
   >[0]["api"];
-  return { query: createDirectoryQuery({ api }), get };
+  return { query: createDirectoryQuery({ api, slug: "camp" }), get };
 }
 
 function setup({

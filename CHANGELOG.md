@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 > **Breaking change**: `SITE_PASSWORD` is gone. To keep existing events private, start the new
 > version once with it still set, then send attendees each event's link (see "Upgrading from a site
 > password" in the deployment guide). Without it, existing events become public.
+>
+> **Breaking change**: the API no longer has `/attendees`, `/guests` and `/guests/{id}`; use an
+> event's `/events/{slug}/people`.
 
 ### Added
 
@@ -30,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   from a site password" in the deployment guide.
 - **A home page that shows only what you may see**: visitors get the public events and a login form,
   never a list of names; once logged in, your own events appear too.
+
+### Removed
+
+- **The API has no site-wide list of people**: use an event's people, `/events/{slug}/people`,
+  instead of `/attendees`, `/guests` and `/guests/{id}`.
 
 ### Fixed
 

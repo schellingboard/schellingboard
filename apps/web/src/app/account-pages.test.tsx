@@ -42,8 +42,6 @@ const notification = (id: string, url: string) => ({
 });
 
 const answers = (call: FakeCall): Response | undefined => {
-  if (call.path.startsWith("/api/v1/attendees"))
-    return Response.json({ items: [], nextCursor: null });
   if (call.path === "/api/v1/me/email-settings")
     return Response.json(emailSettings);
   if (call.path === "/api/v1/meeting-availability")
@@ -72,34 +70,14 @@ const answers = (call: FakeCall): Response | undefined => {
   return undefined;
 };
 
-const bo = {
-  id: "bo",
-  name: "Bo",
-  aboutMe: null,
-  avatarUrl: null,
-  pronouns: null,
-  basedIn: null,
-  prompts: null,
-  languages: null,
-  contacts: null,
-  profileUpdatedAt: null,
-  version: 1,
-  isHost: false,
-  openToMeetings: false,
-  labels: [],
-  authProtected: true,
-};
-
 const withBo = (call: FakeCall): Response | undefined =>
   call.path === "/api/v1/me/profile"
-    ? Response.json(bo)
-    : call.path.startsWith("/api/v1/attendees")
-      ? Response.json({ items: [bo], nextCursor: null })
-      : call.path === "/api/v1/auth/reset-check"
-        ? (call.body as { token: string }).token === "t"
-          ? Response.json({ name: "Bo" })
-          : problem(403, "auth.credentialWrong")
-        : answers(call);
+    ? Response.json({ id: "bo", name: "Bo" })
+    : call.path === "/api/v1/auth/reset-check"
+      ? (call.body as { token: string }).token === "t"
+        ? Response.json({ name: "Bo" })
+        : problem(403, "auth.credentialWrong")
+      : answers(call);
 
 describe(
   "login and join links for a proxy person",

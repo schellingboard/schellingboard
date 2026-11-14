@@ -20,7 +20,7 @@ import { getImageRepositories } from "@/utils/images";
 
 import { uowFailingAt } from "../helpers/changes";
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createGuest } from "../helpers/factories";
+import { createEvent, createGuest } from "../helpers/factories";
 import { createImageFile } from "../helpers/utils";
 
 const NOBODY: Actor = { admin: false, guest: null };
@@ -102,10 +102,16 @@ afterEach(() => {
 
 describe("reading a profile", () => {
   it(
-    "shows anyone the public profile, never the email or email settings",
+    "shows the public profile, never the email or email settings",
     { tags: ["011-US1"] },
     async () => {
-      const ada = await createGuest({ name: "Ada", email: "ada@example.com" });
+      const event = await createEvent();
+      const ada = await createGuest({
+        name: "Ada",
+        email: "ada@example.com",
+        eventId: event.id,
+      });
+      const bo = await createGuest({ name: "Bo", eventId: event.id });
       await getRepositories().guests.updateProfile(
         ada.id,
         { ...PROFILE, avatarUrl: null },
@@ -113,22 +119,15 @@ describe("reading a profile", () => {
       );
 
       const profile = value(
-        await people().getProfile(NOBODY, { guestId: ada.id })
+        await people().getEventPerson(open(bo.id), {
+          eventSlug: event.slug,
+          guestId: ada.id,
+        })
       );
 
       expect(profile).toMatchObject({ id: ada.id, ...PROFILE });
       expect(JSON.stringify(profile)).not.toContain("ada@example.com");
       expect(profile).not.toHaveProperty("info");
-    }
-  );
-
-  it(
-    "answers profile.notFound for an unknown guest",
-    { tags: ["011-US4"] },
-    async () => {
-      expect(code(await people().getProfile(NOBODY, { guestId: "nope" }))).toBe(
-        "profile.notFound"
-      );
     }
   );
 });

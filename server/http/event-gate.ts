@@ -40,7 +40,6 @@ const ofGuest: Scope = async (m) => {
   const ids = new Set(await guests.listShownEventIds(m[1]));
   return (await events.list()).filter((e) => ids.has(e.id));
 };
-const allEvents: Scope = () => getRepositories().events.list();
 
 // The program is for anyone the read setting lets in; people (profiles,
 // contacts, RSVP lists, comments, who is free) are for insiders (ADR 0022).
@@ -79,19 +78,13 @@ const RULES: {
     tier: "insider",
     scope: (m) => eventBySlug(m[1]),
   },
-  { path: /^\/guests$/, tier: "insider", scope: ofQuery },
   {
     path: /^\/(?:meeting-candidates|host-clashes)$/,
     tier: "insider",
     scope: ofQuery,
   },
   {
-    path: /^\/attendees$/,
-    tier: "insider",
-    scope: allEvents,
-  },
-  {
-    path: /^\/guests\/([^/]+)(?:\/(?:activity|votes))?$/,
+    path: /^\/guests\/([^/]+)\/votes$/,
     tier: "insider",
     scope: ofGuest,
     self: true,

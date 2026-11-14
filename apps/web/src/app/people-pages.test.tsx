@@ -41,10 +41,7 @@ const everyone = [
 ];
 
 const answers = (call: FakeCall): Response | undefined => {
-  if (
-    call.path.startsWith("/api/v1/attendees") ||
-    /^\/api\/v1\/events\/[^/]+\/people\?/.test(call.path)
-  )
+  if (/^\/api\/v1\/events\/[^/]+\/people\?/.test(call.path))
     return Response.json({ items: everyone, nextCursor: null });
   if (call.path.endsWith("/activity"))
     return Response.json({ hosting: [], proposals: [] });
@@ -363,8 +360,5 @@ describe("the edit-profile page", { tags: ["011-US1"] }, () => {
       calls.find((c) => c.method === "PUT" && c.path === "/api/v1/me/profile")
         ?.body
     ).toMatchObject({ basedIn: "Oslo", expectedVersion: 2 });
-    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
-      false
-    );
   });
 });
