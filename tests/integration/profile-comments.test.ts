@@ -19,7 +19,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const { createProfileComment, deleteComment, updateComment } =
   commentApi(cookieJar);
@@ -29,8 +28,6 @@ const createComment = (
   fields: { profileId: string; body: string; parentId?: string },
   key?: string
 ) => createProfileComment({ ...fields, eventSlug }, key);
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 async function setup() {
   const event = await createEvent({ phase: "scheduling" });
@@ -46,12 +43,10 @@ function act(guestId: string): void {
 
 describe("profile comments", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     vi.mocked(sendMail).mockReset();
-    await siteAuthenticate(cookieJar);
   });
 
   it("emails the profile's owner about a new comment", async () => {
@@ -266,11 +261,9 @@ async function onlyComment(profileId: string) {
 
 describe("editing a profile comment", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("replaces the body and records when it was edited", async () => {
@@ -327,11 +320,9 @@ describe("editing a profile comment", () => {
 
 describe("deleting a profile comment", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("removes a childless comment outright", async () => {
@@ -410,11 +401,9 @@ describe("deleting a profile comment", () => {
 
 describe("threaded profile replies", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("records the parent of a reply", async () => {

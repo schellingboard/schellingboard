@@ -11,7 +11,7 @@ import { ok, type Result } from "@/server/kernel/result";
 import type { EventDeps } from "../ports";
 import { adminRequired, eventNotFound } from "./events";
 
-// Events are public to everyone past the site password.
+// The route keeps only the events the caller may read.
 export const listEvents =
   ({ repos }: EventDeps) =>
   async (): Promise<Result<Event[]>> => {

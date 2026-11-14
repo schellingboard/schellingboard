@@ -1,7 +1,7 @@
 import { Page, Route } from "@playwright/test";
 import sharp from "sharp";
 
-import { adminLogin, enterSitePassword } from "./helpers/admin";
+import { adminLogin } from "./helpers/admin";
 import { login, loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { expectImageLoaded } from "./helpers/images";
@@ -48,11 +48,8 @@ async function openEventTab(
 }
 
 test.describe("Admin UI", () => {
-  test("sends a visitor to sign in, past the site password @015-US1", async ({
-    page,
-  }) => {
+  test("sends a visitor to sign in @015-US1", async ({ page }) => {
     await page.goto("/admin");
-    await enterSitePassword(page);
     await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
     await expect(page).toHaveURL(/\/auth\/login\?redirect=%2Fadmin$/);
   });
@@ -129,7 +126,6 @@ test.describe("Admin UI", () => {
     page,
   }) => {
     await page.goto("/admin/users");
-    await enterSitePassword(page);
     for (const path of ["/admin/users", "/admin/locations", "/admin/events"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
@@ -139,7 +135,6 @@ test.describe("Admin UI", () => {
 
   test("rejects a wrong admin password @015-US1", async ({ page }) => {
     await page.goto("/admin");
-    await enterSitePassword(page);
     await page.getByLabel("Email or username").fill("site-admin");
     const password = page.getByLabel("Password or emailed code");
     const submit = page.getByRole("button", { name: "Log in" });

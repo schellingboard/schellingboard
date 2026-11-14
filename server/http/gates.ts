@@ -1,19 +1,11 @@
 import { parse } from "hono/utils/cookie";
 
-import {
-  AUTH_COOKIE_NAME,
-  GUEST_COOKIE_NAME,
-  isAuthCookieValid,
-  isPasswordProtectionEnabled,
-} from "@/utils/auth";
+import { GUEST_COOKIE_NAME } from "@/utils/auth";
 
 import type { Problem } from "./problem";
 
 const cookieOf = (req: Request, name: string) =>
   parse(req.headers.get("cookie") ?? "", name)[name];
-
-export const hasSiteCookie = (req: Request) =>
-  isAuthCookieValid(cookieOf(req, AUTH_COOKIE_NAME));
 
 // `SameSite=Lax` alone does not cover a cross-site top-level GET, which still
 // carries the cookie without an `Origin` header; `Sec-Fetch-Site` closes that
@@ -38,22 +30,9 @@ export function adminApiRefusal(
   return null;
 }
 
-// The site password route and the version open before the cookie exists.
-export async function siteApiRefusal(
-  req: Request,
-  proxySignedIn = false
-): Promise<Problem | null> {
+export function authApiRefusal(req: Request): Problem | null {
   const { pathname } = new URL(req.url);
   if (pathname.startsWith("/api/v1/auth/") && !isTrustedOrigin(req))
     return { status: 403, code: "request.crossSite" };
-  const open =
-    pathname === "/api/v1/auth/site" || pathname === "/api/v1/health";
-  if (
-    !open &&
-    !proxySignedIn &&
-    isPasswordProtectionEnabled() &&
-    !(await hasSiteCookie(req))
-  )
-    return { status: 401, code: "site.unauthenticated" };
   return null;
 }

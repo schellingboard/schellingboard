@@ -41,12 +41,10 @@ build enforces today are in [Architecture rules](architecture-rules.md).
 
    ```bash
    DATABASE_URL=file:./data.db
-   SITE_PASSWORD=your-password
-   AUTH_SECRET=<generated via openssl rand -base64 32>
    ```
 
-   See [Environment variables](#environment-variables) below for all options. Without `AUTH_SECRET`,
-   nobody can sign in, the seeded site admin included.
+   See [Environment variables](#environment-variables) below for all options. Omitting this file
+   uses sensible defaults.
 
 3. (Optional) Seed the database with test data:
 
@@ -69,8 +67,7 @@ build enforces today are in [Architecture rules](architecture-rules.md).
 
    Open [http://localhost:3000](http://localhost:3000) in your browser. That is the Vite dev server
    for the SPA; it proxies the API to the server, which runs on the next port (3001). When it is
-   ready, it prints the test credentials: the site password, the seeded site admin and guests, and
-   Mailpit.
+   ready, it prints the test credentials: the seeded site admin and guests, and Mailpit.
 
 ## Development commands
 
@@ -98,7 +95,7 @@ days), the global pools of users and locations, event↔guest and event↔locati
 moderation of proposals, sessions, and RSVPs, and site settings (title, description, and the
 optional venue map). It is for site admins, who sign in at `/admin`; `make dev-db-seed` seeds one
 (username `site-admin`, password `schelling`), and `make bootstrap-link` prints a link that makes
-another. It has its own layout, and the sign-in asks for `SITE_PASSWORD` first when one is set.
+another. It has its own layout.
 
 ## Dev fake clock
 
@@ -114,13 +111,7 @@ See
 [Configuration](https://docs.schellingboard.org/self-hosting/configuration/#environment-variables)
 for the full list and descriptions.
 
-For local development, `DATABASE_URL` defaults to `file:./data.db`. `AUTH_SECRET` signs every
-sign-in cookie (site password, site admins, verified events, join links, protected names), so set it
-before signing in; generate one with:
-
-```bash
-openssl rand -base64 32
-```
+For local development, `DATABASE_URL` defaults to `file:./data.db`.
 
 A new variable a self-hoster can set has to reach three files: the reference table above,
 `docker-compose.yml` (which forwards it into the container) and `.env.docker.example` (where they

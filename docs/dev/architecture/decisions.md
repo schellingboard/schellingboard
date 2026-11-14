@@ -37,8 +37,8 @@ anyone can pick a name, and some events will want everyone verified.
 **Decision.** Each login session has an assurance level, _claimed_ or _verified_. An event's
 identity mode sets the minimum and a guest can raise theirs by protecting their name. Verification
 is passwordless first (personal join link, emailed code) with a password as one more option. Roles
-are data: the site-admin role on a guest. There is no shared admin password; the site password still
-gates the whole site until the read setting replaces it ([not-built.md](not-built.md)).
+are data: the site-admin role on a guest. There is no shared admin password or site password; each
+event's read setting decides who reads it.
 
 **Alternatives.** Verified only (friction for events with no emails). Protection as the only
 mechanism (no way for an organizer to require it).

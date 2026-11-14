@@ -23,8 +23,6 @@ import {
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 const SETTINGS: Omit<EventMeetingsInput, "id" | "expectedVersion"> = {
   meetingsEnabled: true,
   maxOpenMeetingRequests: "5",
@@ -35,7 +33,6 @@ describe("admin meetings settings", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -162,7 +159,6 @@ describe("admin meeting points", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
   afterEach(() => vi.unstubAllEnvs());

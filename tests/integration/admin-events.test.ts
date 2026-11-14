@@ -32,8 +32,6 @@ import {
   createSession,
 } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 const VALID_EVENT_INPUT = {
   name: "Test Event",
   description: "A description",
@@ -50,7 +48,6 @@ describe("events repo", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 
@@ -258,7 +255,6 @@ describe("event actions", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 

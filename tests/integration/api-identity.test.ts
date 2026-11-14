@@ -19,8 +19,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 function choose(guestId: string | null, cookie?: string, key?: string) {
   return PUT(
     new Request("http://test/api/v1/me/identity", {
@@ -45,7 +43,6 @@ async function protect(guestId: string) {
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 

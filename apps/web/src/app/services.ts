@@ -4,7 +4,6 @@ import {
   createReplicaPersistence,
   type ReplicaPersistence,
 } from "../replica/persistence";
-import { sendToSiteLoginWhenGated } from "./site-gate";
 
 /** What the screens reach the outside world through, so tests can fake it. */
 export type AppServices = {
@@ -15,7 +14,6 @@ export type AppServices = {
 
 export function defaultServices(): AppServices {
   const api = createApiClient({ baseUrl: window.location.origin });
-  sendToSiteLoginWhenGated(api);
   return {
     api,
     persistence: createReplicaPersistence(),

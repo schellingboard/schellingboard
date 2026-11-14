@@ -16,7 +16,7 @@ import path from "path";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
 
-import { type Env, SITE_PASSWORD } from "./env";
+import type { Env } from "./env";
 import { type Shot, shots } from "./shots";
 
 const repoRoot = path.join(
@@ -92,8 +92,6 @@ async function main() {
     DATABASE_URL: `file:${path.join(work, "screenshots.db")}`,
     SB_UPLOADS_DIR: path.join(work, "uploads") + "/",
     SITE_URL: baseURL,
-    SITE_PASSWORD,
-    AUTH_SECRET: "screenshots-only-not-a-secret-0123456789",
     SB_ENABLE_DEV_TOOLS: "1",
     REMINDER_DISPATCH_INTERVAL_MS: "0",
     SEED_PROFILE: "large",
@@ -155,9 +153,9 @@ async function main() {
       run("scripts/seed/seed-database.ts");
       build();
       server = spawnServer();
-      await waitFor(`${baseURL}/login`, server);
+      await waitFor(`${baseURL}/api/health`, server);
     }
-    console.log(`Server ready at ${baseURL} (site password: ${SITE_PASSWORD})`);
+    console.log(`Server ready at ${baseURL}`);
 
     if (serveOnly) {
       await new Promise(() => {});

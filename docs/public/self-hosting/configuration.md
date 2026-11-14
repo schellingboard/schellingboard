@@ -6,16 +6,14 @@ type: reference
 
 # Configuration
 
-SchellingBoard is configured entirely through environment variables. Only `AUTH_SECRET` is required;
-everything else has a sensible default or switches a feature off when unset. New variables are
-prefixed `SB_`; the older ones keep their names.
+SchellingBoard is configured entirely through environment variables. Everything has a sensible
+default or switches a feature off when unset. New variables are prefixed `SB_`; the older ones keep
+their names.
 
 ## Environment variables
 
 | Variable                        | Required | Description                                                                                                                                                                                       |
 | ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_PASSWORD`                 | No       | Password gate for the whole site (leave unset to disable)                                                                                                                                         |
-| `AUTH_SECRET`                   | Yes      | Signs the site login cookie and name-protection links. Random, min 32 chars. Changing it logs out the site gate, not attendees                                                                    |
 | `DATABASE_URL`                  | No       | SQLite path (default: `file:./data.db`, `file:/data/data.db` in Docker)                                                                                                                           |
 | `SB_UPLOADS_DIR`                | No       | Dir for admin-uploaded files (default: `./uploads`, `/data/uploads` in Docker)                                                                                                                    |
 | `SB_TRUSTED_PROXIES`            | No       | How many reverse proxies stand in front of the app, e.g. `1` (default: `0`). See [Behind a reverse proxy](#behind-a-reverse-proxy)                                                                |

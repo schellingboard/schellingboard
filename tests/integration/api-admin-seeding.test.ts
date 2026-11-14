@@ -14,7 +14,6 @@ import { createAdminAuthCookie } from "../helpers/admin-cookie";
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest, createSession } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const HANDLERS = { POST, PUT } as const;
 
 let admin = "";
@@ -39,7 +38,6 @@ function call(
 beforeAll(() => setupTestDb());
 beforeEach(async () => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   const c = await createAdminAuthCookie();
   admin = `${c.name}=${c.value}`;
 });

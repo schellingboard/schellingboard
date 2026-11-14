@@ -24,9 +24,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 import { saveProfile } from "../helpers/profile-api";
-import { siteAuthenticate } from "../helpers/site-auth";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 async function protectGuest(guestId: string): Promise<void> {
   await getRepositories().guests.setAuthProtection(guestId, {
@@ -49,11 +46,9 @@ function v1(method: string, path: string, cookie?: string): Request {
 describe("write enforcement for protected guests", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());

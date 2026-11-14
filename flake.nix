@@ -38,7 +38,7 @@
       package = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
       # Boots a machine with the service on and checks that it serves, made
-      # its secret and database, and logged the first admin's link.
+      # its database, and logged the first admin's link.
       nixos = pkgs.testers.runNixOSTest {
         name = "schellingboard";
         nodes.machine = {
@@ -54,15 +54,8 @@
           machine.wait_for_open_port(3000)
           machine.succeed("curl -fsS http://localhost:3000/api/health | grep -q ok")
           machine.succeed("curl -fsS http://localhost:3000/ | grep -qi '<html'")
-          machine.succeed("test -s /var/lib/schellingboard/auth-secret")
           machine.succeed("test -s /var/lib/schellingboard/data.db")
           machine.wait_until_succeeds("journalctl -u schellingboard | grep -qi admin")
-
-          # The secret survives a restart, so sign-ins do too.
-          before = machine.succeed("cat /var/lib/schellingboard/auth-secret")
-          machine.systemctl("restart schellingboard.service")
-          machine.wait_for_open_port(3000)
-          assert before == machine.succeed("cat /var/lib/schellingboard/auth-secret")
         '';
       };
     });

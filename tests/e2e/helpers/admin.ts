@@ -1,29 +1,17 @@
 import { expect, Page } from "@playwright/test";
 
-import { login } from "./auth";
-
 // The seeded site admin (scripts/seed/data/guests.ts).
 const ADMIN_USERNAME = "site-admin";
 const ADMIN_PASSWORD = "schelling";
 
-/** Enters the site password on the page /admin sent a new visitor to. */
-export async function enterSitePassword(page: Page) {
-  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
-  await login(page);
-}
-
 /**
- * Opens /admin as the seeded site admin, signing in on the way, past the site
- * password if the browser has not entered it yet. Ends on the events list.
+ * Opens /admin as the seeded site admin, signing in on the way. Ends on the
+ * events list.
  */
 export async function adminLogin(page: Page) {
   await page.goto("/admin");
   const identifier = page.getByLabel("Email or username");
-  const sitePassword = page.getByLabel("Password", { exact: true });
   const events = page.getByRole("heading", { name: "Events" });
-  await expect(identifier.or(sitePassword).or(events)).toBeVisible();
-  if (await sitePassword.isVisible()) await login(page);
-
   await expect(identifier.or(events)).toBeVisible();
   if (await identifier.isVisible()) {
     const submit = page.getByRole("button", { name: "Log in" });

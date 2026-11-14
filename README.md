@@ -39,8 +39,8 @@ put them on a shared schedule.
 - **Kiosk mode** — the live schedule on screens at the venue
 - **Made for phones** — installable, with email and push notifications
 - **Multilingual** — attendees pick their language, or it follows their browser
-- **Flexible sign-in** — an optional site password, personal join links, or single sign-on through a
-  proxy
+- **Flexible access** — public events, private ones behind a secret link, personal join links, or
+  single sign-on through a proxy
 
 …and much more: see the [documentation](https://docs.schellingboard.org).
 

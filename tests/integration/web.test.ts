@@ -15,12 +15,9 @@ import {
 import { getRepositories } from "@/db/container";
 import { withForwardedProto } from "@/server/http/forwarded";
 import { web } from "@/server/http/web";
-import { createAuthCookie } from "@/utils/auth";
 
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { throughWeb } from "../helpers/through-web";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef"; // 32 chars
 
 const dist = vi.hoisted(() => ({ dir: "" }));
 vi.mock("@/utils/spa-files", async (original) => ({
@@ -40,33 +37,16 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("SITE_PASSWORD", "site-pw");
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 
 const isShell = async (res: Response) =>
   res.status === 200 && (await res.text()).includes("shell");
 
-describe("web: /media auth", () => {
-  it("forwards a request carrying the site cookie", async () => {
-    const site = await createAuthCookie();
-    const res = await throughWeb("/media/avatars/abc.webp", {}, [site]);
-    expect(res.status).toBe(404);
-  });
-
-  it("answers 401 rather than redirecting an unauthenticated image request", async () => {
-    const res = await throughWeb("/media/site/map.webp");
-    expect(res.status).toBe(401);
-    expect(res.headers.get("location")).toBeNull();
-  });
-});
-
 describe("web: pages are the SPA's", () => {
-  it("serves the shell for a page path, keeping the query, once logged in", async () => {
-    const cookie = await createAuthCookie();
-    for (const p of ["/", "/conf/proposals?viewProposal=p1"]) {
-      const res = await throughWeb(p, {}, [cookie]);
+  it("serves the shell for a page path to everyone, keeping the query", async () => {
+    for (const p of ["/", "/conf/proposals?viewProposal=p1", "/conf?x=1"]) {
+      const res = await throughWeb(p);
       expect(await isShell(res), p).toBe(true);
       expect(res.headers.get("location"), p).toBeNull();
     }
@@ -74,59 +54,36 @@ describe("web: pages are the SPA's", () => {
 
   it("sends developers to the Vite server instead of a stale build", async () => {
     vi.stubEnv("SB_DEV_SPA_ORIGIN", "http://localhost:3000");
-    const cookie = await createAuthCookie();
-    const res = await throughWeb("/conf", {}, [cookie]);
+    const res = await throughWeb("/conf");
     expect(res.status).toBe(404);
     expect(await res.text()).toContain("http://localhost:3000");
     expect((await throughWeb("/_spa/assets/app.js")).status).toBe(404);
   });
 
   it("answers HEAD for a page like GET", async () => {
-    const res = await throughWeb("/conf", { method: "HEAD" }, [
-      await createAuthCookie(),
-    ]);
+    const res = await throughWeb("/conf", { method: "HEAD" });
     expect(res.status).toBe(200);
   });
 
-  it("asks for the site password before the shell, and returns to the same page", async () => {
-    const res = await throughWeb("/conf?x=1");
-    expect(res.status).toBe(307);
-    const location = new URL(res.headers.get("location")!);
-    expect(location.pathname).toBe("/login");
-    expect(location.searchParams.get("redirect")).toBe("/conf?x=1");
+  it("has no site password route", async () => {
+    expect((await throughWeb("/api/v1/auth/site")).status).toBe(404);
   });
 
-  it("serves the shell for the admin paths and the site password screen without the cookie", async () => {
-    for (const p of ["/admin/events", "/login?redirect=%2Fconf"])
-      expect(await isShell(await throughWeb(p)), p).toBe(true);
-  });
-
-  it("serves the shell to everyone when no site password is set", async () => {
-    vi.unstubAllEnvs();
-    vi.stubEnv("SITE_PASSWORD", "");
-    expect(await isShell(await throughWeb("/conf"))).toBe(true);
-  });
-
-  it("lets a visitor without the cookie reach the site password route and the health routes", async () => {
+  it("lets a visitor reach the health routes", async () => {
     for (const p of ["/api/v1/health", "/api/health"])
       expect((await throughWeb(p)).status, p).toBe(200);
-    expect((await throughWeb("/api/v1/auth/site")).status).not.toBe(401);
   });
 
   it("answers an unknown /api path with problem details, not the shell", async () => {
-    const cookie = await createAuthCookie();
-    const res = await throughWeb("/api/nothing", {}, [cookie]);
+    const res = await throughWeb("/api/nothing");
     expect(res.status).toBe(404);
   });
 
   it("keeps crafted paths on this origin", async () => {
-    const cookie = await createAuthCookie();
     for (const p of ["//evil.com", "/\\evil.com", "/%2f%2fevil.com"]) {
-      expect(await isShell(await throughWeb(p, {}, [cookie])), p).toBe(true);
       const res = await throughWeb(p);
-      const location = new URL(res.headers.get("location")!, "http://test");
-      expect(location.origin, p).toBe("http://test");
-      expect(location.pathname, p).toBe("/login");
+      expect(await isShell(res), p).toBe(true);
+      expect(res.headers.get("location"), p).toBeNull();
     }
   });
 
@@ -144,7 +101,7 @@ describe("web: pages are the SPA's", () => {
 
 // Installing the app and delivering push both fetch these without our cookie.
 describe("web: public files", () => {
-  it("serves the icons, service worker and room photos without the site cookie", async () => {
+  it("serves the icons, service worker and room photos", async () => {
     for (const p of [
       "/favicon.ico",
       "/icon.svg",
@@ -165,9 +122,9 @@ describe("web: public files", () => {
     expect((await throughWeb("/_spa/index.html")).status).toBe(404);
   });
 
-  it("gates a path merely ending in an image extension", async () => {
+  it("answers a path merely ending in an image extension with the shell", async () => {
     for (const p of ["/secret.png", "/guests/leak.webp"])
-      expect((await throughWeb(p)).status, p).toBe(307);
+      expect(await isShell(await throughWeb(p)), p).toBe(true);
   });
 });
 
@@ -181,8 +138,7 @@ describe("web: page title", () => {
       path.join(dist.dir, "index.html"),
       "<html><head><title>SchellingBoard</title></head><body>shell</body></html>"
     );
-    const site = await createAuthCookie();
-    const html = await (await throughWeb("/", {}, [site])).text();
+    const html = await (await throughWeb("/")).text();
     expect(html).toContain("<title>Rationality Camp</title>");
   });
 });
@@ -224,36 +180,13 @@ describe("web: manifest", () => {
   });
 });
 
-describe("web: DELETE /api/v1/auth/site", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("opens without the site cookie, so a visitor can always leave", async () => {
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-
-    const res = await throughWeb("/api/v1/auth/site", { method: "DELETE" });
-
-    expect(res.status).toBe(204);
-  });
-
-  it("refuses a cross-site request", async () => {
-    const res = await throughWeb("/api/v1/auth/site", {
-      method: "DELETE",
-      headers: { origin: "https://evil.example" },
-    });
-
-    expect(res.status).toBe(403);
-  });
-});
-
 describe("web: behind a TLS-ending proxy", () => {
-  const signIn = async (forwarded: boolean) => {
+  const signIn = (forwarded: boolean) => {
     const req = new Request("http://test/api/v1/auth/login", {
       method: "POST",
       headers: {
         origin: "https://test",
         "x-forwarded-proto": "https",
-        cookie: `site-auth=${(await createAuthCookie()).value}`,
       },
     });
     return web.fetch(forwarded ? withForwardedProto(req) : req);

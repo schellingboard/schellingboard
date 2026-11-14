@@ -19,7 +19,6 @@ const repoRoot = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "../.."
 );
-const SITE_PASSWORD = "load-test";
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 // Attendees arrive at about 20 a second, as when an event opens, not all at once.
 const ARRIVAL_MS = 50;
@@ -123,8 +122,8 @@ function eventSlugs(dbPath: string) {
   }
 }
 
-async function assetPaths(base: string, cookie: string) {
-  const html = await (await fetch(base + "/", { headers: { cookie } })).text();
+async function assetPaths(base: string) {
+  const html = await (await fetch(base + "/")).text();
   return [...html.matchAll(/(?:src|href)="(\/_spa\/[^"]+)"/g)].map((m) => m[1]);
 }
 
@@ -176,8 +175,6 @@ async function run(options: Options) {
     DATABASE_URL: `file:${dbPath}`,
     SB_UPLOADS_DIR: path.join(work, "uploads") + "/",
     SITE_URL: base,
-    SITE_PASSWORD,
-    AUTH_SECRET: "load-test-only-not-a-secret-0123456789",
     REMINDER_DISPATCH_INTERVAL_MS: "0",
     SEED_PROFILE: "large",
     SEED_BULK_GUESTS: String(Math.max(360, options.users)),
@@ -234,26 +231,13 @@ async function run(options: Options) {
         if (line && !line.includes("SMTP is not configured"))
           console.error(`server: ${line}`);
     });
-    await waitFor(`${base}/login`, server);
-
-    const login = await fetch(`${base}/api/v1/auth/site`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password: SITE_PASSWORD }),
-    });
-    const siteCookie = /site-auth=([^;]+)/.exec(
-      login.headers.get("set-cookie") ?? ""
-    )?.[1];
-    if (!siteCookie) throw new Error("Could not enter the site.");
+    await waitFor(`${base}/api/health`, server);
 
     const events = eventSlugs(dbPath);
     const sessions = openSessions(dbPath, options.users);
-    const assets = await assetPaths(base, `site-auth=${siteCookie}`);
+    const assets = await assetPaths(base);
     const baselineRes = await fetch(
-      `${base}/api/v1/events/${events.gamma.slug}/snapshot`,
-      {
-        headers: { cookie: `site-auth=${siteCookie}` },
-      }
+      `${base}/api/v1/events/${events.gamma.slug}/snapshot`
     );
     const baseline = ((await baselineRes.json()) as SnapshotJson).counts;
 
@@ -263,7 +247,6 @@ async function run(options: Options) {
     const stopping = new Promise<void>((resolve) => (stop = resolve));
     const site: Site = {
       base,
-      siteCookie,
       ...events,
       rec,
       rand: Math.random,
@@ -276,7 +259,6 @@ async function run(options: Options) {
     console.log(
       `${options.users} attendees for ${options.durationMs / 1000}s at ${base}`
     );
-    console.log(`Site password: ${SITE_PASSWORD}`);
 
     const started = performance.now();
     const ramp = Math.min(options.users * ARRIVAL_MS, options.durationMs / 4);
@@ -294,10 +276,7 @@ async function run(options: Options) {
     const elapsed = (performance.now() - started) / 1000;
 
     const finalRes = await fetch(
-      `${base}/api/v1/events/${events.gamma.slug}/snapshot`,
-      {
-        headers: { cookie: `site-auth=${siteCookie}` },
-      }
+      `${base}/api/v1/events/${events.gamma.slug}/snapshot`
     );
     const final = ((await finalRes.json()) as SnapshotJson).counts;
     const summary = rec.summary();

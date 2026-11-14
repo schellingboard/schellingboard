@@ -1036,14 +1036,6 @@ msgstr "Accepted meetings"
 msgid "Accepted meetings by day and hour"
 msgstr "Accepted meetings by day and hour"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Required"
-msgstr "Access Required"
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Site"
-msgstr "Access Site"
-
 #: src/features/sign-in/account-security.tsx
 msgid "Account security"
 msgstr "Account security"
@@ -3047,10 +3039,6 @@ msgstr "Enter a clear, descriptive title"
 msgid "Enter a whole number between {MIN_ATTENDEE_COUNT} and {MAX_ATTENDEE_COUNT}"
 msgstr "Enter a whole number between {MIN_ATTENDEE_COUNT} and {MAX_ATTENDEE_COUNT}"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Enter password"
-msgstr "Enter password"
-
 #: src/features/sign-in/account-security.tsx
 msgid "Enter your current password and choose a new one."
 msgstr "Enter your current password and choose a new one."
@@ -5037,10 +5025,6 @@ msgstr "Participants: only signed-in members"
 msgid "Participation funnel"
 msgstr "Participation funnel"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Password"
-msgstr "Password"
-
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "Password (at least 8 characters)"
 msgstr "Password (at least 8 characters)"
@@ -5164,10 +5148,6 @@ msgstr "Picky or generous voters?"
 msgctxt "Location colour"
 msgid "Pink"
 msgstr "Pink"
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Please enter the password to access this site"
-msgstr "Please enter the password to access this site"
 
 #: src/commands/mutation.ts
 msgid "Please fix the highlighted fields."

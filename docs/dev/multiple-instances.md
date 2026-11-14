@@ -22,7 +22,6 @@ Clone A in `~/src/sb-a` keeps the defaults:
 ```bash
 # .env.dev.local
 DATABASE_URL=file:./data.db
-AUTH_SECRET=<openssl rand -base64 32>
 PORT=3000
 SITE_URL=http://localhost:3000
 COMPOSE_PROJECT_NAME=sb-a
@@ -44,7 +43,6 @@ Clone B in `~/src/sb-b` shifts every port by one:
 ```bash
 # .env.dev.local
 DATABASE_URL=file:./data.db
-AUTH_SECRET=<openssl rand -base64 32>
 PORT=3001
 SITE_URL=http://localhost:3001
 COMPOSE_PROJECT_NAME=sb-b

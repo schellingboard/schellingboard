@@ -1,5 +1,4 @@
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 
@@ -30,7 +29,6 @@ test("a new site admin without an email sets a password from a copied link and u
   const context = await browser.newContext();
   const visitor = await context.newPage();
   await visitor.goto(link);
-  await login(visitor);
   await visitor
     .getByLabel("New password (at least 8 characters)")
     .fill(password);

@@ -39,8 +39,6 @@ import { runJobs } from "../helpers/jobs";
 import type { SessionParams } from "../helpers/session-form";
 import { addSession as POST } from "../helpers/session-form";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 async function protectGuest(guestId: string): Promise<void> {
   await getRepositories().guests.setAuthProtection(guestId, {
     authProtected: true,
@@ -107,7 +105,6 @@ describe("session form: add session", () => {
   beforeEach(() => {
     resetTestDb();
     vi.mocked(sendMail).mockReset();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 

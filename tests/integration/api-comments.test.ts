@@ -24,8 +24,6 @@ import {
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 function request(
   method: string,
   path: string,
@@ -58,7 +56,6 @@ beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
   vi.mocked(sendMail).mockReset();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   vi.stubEnv("SITE_URL", "https://site.example");
 });
 afterEach(() => vi.unstubAllEnvs());
