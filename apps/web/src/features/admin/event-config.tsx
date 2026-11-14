@@ -5,7 +5,7 @@ import {
   utcToZonedInput,
   zonedInputToInstant,
 } from "@schellingboard/domain/admin-datetime";
-import type { IdentityMode } from "@schellingboard/domain/event";
+import type { IdentityMode, ReadAccess } from "@schellingboard/domain/event";
 import { isEventIconName } from "@schellingboard/domain/event-icons";
 import {
   BREAK_PLACEMENTS,
@@ -39,9 +39,18 @@ import {
   defaultProposalHelp,
   proposalHelpOf,
 } from "../proposals/default-proposal-help";
+import {
+  type Access,
+  changeEffects,
+  entryText,
+  peopleText,
+  programText,
+  readAccessOptions,
+} from "./access-text";
 import { ConfirmByTyping } from "./confirm-by-typing";
 import { EventDaysManager } from "./event-days";
 import { EventIconPicker } from "./event-icon-picker";
+import { EventLinks } from "./event-links";
 import { EventMeetingsForm } from "./event-meetings";
 import { EventMomentsManager } from "./event-moments";
 import { identityModeHint, identityModeOptions } from "./identity-mode-options";
@@ -85,10 +94,36 @@ const detailsOf = (event: AdminEvent) => ({
   rsvpCapacityHardLimit: event.rsvpCapacityHardLimit,
   identityMode: event.identityMode,
   proxyJoins: event.proxyJoins,
+  readAccess: event.readAccess,
   icon: event.icon && isEventIconName(event.icon) ? event.icon : "",
 });
 
 type Details = ReturnType<typeof detailsOf>;
+
+function AccessSummary({ saved, next }: { saved: Access; next: Access }) {
+  const effects = changeEffects(saved, next);
+  return (
+    <div className="space-y-2 text-sm text-fg-subtle">
+      <ul className="list-disc pl-5">
+        <li>{programText(next.readAccess)}</li>
+        <li>{peopleText(next)}</li>
+        <li>{entryText(next.identityMode)}</li>
+      </ul>
+      {effects.length > 0 && (
+        <div role="note" className="rounded-md bg-warning-tint p-3 text-fg">
+          <p className="font-medium">
+            <Trans>When you save:</Trans>
+          </p>
+          <ul className="list-disc pl-5">
+            {effects.map((effect) => (
+              <li key={effect}>{effect}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const sameEdges = (a: SlotBreak, b: SlotBreak) => {
   const [x, y] = [breakEdges(a), breakEdges(b)];
@@ -163,6 +198,7 @@ function DetailsForm({
       "slotIncrementMinutes",
       "icon",
       "identityMode",
+      "readAccess",
     ],
     onSaved: () => markSaved(form),
     onChanged,
@@ -296,13 +332,35 @@ function DetailsForm({
         </p>
       )}
       <SelectField
+        label={t`Who can read`}
+        name="readAccess"
+        value={form.readAccess}
+        onChange={(v) => {
+          const readAccess = v as ReadAccess;
+          setField("readAccess")(readAccess);
+          if (readAccess === "participants")
+            setField("identityMode")("verified");
+        }}
+        options={readAccessOptions()}
+        error={fields.readAccess}
+      />
+      <SelectField
         label={t`Identity`}
         name="identityMode"
         value={form.identityMode}
         onChange={(v) => setField("identityMode")(v as IdentityMode)}
-        options={identityModeOptions()}
+        options={identityModeOptions().filter(
+          (o) => !(form.readAccess === "participants" && o.value === "open")
+        )}
         hint={identityModeHint()}
         error={fields.identityMode}
+      />
+      <AccessSummary
+        saved={{
+          readAccess: event.readAccess,
+          identityMode: event.identityMode,
+        }}
+        next={{ readAccess: form.readAccess, identityMode: form.identityMode }}
       />
       <CheckboxField
         label={t`Enforce session capacity as a hard limit — reject RSVPs once a session is full (capacity 0 means unlimited)`}
@@ -515,6 +573,12 @@ export function EventConfigTab({
           event={event}
           days={days}
           sessions={sessions}
+          calls={calls}
+          onChanged={onChanged}
+        />
+        <EventLinks
+          eventId={event.id}
+          readAccess={event.readAccess}
           calls={calls}
           onChanged={onChanged}
         />

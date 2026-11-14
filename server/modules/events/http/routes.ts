@@ -12,6 +12,7 @@ import {
   momentBodySchema,
   momentCreateBodySchema,
   momentViewSchema,
+  rotateLinkBodySchema,
 } from "@schellingboard/contracts/event";
 import { z } from "zod";
 
@@ -115,6 +116,23 @@ const updatePhases = createRoute({
   responses: {
     200: json(adminEventViewSchema, "The updated event"),
     ...versionConflictResponse(adminEventViewSchema),
+    ...problemDefault,
+  },
+});
+
+const rotateLink = createRoute({
+  method: "post",
+  path: "/admin/events/{id}/rotate-link",
+  tags,
+  description:
+    "Replaces the event link or the kiosk link with a new secret. Everyone holding the old one loses access.",
+  request: {
+    headers: idempotencyHeaders,
+    params: idParam,
+    body: body(rotateLinkBodySchema),
+  },
+  responses: {
+    200: json(adminEventViewSchema, "The event with its new link"),
     ...problemDefault,
   },
 });
@@ -281,6 +299,16 @@ export function addAdminEventRoutes(app: App, events: () => EventUseCases) {
       c.var.now
     );
     if (!result.ok) return problem(result.error, toAdminEventView);
+    return c.json(toAdminEventView(result.value), 200);
+  });
+
+  app.openapi(rotateLink, async (c) => {
+    const result = await events().rotateEventLink(
+      c.var.actor,
+      { ...c.req.valid("param"), ...c.req.valid("json") },
+      c.var.now
+    );
+    if (!result.ok) return problem(result.error);
     return c.json(toAdminEventView(result.value), 200);
   });
 

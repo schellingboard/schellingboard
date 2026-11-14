@@ -1296,8 +1296,24 @@ msgstr ""
 msgid "Anyone can currently act under your name. Protect it so switching to your name requires your password."
 msgstr ""
 
+#: src/features/admin/access-text.ts
+msgid "Anyone can see the schedule, sessions and proposals."
+msgstr ""
+
 #: src/features/admin/proxy-sign-in-card.tsx
 msgid "Anyone who reaches the app without the proxy can send the header and become any person. Set a secret or proxy addresses, unless no other path to the app exists."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Anyone will be able to act as any member by picking a name."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Anyone will be able to see the schedule."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Anyone with the event link will be able to see the event."
 msgstr ""
 
 #: src/features/settings/settings-screen.tsx
@@ -1705,6 +1721,7 @@ msgstr ""
 #: src/features/admin/confirm-by-typing.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
+#: src/features/admin/event-links.tsx
 #: src/features/admin/event-meetings.tsx
 #: src/features/admin/event-moments.tsx
 #: src/features/admin/event-proposals.tsx
@@ -2170,8 +2187,13 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
+#: src/features/admin/event-links.tsx
 #: src/features/admin/join-links.tsx
 msgid "Copy"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Copy {title}"
 msgstr ""
 
 #: src/ui/markdown.tsx
@@ -2303,6 +2325,10 @@ msgstr ""
 
 #: src/app/admin-pages.tsx
 msgid "Could not load the labels."
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Could not load the links."
 msgstr ""
 
 #: src/app/admin-pages.tsx
@@ -3066,6 +3092,10 @@ msgstr ""
 msgid "Event details"
 msgstr ""
 
+#: src/features/admin/event-links.tsx
+msgid "Event link"
+msgstr ""
+
 #: src/app/event-page.tsx
 msgid "Event not found"
 msgstr ""
@@ -3098,8 +3128,28 @@ msgstr ""
 msgid "Every proposal is in the Proposals table."
 msgstr ""
 
+#: src/features/admin/access-text.ts
+msgid "Everyone can see the attendees and their profiles, because anyone can pick a name."
+msgstr ""
+
 #: src/features/proposals/default-proposal-help.ts
 msgid "Everyone then votes on the proposals, and the most wanted ones go on the schedule."
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Everyone who has the old event link loses access. Share the new link with the people who should keep it."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Everyone who is not a signed-in member loses access, event link holders included."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Everyone will have to prove who they are."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Everyone without the event link loses access."
 msgstr ""
 
 #: src/features/settings/settings-screen.tsx
@@ -3254,6 +3304,10 @@ msgstr ""
 
 #: src/features/settings/settings-screen.tsx
 msgid "Following the system means the site is dark whenever your phone or laptop is."
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "For a screen at the venue: it shows the schedule only, no people."
 msgstr ""
 
 #: src/features/admin/stats-figures.tsx
@@ -3808,6 +3862,10 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
+#: src/features/admin/event-links.tsx
+msgid "Kiosk link"
+msgstr ""
+
 #: src/features/people/label-menu.tsx
 #: src/features/people/profile-form.tsx
 msgid "Label"
@@ -3905,10 +3963,19 @@ msgctxt "Location colour"
 msgid "Lime"
 msgstr ""
 
+#: src/features/admin/event-links.tsx
 #: src/features/admin/join-links.tsx
 #: src/features/admin/password-link-dialog.tsx
 #: src/ui/copy-link-button.tsx
 msgid "Link copied"
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Link: only people with the event link"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Links"
 msgstr ""
 
 #: src/features/proposals/proposal-form.tsx
@@ -4781,6 +4848,22 @@ msgstr ""
 msgid "Only people who marked this time free are listed. Nobody is told you looked."
 msgstr ""
 
+#: src/features/admin/access-text.ts
+msgid "Only people who opened the event link can see the attendees and their profiles."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Only people who opened the event link can see the schedule, sessions and proposals."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Only signed-in members can see the attendees and their profiles."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "Only signed-in members can see the schedule, sessions and proposals."
+msgstr ""
+
 #: src/commands/failure-message.ts
 msgid "Only the author can change a comment."
 msgstr ""
@@ -4946,6 +5029,10 @@ msgstr ""
 msgid "Parallel sessions and RSVPs by hour"
 msgstr ""
 
+#: src/features/admin/access-text.ts
+msgid "Participants: only signed-in members"
+msgstr ""
+
 #: src/features/admin/stats-text.ts
 msgid "Participation funnel"
 msgstr ""
@@ -4986,6 +5073,14 @@ msgstr ""
 #: src/features/admin/stats-figures.tsx
 #: src/features/admin/stats-text.ts
 msgid "People"
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "People get in by picking a name."
+msgstr ""
+
+#: src/features/admin/access-text.ts
+msgid "People get in with a personal join link, an emailed code or a password."
 msgstr ""
 
 #: src/features/admin/stats-figures.tsx
@@ -5310,6 +5405,10 @@ msgstr ""
 msgid "Proxy sign-in saved."
 msgstr ""
 
+#: src/features/admin/access-text.ts
+msgid "Public: anyone can see the schedule"
+msgstr ""
+
 #: src/ui/label-badge.tsx
 msgid "Purple"
 msgstr ""
@@ -5415,6 +5514,22 @@ msgstr ""
 
 #: src/features/admin/event-sessions.tsx
 msgid "Remove?"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Replace"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Replace {title}"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Replace {title}?"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Replace link"
 msgstr ""
 
 #: src/features/admin/proxy-sign-in-card.tsx
@@ -5746,6 +5861,10 @@ msgstr ""
 
 #: src/features/proposals/list-model.ts
 msgid "Scheduling will be enabled at {schedulingAt}"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Screens that use the old kiosk link stop working. Open the new link on them."
 msgstr ""
 
 #: src/features/people/directory-screen.tsx
@@ -6084,6 +6203,10 @@ msgstr ""
 
 #: src/features/admin/stats-text.ts
 msgid "Share interested"
+msgstr ""
+
+#: src/features/admin/event-links.tsx
+msgid "Share it with the people who should see this event. Opening it once is enough on that device."
 msgstr ""
 
 #: src/features/admin/stats-text.ts
@@ -7562,6 +7685,10 @@ msgstr ""
 msgid "When I leave, and where I could share a ride to"
 msgstr ""
 
+#: src/features/admin/event-config.tsx
+msgid "When you save:"
+msgstr ""
+
 #: src/features/settings/settings-screen.tsx
 msgid "When you're free to meet other attendees, event by event. Only the events you're attending that offer 1-on-1s are listed."
 msgstr ""
@@ -7625,6 +7752,10 @@ msgstr ""
 #: src/app/user-menu.tsx
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "Who are you?"
+msgstr ""
+
+#: src/features/admin/event-config.tsx
+msgid "Who can read"
 msgstr ""
 
 #: src/features/admin/stats-text.ts

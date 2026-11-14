@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { adminEventCalls } from "../../commands/admin-events";
@@ -63,7 +64,17 @@ const setup = (
     Pick<Parameters<typeof EventConfigTab>[0], "days" | "sessions">
   > = {}
 ) => {
-  const { api, calls } = fakeApi(handler);
+  const calls: FakeCall[] = [];
+  const { api } = fakeApi((call) => {
+    if (call.method === "GET")
+      return Response.json({
+        ...event(),
+        linkToken: "aa11",
+        kioskToken: "bb22",
+      });
+    calls.push(call);
+    return handler(call);
+  });
   const onChanged = vi.fn();
   const onDeleted = vi.fn();
   render(
@@ -378,6 +389,183 @@ describe("the event details form", { tags: ["015-US2"] }, () => {
     expect(screen.getByLabelText<HTMLInputElement>(/^Name/).value).toBe(
       "Con 2"
     );
+  });
+});
+
+describe("the access settings", { tags: ["023-US1"] }, () => {
+  it("states who can see what, and the effect of a change before it is saved", async () => {
+    setup(undefined, event({ readAccess: "public", identityMode: "verified" }));
+    expect(
+      screen.getByText("Anyone can see the schedule, sessions and proposals.")
+    ).toBeTruthy();
+    expect(screen.queryByRole("note")).toBeNull();
+
+    await userEvent.selectOptions(
+      screen.getByLabelText("Who can read"),
+      "link"
+    );
+
+    expect(
+      within(screen.getByRole("note")).getByText(
+        "Everyone without the event link loses access."
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Only people who opened the event link can see the schedule, sessions and proposals."
+      )
+    ).toBeTruthy();
+  });
+
+  it("offers only allowed pairs: participants turns identity to verified", async () => {
+    const { calls } = setup(
+      undefined,
+      event({ readAccess: "link", identityMode: "open" })
+    );
+
+    await userEvent.selectOptions(
+      screen.getByLabelText("Who can read"),
+      "participants"
+    );
+
+    const identity = screen.getByLabelText<HTMLSelectElement>("Identity");
+    expect(identity.value).toBe("verified");
+    expect([...identity.options].map((o) => o.value)).toEqual(["verified"]);
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].body).toMatchObject({
+      readAccess: "participants",
+      identityMode: "verified",
+    });
+  });
+
+  it("shows and copies the event link, and the kiosk link", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    setup(undefined, event({ readAccess: "link", identityMode: "verified" }));
+
+    const link = await screen.findByLabelText<HTMLInputElement>("Event link");
+    expect(link.value).toBe(`${window.location.origin}/e/aa11`);
+    expect(screen.getByLabelText<HTMLInputElement>("Kiosk link").value).toBe(
+      `${window.location.origin}/e/bb22`
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Copy Event link" })
+    );
+    expect(writeText).toHaveBeenCalledWith(link.value);
+  });
+
+  it("shows no event link on a public event", async () => {
+    setup(undefined, event({ readAccess: "public", identityMode: "verified" }));
+
+    await screen.findByLabelText("Kiosk link");
+    expect(screen.queryByLabelText("Event link")).toBeNull();
+  });
+
+  it("replaces the event link after one confirmation", async () => {
+    const { calls, onChanged } = setup(
+      () =>
+        Response.json({ ...event(), linkToken: "cc33", kioskToken: "bb22" }),
+      event({ readAccess: "link", identityMode: "verified" })
+    );
+    await screen.findByLabelText("Event link");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Replace Event link" })
+    );
+    expect(calls).toHaveLength(0);
+    const dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByText(
+        /Everyone who has the old event link loses access/
+      )
+    ).toBeTruthy();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Replace link" })
+    );
+
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].path).toBe("/api/v1/admin/events/e1/rotate-link");
+    expect(calls[0].body).toEqual({ kind: "link" });
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLInputElement>("Event link").value).toBe(
+        `${window.location.origin}/e/cc33`
+      )
+    );
+  });
+});
+
+describe("replacing a link", { tags: ["023-US1"] }, () => {
+  it("lets the next save send the event's new version", async () => {
+    const { api, calls } = (() => {
+      const sent: FakeCall[] = [];
+      const fake = fakeApi((call) => {
+        if (call.method === "GET")
+          return Response.json({ ...event(), linkToken: "a", kioskToken: "b" });
+        sent.push(call);
+        return Response.json({ ...event(), version: 4 });
+      });
+      return { api: fake.api, calls: sent };
+    })();
+    const base = event({ readAccess: "link", identityMode: "verified" });
+    const Page = () => {
+      const [current, setCurrent] = useState(base);
+      return (
+        <NoticeProvider>
+          <EventConfigTab
+            event={current}
+            days={[]}
+            moments={[]}
+            points={[]}
+            sessions={[]}
+            onPointsChanged={vi.fn()}
+            calls={adminEventCalls(api)}
+            onChanged={() => setCurrent({ ...current, version: 4 })}
+            onDeleted={vi.fn()}
+          />
+        </NoticeProvider>
+      );
+    };
+    render(<Page />);
+    await screen.findByLabelText("Event link");
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Replace Event link" })
+    );
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Replace link",
+      })
+    );
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].body).toMatchObject({ expectedVersion: 4 });
+  });
+
+  it("says when the links could not be loaded", async () => {
+    const { api } = fakeApi(() => problem(500, "server.error"));
+    render(
+      <NoticeProvider>
+        <EventConfigTab
+          event={event({ readAccess: "link" })}
+          days={[]}
+          moments={[]}
+          points={[]}
+          sessions={[]}
+          onPointsChanged={vi.fn()}
+          calls={adminEventCalls(api)}
+          onChanged={vi.fn()}
+          onDeleted={vi.fn()}
+        />
+      </NoticeProvider>
+    );
+    expect(await screen.findByText("Could not load the links.")).toBeTruthy();
   });
 });
 
