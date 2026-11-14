@@ -50,6 +50,7 @@ function setup(
         }}
         guest={{ id: "g1" }}
         reload={reload}
+        onDeleted={vi.fn()}
       />
     </NoticeProvider>
   );

@@ -630,7 +630,10 @@ reach your phone or laptop when the site isn't open.
 - **1-on-1s** — one panel per event you're attending that offers them, with the switch and the slots
   you're keeping free. Not shown when none of your events offers them. See [1-on-1s](#1-on-1s).
 - **Account security** — where you protect your name, change your password or turn protection off,
-  and sign out other browsers. See [Protect your name](#protect-your-name).
+  and sign out other browsers. See [Protect your name](#protect-your-name). **Delete my account** is
+  at its end, once your name is protected. It lists what goes first: sessions and proposals you host
+  alone are deleted, co-hosted ones stay with the other hosts. Your profile, comments, votes, RSVPs
+  and 1-on-1s go at every event. There is no undo, and the last site admin cannot delete theirs.
 - **Language** — Automatic (follows your browser), English, Deutsch, Español or Português. It
   applies to the whole app and to the emails and notifications you get, and follows your name to
   your other devices. Also available at the very bottom of every page. The event descriptions,
