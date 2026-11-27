@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Sign in through a proxy**: sites behind an SSO proxy (oauth2-proxy, Authelia) can sign people in
+  by their email, with no name picker or code. Organizers set it up under Settings.
+
 ## [5.4.0] - 2026-12-01
 
 ### Added
