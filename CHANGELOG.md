@@ -17,6 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   their email: no name picker or code, and Log out leads to the proxy. Organizers set it up in
   Settings. Unknown emails can become new people, and each event can add everyone from the proxy.
 
+### Changed
+
+- **Verified events ask you to log in instead of listing names**: the header shows Log in, and a
+  first action such as Add Proposal opens the login page, then returns you to the same page.
+
 ## [5.4.0] - 2026-12-01
 
 ### Added
