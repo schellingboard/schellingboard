@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Sign in through a proxy**: sites behind an SSO proxy (oauth2-proxy, Authelia) sign people in by
   their email: no name picker or code, and Log out leads to the proxy. Organizers set it up in
-  Settings. Unknown emails can become new people.
+  Settings. Unknown emails can become new people, and each event can add everyone from the proxy.
 
 ## [5.4.0] - 2026-12-01
 
