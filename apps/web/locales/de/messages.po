@@ -660,6 +660,10 @@ msgid "**Shared moments**: organizers mark lunch or a keynote as a striped band 
 msgstr "**Gemeinsame Momente**: Organisierende markieren Mittagessen oder eine Keynote als gestreiftes Band über allen Räumen, damit Hosts sehen, wann die meisten weg sind, und können dort trotzdem buchen."
 
 #: src/app/release-highlights.ts
+msgid "**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings."
+msgstr "**Anmeldung mit deinem SSO-Proxy**: Personen werden über ihre E-Mail-Adresse angemeldet, ohne Namensauswahl; Site-Admins schalten es in den Admin-Einstellungen ein."
+
+#: src/app/release-highlights.ts
 msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
 msgstr "**Probiere die öffentliche Demo aus**: Entdecke SchellingBoard mit Beispielveranstaltungen auf demo.schellingboard.org; die Daten werden täglich zurückgesetzt."
 
