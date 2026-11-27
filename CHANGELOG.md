@@ -23,6 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Verified events ask you to log in instead of listing names**: the header shows Log in, and a
   first action such as Add Proposal opens the login page, then returns you to the same page.
 
+### Security
+
+- **Join links never give admin rights**
+  ([#1682](https://github.com/schellingboard/schellingboard/issues/1682)): a site admin signed in by
+  one must log in with a password or emailed code, and cannot set a password there.
+
 ## [5.4.0] - 2026-12-01
 
 ### Added
