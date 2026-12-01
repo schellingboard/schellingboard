@@ -14,7 +14,7 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
 - [ ] `make dump-release-db VERSION=vX.Y.Z` run
 - [ ] Screenshots checked, recaptured where the UI changed
 - [ ] Release commit merged to `main`
-- [ ] Optional: `make test-e2e-docker` on the release commit
+- [ ] `Nightly E2E` green on the release commit (`gh workflow run nightly-e2e.yml` if it is older)
 - [ ] Tag pushed (point of no return)
 - [ ] Release workflow green
 - [ ] Changelog and in-app notes reopened
@@ -59,9 +59,9 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
    #      git push origin v3.0.0
    ```
 
-   Optionally run `make test-e2e-docker` on the release commit first. The workflow runs it too and
-   publishes nothing if it fails; running it locally only lets you fix a failure before the tag is
-   public.
+   First check that `Nightly E2E` is green on the release commit, or start it with
+   `gh workflow run nightly-e2e.yml`. The release workflow runs the same tests and publishes nothing
+   if they fail, but a failure found before the tag is public is easier to fix.
 
 3. **Watch the release workflow.** It takes about fifteen minutes, mostly E2E against the image.
 
