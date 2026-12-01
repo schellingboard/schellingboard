@@ -9,6 +9,7 @@ import type {
   RecordedChange,
 } from "@schellingboard/domain/change";
 import type { AuthoredComment, Comment } from "@schellingboard/domain/comment";
+import type { DeclaredItem } from "@schellingboard/domain/declared";
 import type {
   Day,
   Event,
@@ -93,6 +94,12 @@ export interface SharedMomentsRepository {
   delete(id: string): Promise<void>;
 }
 
+export interface DeclaredItemsRepository {
+  list(): Promise<DeclaredItem[]>;
+  /** Replaces the row the key stood for, if any. */
+  save(item: DeclaredItem): Promise<void>;
+}
+
 export interface EventLabelsRepository {
   /** In the order they were made, with the guests that carry each. */
   listByEvent(eventId: string): Promise<EventLabel[]>;
@@ -139,7 +146,7 @@ export interface EventsRepository {
   /** Finds the event with the given slug. Slugs are unique. */
   findBySlug(slug: string): Promise<StoredEvent | undefined>;
   /**
-   * Creates the event with a slug derived from its name. Rejects when another
+   * Creates the event with `slug`, or one derived from its name. Rejects when another
    * event already has that slug (unique constraint). Meeting settings are
    * optional and fall back to the schema's defaults.
    */
@@ -151,7 +158,10 @@ export interface EventsRepository {
       | "identityMode"
       | "readAccess"
     > &
-      Partial<EventMeetingSettings & Pick<Event, "identityMode" | "readAccess">>
+      Partial<
+        EventMeetingSettings &
+          Pick<Event, "slug" | "identityMode" | "readAccess">
+      >
   ): Promise<StoredEvent>;
   /**
    * Undefined, changing nothing, if the event is gone or not at

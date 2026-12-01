@@ -263,7 +263,11 @@ export const createEvent =
   ({ repos }: EventDeps) =>
   async (
     actor: Actor,
-    { phases = {}, ...input }: EventSettingsInput & { phases?: EventPhases }
+    {
+      phases = {},
+      slug: wantedSlug,
+      ...input
+    }: EventSettingsInput & { phases?: EventPhases; slug?: string }
   ): Promise<Result<StoredEvent>> => {
     if (!actor.admin) return adminRequired();
     const parsed = parseSettings(input);
@@ -276,7 +280,13 @@ export const createEvent =
     );
     if (pairRefused) return pairRefused;
 
-    const slug = eventNameToSlug(parsed.data.name);
+    const slug = wantedSlug ?? eventNameToSlug(parsed.data.name);
+    if (slug !== eventNameToSlug(slug))
+      return fieldInvalid(
+        "event.slugInvalid",
+        "slug",
+        "The event's URL takes letters, digits and single dashes"
+      );
     if (!slug) {
       return fieldInvalid(
         "event.slugEmpty",
@@ -302,6 +312,7 @@ export const createEvent =
       return ok(
         await repos.events.create({
           ...parsed.data,
+          slug,
           proposalHelp: parsed.data.proposalHelp ?? "",
           identityMode: parsed.data.identityMode ?? "verified",
           readAccess: parsed.data.readAccess ?? defaultReadAccess(),

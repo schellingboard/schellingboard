@@ -9,6 +9,39 @@ packages: {
 }: let
   cfg = config.services.schellingboard;
   stateDir = "/var/lib/schellingboard";
+  apply = lib.getExe' cfg.package "schellingboard-apply";
+  json = pkgs.formats.json {};
+
+  declared = lib.filterAttrsRecursive (_: value: value != null) (removeAttrs cfg.declared ["files"]);
+  isDeclared = cfg.declared.files != [] || lib.any (part: part != {}) (lib.attrValues declared);
+
+  # They become parts of credential names, where ":" and "/" have a meaning.
+  badKeys = lib.filter (key: builtins.match "[A-Za-z0-9][A-Za-z0-9_-]*" key == null) (lib.attrNames cfg.declared.people);
+
+  # The service's user cannot read these files, so systemd hands it copies.
+  passwordFiles = lib.filterAttrs (_: file: file != null) (lib.mapAttrs (_: person: person.initialPasswordFile) cfg.declared.people);
+  credentials =
+    lib.imap0 (i: file: "declared-${toString i}:${file}") cfg.declared.files
+    ++ lib.mapAttrsToList (key: file: "password-${key}:${file}") passwordFiles;
+
+  declaredFile = json.generate "schellingboard-declared.json" (lib.recursiveUpdate declared {
+    people = lib.mapAttrs (key: _: {initialPasswordFile = "password-${key}";}) passwordFiles;
+  });
+  # systemd refuses to start a service whose credential file is missing, unless
+  # there is a default. Blank ones are reported by schellingboard-apply.
+  blankCredentials = map (credential: "${lib.head (lib.splitString ":" credential)}:\\n") credentials;
+
+  # Tried on an empty database, so that a mistake fails the build instead of
+  # stopping the site.
+  checkedFile =
+    if pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform
+    then
+      pkgs.runCommand "schellingboard-declared-checked.json" {} ''
+        ${apply} --check ${declaredFile}
+        cp ${declaredFile} $out
+      ''
+    else declaredFile;
+
   secret = ["SITE_PASSWORD" "AUTH_SECRET" "SMTP_PASSWORD" "SMTP_URL"];
 in {
   options.services.schellingboard = {
@@ -72,6 +105,8 @@ in {
         `${stateDir}/auth-secret`.
       '';
     };
+
+    declared = import ./module-declared.nix {inherit lib;};
   };
 
   config = lib.mkIf cfg.enable {
@@ -82,6 +117,13 @@ in {
           services.schellingboard.settings holds one of ${lib.concatStringsSep ", " secret},
           which would be written to the world-readable Nix store. Put it in
           services.schellingboard.environmentFile.
+        '';
+      }
+      {
+        assertion = badKeys == [];
+        message = ''
+          services.schellingboard.declared.people has keys with other characters
+          than letters, digits, dashes and underscores: ${lib.concatStringsSep ", " badKeys}
         '';
       }
     ];
@@ -100,6 +142,17 @@ in {
         }
         // cfg.settings;
 
+      # A declaration that cannot be applied must not take the site down. The
+      # limit keeps a stuck one under systemd's own start timeout.
+      preStart = lib.mkIf isDeclared ''
+        if ! ${lib.getExe' pkgs.coreutils "timeout"} -k 5 60 ${lib.concatStringsSep " " (
+          [apply checkedFile]
+          ++ lib.imap0 (i: _: "\"$CREDENTIALS_DIRECTORY/declared-${toString i}\"") cfg.declared.files
+        )}; then
+          echo "<3>schellingboard: DECLARED CONFIGURATION NOT APPLIED. Starting with every setting as it was; the reason is above." >&2
+        fi
+      '';
+
       script = ''
         if [ -z "''${AUTH_SECRET:-}" ]; then
           if [ ! -s ${stateDir}/auth-secret ]; then
@@ -112,6 +165,8 @@ in {
       '';
 
       serviceConfig = {
+        LoadCredential = credentials;
+        SetCredential = blankCredentials;
         EnvironmentFile = lib.optional (cfg.environmentFile != null) cfg.environmentFile;
         DynamicUser = true;
         StateDirectory = "schellingboard";

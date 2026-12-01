@@ -10,6 +10,7 @@ import type {
   ChangesRepository,
   CommentsRepository,
   DaysRepository,
+  DeclaredItemsRepository,
   DeliveriesRepository,
   EventLabelsRepository,
   EventsRepository,
@@ -45,6 +46,7 @@ import {
   sqliteSubjectCommentsRepository,
 } from "./repositories/sqlite/comments";
 import { SqliteDaysRepository } from "./repositories/sqlite/days";
+import { SqliteDeclaredItemsRepository } from "./repositories/sqlite/declared-items";
 import { SqliteDeliveriesRepository } from "./repositories/sqlite/deliveries";
 import { SqliteEventLabelsRepository } from "./repositories/sqlite/event-labels";
 import { SqliteEventsRepository } from "./repositories/sqlite/events";
@@ -84,6 +86,7 @@ export type Repositories = {
   sessionComments: SubjectCommentsRepository;
   profileComments: SubjectCommentsRepository;
   days: DaysRepository;
+  declaredItems: DeclaredItemsRepository;
   deliveries: DeliveriesRepository;
   events: EventsRepository;
   guests: GuestsRepository;
@@ -134,6 +137,7 @@ function buildRepositories(sqlite: Database.Database): Repositories {
     sessionComments: sqliteSubjectCommentsRepository(db, "session"),
     profileComments: sqliteSubjectCommentsRepository(db, "profile"),
     days: new SqliteDaysRepository(db),
+    declaredItems: new SqliteDeclaredItemsRepository(db),
     deliveries: new SqliteDeliveriesRepository(db),
     events: new SqliteEventsRepository(db),
     guests: new SqliteGuestsRepository(db),

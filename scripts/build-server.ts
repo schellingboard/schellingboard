@@ -9,7 +9,11 @@ const OUT = "dist/server";
 const version = process.env.APP_VERSION || getAppVersion();
 
 const options: BuildOptions = {
-  entryPoints: { main: "server/main.ts", demo: "server/demo/main.ts" },
+  entryPoints: {
+    main: "server/main.ts",
+    demo: "server/demo/main.ts",
+    apply: "server/declared/main.ts",
+  },
   outdir: OUT,
   outExtension: { ".js": ".mjs" },
   bundle: true,

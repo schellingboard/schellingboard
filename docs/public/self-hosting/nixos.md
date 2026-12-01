@@ -69,6 +69,115 @@ On its first start the app logs a one-time link that makes whoever opens it a si
 journalctl -u schellingboard | grep -i admin
 ```
 
+Or [declare one](#declare-the-events-and-people).
+
+## Declare the events and people
+
+Instead of entering them in the admin, you can declare the site's events in
+`services.schellingboard.declared`:
+
+```nix
+services.schellingboard.declared = {
+  site.title = "Example Retreats";
+
+  locations.hall = {
+    name = "Great Hall";
+    capacity = 80;
+    bookable = true;
+  };
+
+  # The key is the last part of the event's URL.
+  events.summer-retreat = {
+    name = "Summer Retreat";
+    timezone = "Europe/Berlin";
+    identityMode = "verified";
+    readAccess = "link";
+    phases = {
+      proposalPhaseStart = "2027-05-01T00:00:00+02:00";
+      proposalPhaseEnd = "2027-06-01T00:00:00+02:00";
+    };
+    locations = [ "hall" ];
+    days.friday = {
+      start = "2027-06-18T08:00:00+02:00";
+      end = "2027-06-18T22:00:00+02:00";
+      startBookings = "2027-06-18T09:00:00+02:00";
+    };
+  };
+
+  people.ada = {
+    name = "Ada";
+    username = "ada";
+    initialPasswordFile = "/run/secrets/ada-password";
+    siteAdmin = true;
+    events = [ "summer-retreat" ];
+  };
+};
+```
+
+The declaration is applied before every start of the service, all of it or nothing. Building the
+system tries it on an empty database first, so most mistakes fail the build.
+
+### When it can't be applied
+
+A declaration can still fail on the site: a day would leave out a scheduled session, or one of the
+`files` is missing or malformed. Then nothing of it is applied, and the site starts anyway. The
+journal has the reason, followed by a line you can alert on:
+
+```bash
+journalctl -u schellingboard -p err | grep "DECLARED CONFIGURATION NOT APPLIED"
+```
+
+**Every declared setting then stays as it was, security settings included.** A tightening that fails
+does not take effect: an event you switched to `identityMode = "verified"` still lets people act by
+picking a name, and someone you declared `siteAdmin = false` is still a site admin. Rebuilding
+succeeds all the same, so check the journal after such a change. On a first start nothing is made,
+and the site logs its [admin link](#the-first-site-admin).
+
+A missing file counts as an empty one. A file that systemd can't hand over for another reason, such
+as one above 1 MB, still keeps the service from starting.
+
+### What the site keeps
+
+- **A declared field is yours.** A change to it in the admin lasts until the next start. Phase dates
+  go together: once `phases` is declared, the dates you leave out are cleared.
+- **A field you leave out is the admin's.** So are events, locations and people you don't declare,
+  and whatever attendees make.
+- **Nothing is ever deleted.** When you remove an event, a day, a location or a person, or take one
+  out of a `locations` or `events` list, it stays on the site. Delete it in the admin if you want it
+  gone. The other way round, what you delete in the admin but still declare is made again, empty, at
+  the next start.
+- **Keys are identity.** Names can change; a changed key declares something new. The key of an event
+  is its URL, and an event that has that URL already is taken over. Someone who has a declared
+  person's email already is taken over too, but not made a site admin.
+- **People own their account.** The name, the username and the initial password are given to a new
+  person only. `siteAdmin = false` takes the role away, except from the last site admin; removing
+  the person from the declaration does not.
+
+With a declared site admin, the first start logs no admin link. They need an initial password, or an
+email and a site that can send to it.
+
+### What must not be in the Nix store
+
+Everything in `declared` ends up in the Nix store, which every user on the machine can read, and
+often in a repository. Passwords never do: `initialPasswordFile` is a path, which the service reads
+when it starts. Keep people's emails out of it too, by declaring them in JSON files outside the
+store:
+
+```nix
+services.schellingboard.declared.files = [ "/run/secrets/schellingboard-people.json" ];
+```
+
+```json
+{ "people": { "ada": { "email": "ada@example.org" } } }
+```
+
+The files have the same structure as the options and are merged into them, later files last. Only
+root needs to be able to read them and the password files. They are checked when the service starts,
+not when the system is built, and changing one takes a restart of the service to apply.
+
+Shared moments, closed rooms, meeting points, labels and images can't be declared yet. Event and
+kiosk links, join links and sign-ins can't be: the app makes those secrets itself.
+
 ## Serve it over HTTPS
 
 The app listens on `services.schellingboard.port` (3000) on every address, and the firewall keeps
