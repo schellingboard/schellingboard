@@ -644,6 +644,14 @@ msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles o
 msgstr "**Um painel lateral para os detalhes**: as sessões, propostas, 1 a 1 e perfis abrem ao lado da página, que mantém a pesquisa, os filtros e a posição de deslocamento."
 
 #: src/app/release-highlights.ts
+msgid "**Choose your name on a phone**: the name list fills the screen, keeping matching names above the keyboard."
+msgstr "**Escolhe o teu nome no telemóvel**: a lista de nomes ocupa o ecrã inteiro, mantendo os nomes correspondentes acima do teclado."
+
+#: src/app/release-highlights.ts
+msgid "**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first."
+msgstr "**Escolhe o teu nome quando precisares**: ao propor, votar ou aderir como coanfitrião, abre-se o seletor de nomes em vez de te pedir para selecionares primeiro um utilizador."
+
+#: src/app/release-highlights.ts
 msgid "**Know the phase**: a thin bar under the menu shows whether the event is in proposals, voting or scheduling."
 msgstr "**Conhece a fase**: uma barra fina sob o menu mostra se o evento está em propostas, votação ou agendamento."
 
@@ -662,6 +670,10 @@ msgstr "**Momentos partilhados**: os organizadores marcam o almoço ou uma confe
 #: src/app/release-highlights.ts
 msgid "**Spot clashes**: a Clashes filter lists your overlapping sessions and 1-on-1s, and clashing blocks get a warning icon."
 msgstr "**Deteta sobreposições**: um filtro «Sobreposições» lista as tuas sessões e 1 a 1 que coincidem no tempo, e os blocos sobrepostos mostram um ícone de aviso."
+
+#: src/app/release-highlights.ts
+msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
+msgstr "**Experimenta a demonstração pública**: explora o SchellingBoard com eventos de exemplo em demo.schellingboard.org; os dados são repostos diariamente."
 
 #: src/features/proposals/quick-voting-screen.tsx
 msgid "← Proposals"

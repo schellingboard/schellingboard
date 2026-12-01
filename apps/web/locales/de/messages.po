@@ -644,6 +644,14 @@ msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles o
 msgstr "**Ein Seitenpanel für Details**: Sessions, Vorschläge, 1:1-Gespräche und Profile öffnen sich neben der Seite, die Suche, Filter und Scrollposition behält."
 
 #: src/app/release-highlights.ts
+msgid "**Choose your name on a phone**: the name list fills the screen, keeping matching names above the keyboard."
+msgstr "**Wähle deinen Namen auf dem Handy**: Die Namensliste füllt den Bildschirm, damit passende Namen über der Tastatur sichtbar bleiben."
+
+#: src/app/release-highlights.ts
+msgid "**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first."
+msgstr "**Wähle deinen Namen, wenn du ihn brauchst**: Beim Vorschlagen, Abstimmen und Beitreten als Co-Host öffnet sich jetzt direkt die Namensauswahl."
+
+#: src/app/release-highlights.ts
 msgid "**Know the phase**: a thin bar under the menu shows whether the event is in proposals, voting or scheduling."
 msgstr "**Die Phase im Blick**: Ein schmaler Balken unter dem Menü zeigt, ob die Veranstaltung gerade bei den Vorschlägen, der Abstimmung oder der Planung ist."
 
@@ -662,6 +670,10 @@ msgstr "**Gemeinsame Momente**: Organisierende markieren Mittagessen oder eine K
 #: src/app/release-highlights.ts
 msgid "**Spot clashes**: a Clashes filter lists your overlapping sessions and 1-on-1s, and clashing blocks get a warning icon."
 msgstr "**Überschneidungen erkennen**: Ein Filter Überschneidungen listet deine Sessions und 1:1-Gespräche, die sich überschneiden, und betroffene Blöcke bekommen ein Warnsymbol."
+
+#: src/app/release-highlights.ts
+msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
+msgstr "**Probiere die öffentliche Demo aus**: Entdecke SchellingBoard mit Beispielveranstaltungen auf demo.schellingboard.org; die Daten werden täglich zurückgesetzt."
 
 #: src/features/proposals/quick-voting-screen.tsx
 msgid "← Proposals"
