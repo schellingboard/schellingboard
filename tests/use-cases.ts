@@ -753,6 +753,11 @@ export const features = {
         actor: "self-hoster",
         priority: "P3",
       },
+      US11: {
+        title: "Self-hoster declares the events and people in a file",
+        actor: "self-hoster",
+        priority: "P3",
+      },
     },
   },
   "020": {

@@ -235,6 +235,10 @@ in
         --chdir $app \
         --set-default NODE_ENV production \
         --add-flags $app/dist/server/main.mjs
+      makeWrapper ${lib.getExe nodejs} $out/bin/schellingboard-apply \
+        --chdir $app \
+        --set-default NODE_ENV production \
+        --add-flags $app/dist/server/apply.mjs
       runHook postInstall
     '';
 

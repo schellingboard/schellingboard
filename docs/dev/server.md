@@ -56,6 +56,16 @@ actor: the pages sit behind the site password only). Each is a function in a mod
 `application/page-reads.ts` taking a `Pick` of the repositories. `make arch` enforces it, with the
 auth flows allow-listed.
 
+## The declared configuration
+
+`server/declared/` applies a JSON file of events, locations and people, for the NixOS module's
+`declared` options. It runs before the server, as its own entry point (`dist/server/apply.mjs`). It
+calls the use cases as an admin, all in one unit of work: `joining(tx)` in `composition.ts` builds
+them on an open transaction. `declared_items` maps each declared key to its row, so that a renamed
+location or a person whose email changed is found again. A use case is called only when a declared
+field differs, so applying the same file twice records no change. `config.ts` is the format; a new
+event or location setting needs a field there, in `apply.ts` and in `module-declared.nix`.
+
 ## Choosing a name
 
 `PUT /api/v1/me/identity` makes the browser act as an open guest name; `GET` answers who the browser

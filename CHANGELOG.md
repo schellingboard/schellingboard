@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Events and people in your NixOS configuration**: declare the site, its events, days and
+  locations, and who takes part. A declaration that can't be applied changes nothing, and the site
+  still starts.
+
 ## [5.4.0] - 2026-12-01
 
 ### Added
