@@ -162,6 +162,22 @@ describe("the service worker", () => {
     expect(await response!.text()).toContain("shell-1");
   });
 
+  it("shows a server error instead of the kept shell", async () => {
+    let status = 200;
+    const failing = boot(() =>
+      status === 200
+        ? html(shell)
+        : html("error on path not owned by app", { status })
+    );
+    await failing.navigate("/Web-Unconference");
+    status = 500;
+
+    const { response } = await failing.navigate("/unknown-path");
+
+    expect(response!.status).toBe(500);
+    expect(await response!.text()).toBe("error on path not owned by app");
+  });
+
   it("prefers the network, so a new build shows as soon as it is there", async () => {
     let build = shell;
     const upgraded = boot(() => html(build));
