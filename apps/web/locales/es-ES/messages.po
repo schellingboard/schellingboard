@@ -644,6 +644,14 @@ msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles o
 msgstr "**Un panel lateral para los detalles**: las sesiones, propuestas, 1 a 1 y perfiles se abren junto a la página, que conserva su búsqueda, filtros y posición de desplazamiento."
 
 #: src/app/release-highlights.ts
+msgid "**Choose your name on a phone**: the name list fills the screen, keeping matching names above the keyboard."
+msgstr "**Elige tu nombre en el móvil**: la lista de nombres ocupa toda la pantalla y mantiene las coincidencias por encima del teclado."
+
+#: src/app/release-highlights.ts
+msgid "**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first."
+msgstr "**Elige tu nombre cuando lo necesites**: al proponer, votar o unirte como coanfitrión, se abre el selector de nombres en vez de pedirte que selecciones primero un usuario."
+
+#: src/app/release-highlights.ts
 msgid "**Know the phase**: a thin bar under the menu shows whether the event is in proposals, voting or scheduling."
 msgstr "**Conoce la fase**: una barra fina bajo el menú indica si el evento está en propuestas, votación o programación."
 
@@ -662,6 +670,10 @@ msgstr "**Momentos compartidos**: los organizadores marcan el almuerzo o una con
 #: src/app/release-highlights.ts
 msgid "**Spot clashes**: a Clashes filter lists your overlapping sessions and 1-on-1s, and clashing blocks get a warning icon."
 msgstr "**Detecta solapamientos**: un filtro «Solapamientos» lista tus sesiones y 1 a 1 que coinciden en el tiempo, y los bloques solapados muestran un icono de aviso."
+
+#: src/app/release-highlights.ts
+msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
+msgstr "**Prueba la demo pública**: explora SchellingBoard con eventos de ejemplo en demo.schellingboard.org; los datos se restablecen a diario."
 
 #: src/features/proposals/quick-voting-screen.tsx
 msgid "← Proposals"
