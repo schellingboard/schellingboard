@@ -652,23 +652,11 @@ msgid "**Choose your name when you need it**: proposing, voting and joining as c
 msgstr ""
 
 #: src/app/release-highlights.ts
-msgid "**Know the phase**: a thin bar under the menu shows whether the event is in proposals, voting or scheduling."
-msgstr ""
-
-#: src/app/release-highlights.ts
 msgid "**SchellingBoard in German, Spanish and Portuguese**: choose Deutsch, Español or Português in Settings or the footer, and the app, emails and notifications follow, on every device you use."
 msgstr ""
 
 #: src/app/release-highlights.ts
-msgid "**See the schedule early**: attendees can browse, bookmark and hide sessions before scheduling opens, with RSVPs and booking switched on when it does."
-msgstr ""
-
-#: src/app/release-highlights.ts
 msgid "**Shared moments**: organizers mark lunch or a keynote as a striped band across every room, so hosts see when most people are away, and can still book there."
-msgstr ""
-
-#: src/app/release-highlights.ts
-msgid "**Spot clashes**: a Clashes filter lists your overlapping sessions and 1-on-1s, and clashing blocks get a warning icon."
 msgstr ""
 
 #: src/app/release-highlights.ts
