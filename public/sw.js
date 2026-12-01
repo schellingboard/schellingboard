@@ -71,7 +71,6 @@ async function shellFor(request, event) {
     throw error;
   }
   if (isShell(response)) event.waitUntil(keepShell(response.clone()));
-  else if (response.status >= 500) return (await kept()) || response;
   return response;
 }
 

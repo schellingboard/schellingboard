@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Server errors showed as "Page not found"**: on an address that belongs to something else, such
+  as a login proxy, a browser that had opened the site before hid the error.
 - **Choosing your name on a phone**: the name list now fills the screen, so the keyboard no longer
   covers the matching names.
 
