@@ -363,6 +363,9 @@ flakiness, not to start failing on it.
 - A cross-test invariant that only a comment states ("no other test votes on this proposal") is
   enforced by nothing. Put it in the seed or the fixture where it can be relied on, or write the
   assertion so it does not need the invariant
+- `toContainText` and `toHaveText` read `textContent`, which includes hidden elements. To check that
+  the user does not see a text, assert `toBeHidden()` on `getByText(...)`, and show first that the
+  same locator was visible
 - Nothing a page does in an effect is covered by an assertion the server render already satisfies.
   `toHaveCount(0)` on something the markup never contained passes instantly, and a click on a
   server-rendered control satisfies every actionability check a moment before React attaches its
