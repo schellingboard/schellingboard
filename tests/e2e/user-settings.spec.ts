@@ -2,24 +2,19 @@ import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
 
-// Amara Okafor is used by no other spec, so her email settings can be
-// mutated without racing parallel test files.
-test("header user menu reaches profile, edit profile, and settings; email preferences persist @013-US5", async ({
+test("header user menu reaches profile, edit profile, and settings @013-US5", async ({
   page,
 }) => {
   await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Amara Okafor/i);
 
-  // Once a name is selected, the header chip opens a user menu.
   await page.getByRole("button", { name: /your name/i }).click();
   await page.getByRole("menuitem", { name: /my profile/i }).click();
   const profile = page.getByRole("dialog");
   await expect(
     profile.getByRole("heading", { level: 1, name: "Amara Okafor" })
   ).toBeVisible();
-  // A profile opens over the attendee directory, so the header is behind it
-  // until it is dismissed.
   await profile.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: /your name/i }).click();
@@ -27,7 +22,6 @@ test("header user menu reaches profile, edit profile, and settings; email prefer
   await expect(
     page.getByRole("heading", { name: /edit profile/i })
   ).toBeVisible();
-  // Email preferences are private settings, not part of the public profile.
   await expect(page.getByText(/email me when/i)).toHaveCount(0);
 
   await page.getByRole("button", { name: /your name/i }).click();
@@ -36,6 +30,20 @@ test("header user menu reaches profile, edit profile, and settings; email prefer
   // Switching names is unauthenticated, so the stored email address must
   // never be rendered — anyone could impersonate a guest and read it.
   await expect(page.getByText("amara.okafor@example.com")).toHaveCount(0);
+});
+
+test("email preferences persist @013-US5", async ({ page }) => {
+  test.skip(
+    !process.env.SMTP_URL && !process.env.SMTP_HOST,
+    "SMTP is not configured — email settings are hidden (see docs/dev/testing.md)"
+  );
+
+  await login(page);
+  await page.goto("/Hackathon/proposals");
+  await selectUser(page, "Amara Okafor");
+  await page.getByRole("button", { name: /your name/i }).click();
+  await page.getByRole("menuitem", { name: /settings/i }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 
   const rsvpToggle = page.getByLabel(/RSVP.d to changes time or location/i);
   await expect(rsvpToggle).toBeChecked();
@@ -61,9 +69,6 @@ test("header user menu reaches profile, edit profile, and settings; email prefer
   await page.getByRole("button", { name: /^Save$/ }).click();
   await expect(page.getByText(/saved/i)).toBeVisible();
 
-  // Editing again invalidates the confirmation: what's on screen is no
-  // longer what was saved. (Left unsaved on purpose — the reload below
-  // must only see the rsvpChange update.)
   await page.getByLabel(/hosting changes time or location/i).uncheck();
   await expect(page.getByText(/saved/i)).toHaveCount(0);
 
@@ -74,8 +79,6 @@ test("header user menu reaches profile, edit profile, and settings; email prefer
   await expect(
     page.getByLabel(/record how many people attended/i)
   ).not.toBeChecked();
-  // The two reminders have their own switches: turning one off leaves the
-  // other alone.
   await expect(page.getByLabel(/hosting starts in an hour/i)).toBeChecked();
 });
 
