@@ -302,9 +302,14 @@ export interface GuestsRepository {
    * and pagination all happen in memory on top of this, in the browser (see
    * the SPA directory model): attendee counts don't warrant a SQL
    * or persisted search index. `now` bounds `openToMeetings`: availability whose
-   * slots have all passed leaves nothing anyone can book.
+   * slots have all passed leaves nothing anyone can book. With a `scope` only
+   * that event's members come back, and hosting and availability count only at
+   * `readableEventIds`.
    */
-  listAttendees(now: Date): Promise<Attendee[]>;
+  listAttendees(
+    now: Date,
+    scope?: { eventId: string; readableEventIds: string[] }
+  ): Promise<Attendee[]>;
   /**
    * One event's guests, with the profile fields a list of people shows. Scoped
    * where `listAttendees` is global: a screen describing one event's slot has
