@@ -147,6 +147,10 @@ export interface EventsRepository {
   findByName(name: string): Promise<StoredEvent | undefined>;
   /** Finds the event with the given slug. Slugs are unique. */
   findBySlug(slug: string): Promise<StoredEvent | undefined>;
+  /** The event whose event link or kiosk link carries the token. */
+  findByToken(
+    token: string
+  ): Promise<{ event: StoredEvent; kind: "link" | "kiosk" } | undefined>;
   /**
    * Creates the event with a slug derived from its name. Rejects when another
    * event already has that slug (unique constraint). Meeting settings are

@@ -827,6 +827,11 @@ export const features = {
         actor: "organizer",
         priority: "P1",
       },
+      US2: {
+        title: "Attendee opens an event with its secret link",
+        actor: "attendee",
+        priority: "P1",
+      },
     },
   },
   "024": {
