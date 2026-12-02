@@ -40,7 +40,7 @@ test("a comment on your profile becomes a notification you can open @013-US1 @01
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   await actAs(page, "Anna Kowalska");
   await commentOnProfile(page, "Isabella Rossi", "great to meet you");
@@ -74,7 +74,7 @@ test("marks a notification read without opening it @013-US2", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   await actAs(page, "Anna Kowalska");
   await commentOnProfile(page, "Hana Kobayashi", "hello from Anna");
@@ -101,7 +101,7 @@ test("acts on the ticked notifications and nothing else @013-US2", async ({
   page,
 }) => {
   await login(page);
-  await page.goto("/guests");
+  await page.goto("/Hackathon/people");
 
   // Two different commenters, so the two rows read differently and can be
   // told apart by name rather than by position.

@@ -41,7 +41,10 @@ const everyone = [
 ];
 
 const answers = (call: FakeCall): Response | undefined => {
-  if (call.path.startsWith("/api/v1/attendees"))
+  if (
+    call.path.startsWith("/api/v1/attendees") ||
+    /^\/api\/v1\/events\/[^/]+\/people\?/.test(call.path)
+  )
     return Response.json({ items: everyone, nextCursor: null });
   if (call.path.endsWith("/activity"))
     return Response.json({ hosting: [], proposals: [] });
@@ -58,29 +61,29 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
   it("lists the attendees, and opens a profile over the list on a new history entry", async () => {
     const { router } = await open({
       handler: answers,
-      path: "/guests?q=bo",
+      path: "/conf/people?q=bo",
       identity: "al",
     });
 
     await userEvent.click(await screen.findByRole("link", { name: /^Bo/ }));
 
     const profile = await screen.findByRole("dialog", { name: "Bo" });
-    expect(router.history.location.pathname).toBe("/guests/bo");
+    expect(router.history.location.pathname).toBe("/conf/people/bo");
     expect(screen.getByRole("link", { name: /^Bo/ })).toBeTruthy();
     await userEvent.click(
       within(profile).getByRole("button", { name: "Close" })
     );
     await waitFor(() =>
-      expect(router.history.location.pathname).toBe("/guests")
+      expect(router.history.location.pathname).toBe("/conf/people")
     );
     expect(router.history.location.search).toBe("?q=bo");
   });
 
   it("brings the directory back to where its entry was left, once the rows are in", async () => {
-    sessionStorage.setItem("scroll:0:/guests", '{"left":0,"top":420}');
+    sessionStorage.setItem("scroll:0:/conf/people", '{"left":0,"top":420}');
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 
-    await open({ handler: answers, path: "/guests", identity: "al" });
+    await open({ handler: answers, path: "/conf/people", identity: "al" });
 
     await screen.findByRole("link", { name: /^Bo/ });
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 420));
@@ -90,13 +93,13 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
   it("opens a profile address over the directory, which Prev and Next walk", async () => {
     const { router } = await open({
       handler: answers,
-      path: "/guests/bo?q=a",
+      path: "/conf/people/bo?q=a",
       identity: "al",
     });
 
     const profile = await screen.findByRole("dialog", { name: "Bo" });
     expect(screen.getByRole("search")).toBeTruthy();
-    expect(router.history.location.pathname).toBe("/guests/bo");
+    expect(router.history.location.pathname).toBe("/conf/people/bo");
     expect(
       within(profile).getByRole("button", { name: "Next attendee" })
     ).toBeTruthy();
@@ -104,7 +107,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
       within(profile).getByRole("button", { name: "Close" })
     );
     await waitFor(() =>
-      expect(router.history.location.pathname).toBe("/guests")
+      expect(router.history.location.pathname).toBe("/conf/people")
     );
     expect(router.history.location.search).toBe("?q=a");
   });
@@ -112,7 +115,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
   it("opens a profile over a page of an event, with nothing to walk", async () => {
     const { router } = await open({
       handler: (call) =>
-        call.path.startsWith("/api/v1/attendees")
+        call.path.startsWith("/api/v1/events/conf/people?")
           ? Response.json({
               items: [...everyone, person("mia", "Mia")],
               nextCursor: null,
@@ -130,7 +133,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
     );
 
     const profile = await screen.findByRole("dialog", { name: "Mia" });
-    expect(router.history.location.pathname).toBe("/guests/mia");
+    expect(router.history.location.pathname).toBe("/conf/people/mia");
     expect(
       within(profile).queryByRole("button", { name: "Next attendee" })
     ).toBeNull();
@@ -151,7 +154,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
               proposals: [],
             })
           : answers(call),
-      path: "/guests/bo",
+      path: "/conf/people/bo",
       identity: "al",
     });
 
@@ -170,7 +173,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
       within(session).getByRole("button", { name: "Close" })
     );
     await waitFor(() =>
-      expect(router.history.location.pathname).toBe("/guests")
+      expect(router.history.location.pathname).toBe("/conf/people")
     );
   });
 
@@ -187,7 +190,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
       identity: "al",
     });
     await screen.findAllByRole("heading", { name: /proposals/i });
-    openPanel(router.history, { kind: "profile", id: "bo" });
+    openPanel(router.history, { kind: "profile", slug: "conf", id: "bo" });
     const profile = await screen.findByRole("dialog", { name: "Bo" });
     await userEvent.click(
       await within(profile).findByRole("link", { name: "Talk" })
@@ -199,14 +202,19 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
   it("says so, and closes, when the event of a linked session cannot load", async () => {
     const { router } = await open({
       handler: (call) =>
-        call.path.endsWith("/activity")
+        call.path === "/api/v1/events/other/snapshot"
           ? Response.json({
-              hosting: [{ id: "s", title: "Talk", eventSlug: "conf" }],
-              proposals: [],
+              ...running,
+              event: { ...running.event, id: "e2", slug: "other" },
             })
-          : answers(call),
+          : call.path.endsWith("/activity")
+            ? Response.json({
+                hosting: [{ id: "s", title: "Talk", eventSlug: "conf" }],
+                proposals: [],
+              })
+            : answers(call),
       snapshot: new Response(null, { status: 500 }),
-      path: "/guests/bo",
+      path: "/other/people/bo",
       identity: "al",
     });
     const profile = await screen.findByRole("dialog", { name: "Bo" });
@@ -217,7 +225,7 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
     expect(await within(panel).findByText(/could not be loaded/)).toBeTruthy();
     await userEvent.click(within(panel).getByRole("button", { name: "Close" }));
     await waitFor(() =>
-      expect(router.history.location.pathname).toBe("/guests")
+      expect(router.history.location.pathname).toBe("/other/people")
     );
   });
 
@@ -239,16 +247,27 @@ describe("the people pages", { tags: ["011-US3"] }, () => {
     expect(router.history.location.pathname).toBe("/conf/sessions/s");
   });
 
-  it("offers every attendee in the name picker", async () => {
-    await open({ handler: answers, path: "/guests", identity: null });
+  it("sends the old directory address, with its search, to the first event", async () => {
+    const { router } = await open({
+      handler: answers,
+      path: "/guests?q=bo",
+      identity: "al",
+    });
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Your name" })
-    );
+    await screen.findByRole("link", { name: /^Bo/ });
+    expect(router.history.location.pathname).toBe("/conf/people");
+    expect(router.history.location.search).toBe("?q=bo");
+  });
 
-    const names = await screen.findByRole("listbox", { name: "Names" });
-    expect(within(names).getByText("Al")).toBeTruthy();
-    expect(within(names).getByText("(password)")).toBeTruthy();
+  it("sends the old profile address to that profile in the first event", async () => {
+    const { router } = await open({
+      handler: answers,
+      path: "/guests/bo",
+      identity: "al",
+    });
+
+    await screen.findByRole("dialog", { name: "Bo" });
+    expect(router.history.location.pathname).toBe("/conf/people/bo");
   });
 });
 
@@ -293,7 +312,7 @@ describe("the edit-profile page", { tags: ["011-US1"] }, () => {
         screen.queryByRole("dialog", { name: "Edit profile form" })
       ).toBeNull()
     );
-    expect(router.history.location.pathname).toBe("/guests");
+    expect(router.history.location.pathname).toBe("/conf/people");
     expect(
       calls.find((c) => c.path === "/api/v1/me/profile")?.body
     ).toMatchObject({ basedIn: "Oslo", expectedVersion: 2 });

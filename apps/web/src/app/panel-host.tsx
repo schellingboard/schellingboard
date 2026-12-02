@@ -35,7 +35,12 @@ import { useViewer } from "./viewer";
 export function PanelHost() {
   const { panel } = usePanel();
   const { slug } = useEventView();
-  if (!panel || !("slug" in panel.item) || panel.item.slug !== slug)
+  if (
+    !panel ||
+    panel.item.kind === "profile" ||
+    !("slug" in panel.item) ||
+    panel.item.slug !== slug
+  )
     return null;
   const key = `${panel.item.kind}:${"id" in panel.item ? panel.item.id : ""}:${panel.depth}`;
   if (panel.item.kind === "event")
@@ -61,7 +66,10 @@ export function ForeignPanelHost({ services }: { services: AppServices }) {
   const { history } = useRouter();
   const behind = backgroundOf(history.location).pathname.split("/")[1];
   const wanted =
-    panel && "slug" in panel.item && behind !== panel.item.slug
+    panel &&
+    panel.item.kind !== "profile" &&
+    "slug" in panel.item &&
+    behind !== panel.item.slug
       ? panel.item.slug
       : null;
   const [kept, setKept] = useState<string | null>(null);

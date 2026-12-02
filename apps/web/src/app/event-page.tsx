@@ -5,10 +5,13 @@ import {
   createContext,
   type ReactNode,
   useContext,
+  useMemo,
   useSyncExternalStore,
 } from "react";
 
 import type { CommandRunner } from "../commands/runner";
+import { PersonCardsProvider } from "../features/people/person-cards";
+import { createDirectoryQuery } from "../queries/directory";
 import type { ReplicaStore } from "../replica/store";
 import { hardReload } from "./hard-navigate";
 import type { AppServices } from "./services";
@@ -55,11 +58,27 @@ export function EventLayout({
     <EventPage services={services} slug={slug}>
       {(view) => (
         <EventViewContext.Provider value={view}>
-          {children}
+          <EventPersonCards api={view.api} slug={slug}>
+            {children}
+          </EventPersonCards>
         </EventViewContext.Provider>
       )}
     </EventPage>
   );
+}
+
+/** Hover cards from this event's people, not the site-wide list above it. */
+function EventPersonCards({
+  api,
+  slug,
+  children,
+}: {
+  api: AppServices["api"];
+  slug: string;
+  children: ReactNode;
+}) {
+  const query = useMemo(() => createDirectoryQuery({ api, slug }), [api, slug]);
+  return <PersonCardsProvider query={query}>{children}</PersonCardsProvider>;
 }
 
 export const Message = ({ children }: { children: ReactNode }) => (

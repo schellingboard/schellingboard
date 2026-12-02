@@ -8,7 +8,7 @@ import { useFormatLocale } from "../../i18n/format-locale";
 import type { MyComment, MyCommentsQuery } from "../../queries/my-comments";
 import { DataTable } from "../../ui/data-table";
 import { type OnParams, pageOf, tableHandlers } from "../../ui/list-paging";
-import { profileLinks } from "../people/links";
+import { looseProfileHref, proposalHref, sessionHref } from "../people/links";
 import { COMMENT_HASH_PREFIX } from "./comments-section";
 
 const KIND_FILTERS: { kind: MyComment["kind"]; label: MessageDescriptor }[] = [
@@ -149,8 +149,11 @@ export function MyCommentsScreen({
 }
 
 function commentPath({ kind, subjectId, event }: MyComment) {
-  if (kind === "profile" || !event) return profileLinks.guest(subjectId);
-  return profileLinks[kind](event.slug, subjectId);
+  if (kind === "profile" || !event) return looseProfileHref(subjectId);
+  return (kind === "session" ? sessionHref : proposalHref)(
+    event.slug,
+    subjectId
+  );
 }
 
 function CommentRow({

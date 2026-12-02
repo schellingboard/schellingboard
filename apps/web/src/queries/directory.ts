@@ -18,8 +18,14 @@ export type DirectoryState = {
   code?: string;
 };
 
-/** Everyone on the site: the directory is not scoped to an event (ADR 0016). */
-export function createDirectoryQuery({ api }: { api: ApiClient }) {
+/** An event's people; without a slug, everyone on the site (until the site-wide pages go). */
+export function createDirectoryQuery({
+  api,
+  slug,
+}: {
+  api: ApiClient;
+  slug?: string;
+}) {
   const state = createObservable<DirectoryState>({
     status: "idle",
     entries: [],
@@ -41,9 +47,12 @@ export function createDirectoryQuery({ api }: { api: ApiClient }) {
       try {
         let cursor: string | undefined;
         do {
-          const { data, error, response } = await api.GET("/api/v1/attendees", {
-            params: { query: { limit: 1000, cursor } },
-          });
+          const query = { limit: 1000, cursor };
+          const { data, error, response } = slug
+            ? await api.GET("/api/v1/events/{slug}/people", {
+                params: { path: { slug }, query },
+              })
+            : await api.GET("/api/v1/attendees", { params: { query } });
           if (!current()) return;
           if (!data) {
             state.set({

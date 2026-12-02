@@ -26,10 +26,13 @@ export function UserMenu({
   viewer,
   guests,
   signInOnly = false,
+  peopleHref = "/guests",
 }: {
   viewer: Viewer;
   guests: PickableGuest[] | undefined;
   signInOnly?: boolean;
+  /** The people of the event being viewed. */
+  peopleHref?: string;
 }) {
   const [picking, setPicking] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -121,7 +124,7 @@ export function UserMenu({
         >
           <a
             role="menuitem"
-            href={`/guests/${current.id}`}
+            href={`${peopleHref}/${encodeURIComponent(current.id)}`}
             className={item}
             onClick={() => setMenuOpen(false)}
           >

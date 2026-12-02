@@ -123,7 +123,7 @@ describe("the session panel", () => {
     const d = within(dialog());
     expect(d.getByRole("heading", { name: "Talk" })).toBeTruthy();
     expect(d.getByRole("link", { name: "HOST" }).getAttribute("href")).toBe(
-      "/guests/host"
+      "/conf/people/host"
     );
     expect(d.getByText("Room")).toBeTruthy();
     expect(d.getByText("Monday 09:00 - 10:00")).toBeTruthy();
@@ -168,7 +168,7 @@ describe("the session panel", () => {
     const d = within(dialog());
     expect(await d.findByRole("link", { name: "Abe" })).toBeTruthy();
     expect(d.getByRole("link", { name: "Zed" }).getAttribute("href")).toBe(
-      "/guests/zed"
+      "/conf/people/zed"
     );
     expect(d.getByText("Attendees (3 / 10):")).toBeTruthy();
   });

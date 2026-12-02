@@ -152,7 +152,7 @@ describe("the proposal modal", () => {
       ).toBeTruthy();
       expect(
         dialog().getAllByRole("link", { name: "HOST" })[0].getAttribute("href")
-      ).toBe("/guests/host");
+      ).toBe("/conf/people/host");
       expect(dialog().getByText("Rust").tagName).toBe("STRONG");
       expect(dialog().getByText(/Duration: 1 hour 20 minutes/)).toBeTruthy();
       expect(

@@ -73,7 +73,7 @@ test("the agenda groups sessions by start time and opens their details @007-US2 
 test("the viewer's own 1-on-1s are listed at their time @012-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
@@ -103,7 +103,7 @@ test("the viewer's own 1-on-1s are listed at their time @012-US5", async ({
 test("searching the agenda narrows it to sessions and 1-on-1s that match @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
@@ -185,7 +185,7 @@ test("My schedule narrows the agenda to the viewer's own sessions @007-US3", asy
 test("the viewer's own 1-on-1s stay listed under My schedule @007-US3 @012-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/guests");
+  await loginAndGoto(page, "/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
