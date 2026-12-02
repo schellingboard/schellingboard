@@ -86,6 +86,12 @@ export const adminProposalUpdateSchema = z.object({
   description: z.string().default(""),
   durationMinutes: z.number().int().min(0).nullable().default(null),
   hostIds: z.array(z.string()).default([]),
+  addToEvent: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Makes hosts who are not members members of the event; without it they are refused with `host.notMember`."
+    ),
   expectedVersion,
 });
 

@@ -1,5 +1,6 @@
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
+import { refuseRemovingHosts } from "@/server/kernel/host-members";
 import { invalid, ok, type Result } from "@/server/kernel/result";
 import { recordingShownGuests } from "@/server/kernel/shown-guests";
 
@@ -49,6 +50,12 @@ export const removeGuestsFromEvent =
     if (!actor.admin) return adminRequired();
     return uow.run(async (tx) => {
       if (!(await tx.events.findById(input.eventId))) return eventNotFound();
+      const hosting = await refuseRemovingHosts(
+        tx,
+        input.eventId,
+        input.guestIds
+      );
+      if (hosting) return hosting;
       await recordingShownGuests(
         tx,
         [input.eventId],

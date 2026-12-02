@@ -3,6 +3,7 @@ import type { Session } from "@schellingboard/domain/session";
 
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
+import { requireHostsAreMembers } from "@/server/kernel/host-members";
 import {
   conflict,
   type Failure,
@@ -35,6 +36,7 @@ export interface AdminSessionFields {
   closed: boolean;
   hostIds: string[];
   locationIds: string[];
+  addToEvent?: boolean;
 }
 
 export interface AdminCreateSessionInput extends AdminSessionFields {
@@ -175,6 +177,14 @@ export const adminCreateSession =
       if (unknown) return unknown;
       const clashing = await clash(tx, eventId, fields.value);
       if (clashing) return clashing;
+      const notMembers = await requireHostsAreMembers(
+        tx,
+        eventId,
+        fields.value.hostIds,
+        input.addToEvent ?? false,
+        by
+      );
+      if (notMembers) return notMembers;
       const created = await addSession(
         tx,
         { ...fields.value, eventId, proposalId },
@@ -203,6 +213,14 @@ export const adminUpdateSession =
       if (unknown) return unknown;
       const clashing = await clash(tx, session.eventId, fields.value, id);
       if (clashing) return clashing;
+      const notMembers = await requireHostsAreMembers(
+        tx,
+        session.eventId,
+        fields.value.hostIds,
+        input.addToEvent ?? false,
+        by
+      );
+      if (notMembers) return notMembers;
       const updated = await changeSession(
         tx,
         id,

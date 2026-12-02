@@ -386,7 +386,7 @@ export const adminUpdateProposalAction = ({
   durationMinutes: number | null;
   hostIds: string[];
   expectedVersion: number;
-}) => send("PUT", `/admin/proposals/${id}`, body);
+}) => send("PUT", `/admin/proposals/${id}`, { addToEvent: true, ...body });
 
 export const adminDeleteProposalAction = ({ id }: { id: string }) =>
   send("DELETE", `/admin/proposals/${id}`);
@@ -414,12 +414,13 @@ export type AdminSessionInput = {
 
 export const adminCreateSessionAction = (
   input: AdminSessionInput & { eventId: string; proposalId?: string }
-) => send("POST", "/admin/sessions", input);
+) => send("POST", "/admin/sessions", { addToEvent: true, ...input });
 
 export const adminUpdateSessionAction = ({
   id,
   ...body
-}: AdminSessionInput & WithId) => send("PUT", `/admin/sessions/${id}`, body);
+}: AdminSessionInput & WithId) =>
+  send("PUT", `/admin/sessions/${id}`, { addToEvent: true, ...body });
 
 export const adminDeleteSessionAction = ({ id }: { id: string }) =>
   send("DELETE", `/admin/sessions/${id}`);
