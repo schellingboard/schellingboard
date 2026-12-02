@@ -1,4 +1,5 @@
 import type { Snapshot } from "@schellingboard/contracts/snapshot";
+import type { Viewer } from "@schellingboard/domain/change";
 
 import { actingGuest } from "@/server/kernel/acting-guest";
 import type { Actor } from "@/server/kernel/actor";
@@ -47,21 +48,46 @@ export function snapshotFor(
   uow: UnitOfWork,
   actor: Actor,
   slug: string,
-  now: Date
+  now: Date,
+  tier: Viewer["tier"]
 ): Promise<Result<Snapshot>> {
   return uow.read(async (q) => {
-    const snapshot = await assemble(q, actor, slug, now);
+    const snapshot = await assemble(q, actor, slug, now, tier);
     return snapshot
       ? ok(snapshot)
       : notFound("event.notFound", "Event not found");
   });
 }
 
+/** Program-only viewers get host names, not profiles or the member list. */
+function visibleGuests(
+  guests: Awaited<ReturnType<typeof eventGuests>>,
+  tier: Viewer["tier"],
+  hostIds: string[]
+) {
+  const hosts = new Set(hostIds);
+  return guests
+    .filter((g) => tier === "insider" || hosts.has(g.id))
+    .map((g) => {
+      const view = { ...toEventGuestView(g), member: g.member };
+      return tier === "insider"
+        ? view
+        : {
+            ...view,
+            member: false,
+            authProtected: false,
+            avatarUrl: null,
+            aboutMe: null,
+          };
+    });
+}
+
 async function assemble(
   q: SnapshotReads,
   actor: Actor,
   slug: string,
-  now: Date
+  now: Date,
+  tier: Viewer["tier"]
 ): Promise<Snapshot | undefined> {
   const schedule = await eventScheduleBySlug(q, slug);
   if (!schedule) return undefined;
@@ -90,7 +116,10 @@ async function assemble(
     moments: schedule.moments.map(toMomentView),
     locations: locations.map(toLocationView),
     unavailability: sessions.unavailability.map(toUnavailabilityView),
-    guests: guests.map((g) => ({ ...toEventGuestView(g), member: g.member })),
+    guests: visibleGuests(guests, tier, [
+      ...sessions.sessions.flatMap((s) => s.hosts.map((h) => h.id)),
+      ...proposals.flatMap((p) => p.hosts.map((h) => h.id)),
+    ]),
     sessions: sessions.sessions.map(toSnapshotSessionView),
     counts: Object.fromEntries(
       sessions.sessions.map((s) => [s.id, s.numRsvps])

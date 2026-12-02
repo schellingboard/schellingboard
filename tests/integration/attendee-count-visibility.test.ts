@@ -62,7 +62,13 @@ async function snapshotAs(guestId: string, slug: string) {
     admin: false,
     guest: { id: guestId, level: "verified" },
   };
-  const result = await snapshotFor(unitOfWork, actor, slug, new Date());
+  const result = await snapshotFor(
+    unitOfWork,
+    actor,
+    slug,
+    new Date(),
+    "insider"
+  );
   if (!result.ok) throw new Error(`No snapshot of ${slug}`);
   return result.value;
 }
