@@ -355,7 +355,10 @@ function Bootstrap({
       guests={entries}
       proxyPerson={
         viewer.fixed
-          ? { name: entries.find((e) => e.id === viewer.guestId)?.name }
+          ? {
+              name: entries.find((e) => e.id === viewer.guestId)?.name,
+              givesAdminRights: viewer.fixed.givesAdminRights,
+            }
           : undefined
       }
       onBootstrapped={() => hardNavigate("/admin/events")}

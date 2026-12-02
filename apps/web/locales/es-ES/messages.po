@@ -6202,10 +6202,6 @@ msgstr "Desde {0}"
 msgid "Site admin"
 msgstr "Administrador del sitio"
 
-#: src/features/sign-in/bootstrap-screen.tsx
-msgid "Site admins do not sign in through the proxy, so this link would not let you in. Ask whoever runs the server to start it with SB_DISABLE_PROXY_SIGN_IN=1 and use the link again."
-msgstr "Los administradores del sitio no inician sesión mediante el proxy, así que este enlace no te dejaría entrar. Pide a quien gestiona el servidor que lo inicie con SB_DISABLE_PROXY_SIGN_IN=1 y usa el enlace de nuevo."
-
 #: src/features/admin/proxy-sign-in-card.tsx
 msgid "Site admins sign in through the proxy too"
 msgstr "Los administradores del sitio también inician sesión mediante el proxy"
@@ -6707,9 +6703,18 @@ msgstr "El servidor se inició con SB_DISABLE_PROXY_SIGN_IN, así que estos ajus
 msgid "The sign-in proxy identifies you as {0}. This one-time link makes you a site admin; you need no username or password."
 msgstr "El proxy de inicio de sesión te identifica como {0}. Este enlace de un solo uso te hace administrador del sitio; no necesitas usuario ni contraseña."
 
+#. placeholder {0}: proxyPerson.name
+#: src/features/sign-in/bootstrap-screen.tsx
+msgid "The sign-in proxy identifies you as {0}. This one-time link makes you a site admin. Set a username and password: you log in with them to use admin."
+msgstr "El proxy de inicio de sesión te identifica como {0}. Este enlace de un solo uso te hace administrador del sitio. Elige un usuario y una contraseña: con ellos inicias sesión para usar la administración."
+
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "The sign-in proxy identifies you. This one-time link makes you a site admin; you need no username or password."
 msgstr "El proxy de inicio de sesión te identifica. Este enlace de un solo uso te hace administrador del sitio; no necesitas usuario ni contraseña."
+
+#: src/features/sign-in/bootstrap-screen.tsx
+msgid "The sign-in proxy identifies you. This one-time link makes you a site admin. Set a username and password: you log in with them to use admin."
+msgstr "El proxy de inicio de sesión te identifica. Este enlace de un solo uso te hace administrador del sitio. Elige un usuario y una contraseña: con ellos inicias sesión para usar la administración."
 
 #: src/features/people/prompt-text.ts
 msgid "The strangest job I ever had"

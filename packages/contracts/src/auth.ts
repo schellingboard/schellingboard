@@ -28,6 +28,11 @@ export const currentIdentitySchema = chosenIdentitySchema.extend({
     .object({
       logoutUrl: z.string().describe("Where Sign out leads; empty hides it"),
       siteAdmin: z.boolean().describe("Whether the person administers"),
+      givesAdminRights: z
+        .boolean()
+        .describe(
+          "Whether the proxy gives a site admin their rights; else they log in with a password or an emailed code"
+        ),
     })
     .optional()
     .describe(
@@ -132,15 +137,6 @@ export const usernameBodySchema = z.object({
   username: usernameSchema.nullable(),
 });
 
-const bootstrapTarget = (body: {
-  guestId?: string;
-  name?: string;
-  email?: string;
-}) =>
-  body.guestId === undefined
-    ? Boolean(body.name)
-    : body.name === undefined && body.email === undefined;
-
 export const bootstrapBodySchema = z
   .object({
     token: z
@@ -160,11 +156,9 @@ export const bootstrapBodySchema = z
   })
   .refine(
     (body) =>
-      (body.username === undefined && body.password === undefined) ||
-      bootstrapTarget(body),
-    {
-      message: "Send either guestId, or name (and optionally email)",
-    }
+      body.guestId === undefined ||
+      (body.name === undefined && body.email === undefined),
+    { message: "Send either guestId, or name (and optionally email)" }
   );
 
 export const usernameResultSchema = z.object({

@@ -117,7 +117,11 @@ export const currentGuest =
     guestId: string | null;
     locale: string | null;
     awaitingLogin?: true;
-    fixedBy?: { logoutUrl: string; siteAdmin: boolean };
+    fixedBy?: {
+      logoutUrl: string;
+      siteAdmin: boolean;
+      givesAdminRights: boolean;
+    };
     adminNeedsSignIn?: true;
     nameToConfirm?: string;
     proxyUnknownEmail?: true;
@@ -142,6 +146,9 @@ export const currentGuest =
         guest && { nameToConfirm: guest.name }),
     };
     if (actor.guest.via !== "proxy") return identity;
-    const { logoutUrl } = await repos.settings.getProxySignIn();
-    return { ...identity, fixedBy: { logoutUrl, siteAdmin } };
+    const { logoutUrl, siteAdmins } = await repos.settings.getProxySignIn();
+    return {
+      ...identity,
+      fixedBy: { logoutUrl, siteAdmin, givesAdminRights: siteAdmins },
+    };
   };

@@ -49,7 +49,7 @@ describe("UserMenu", () => {
             choose: vi.fn(),
             signOut,
             refresh: vi.fn(),
-            fixed: { logoutUrl, siteAdmin: false },
+            fixed: { logoutUrl, siteAdmin: false, givesAdminRights: false },
           }}
           guests={guests}
         />
@@ -86,7 +86,7 @@ describe("UserMenu", () => {
             choose: vi.fn(),
             signOut: vi.fn(),
             refresh: vi.fn(),
-            fixed: { logoutUrl: "", siteAdmin: false },
+            fixed: { logoutUrl: "", siteAdmin: false, givesAdminRights: false },
           }}
           guests={guests}
         />
