@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useRequireIdentity } from "../ui/require-identity";
 import { IdentityPrompt } from "./identity-prompt";
 import { goToSignIn } from "./sign-in-redirect";
-import { ViewerContext } from "./viewer";
+import { type FixedIdentity, ViewerContext } from "./viewer";
 
 vi.mock("./sign-in-redirect", () => ({ goToSignIn: vi.fn() }));
 
@@ -13,10 +13,7 @@ afterEach(cleanup);
 
 const guests = [{ id: "g1", name: "Ada", authProtected: false }];
 
-function setup(
-  fixed?: { logoutUrl: string; siteAdmin: boolean },
-  signInOnly = false
-) {
+function setup(fixed?: FixedIdentity, signInOnly = false) {
   const then = vi.fn();
   const choose = vi.fn().mockResolvedValue({ ok: true });
   function Action() {
@@ -48,7 +45,11 @@ function setup(
 
 describe("IdentityPrompt", () => {
   it("never opens the picker while a proxy fixes the identity", async () => {
-    const { then } = setup({ logoutUrl: "", siteAdmin: false });
+    const { then } = setup({
+      logoutUrl: "",
+      siteAdmin: false,
+      givesAdminRights: false,
+    });
 
     await userEvent.click(screen.getByRole("button", { name: "Act" }));
 

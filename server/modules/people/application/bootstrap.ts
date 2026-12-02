@@ -74,8 +74,8 @@ export type BootstrapOutcome = { guestId: string; session?: SignedIn };
 /**
  * Spends the link: the chosen or new guest becomes a site admin with a
  * username and password, and the visitor is signed in as them. A proxy person
- * becomes the admin themselves; the form's fields are ignored and no session
- * is made.
+ * becomes the admin themselves, whoever the form names, and needs no username
+ * or password where the proxy gives them admin rights.
  */
 export const bootstrapAdmin = (deps: PeopleDeps) => {
   const start = signIn(deps);
@@ -89,13 +89,11 @@ export const bootstrapAdmin = (deps: PeopleDeps) => {
       return tokenWrong();
     const proxyGuestId =
       actor.guest?.via === "proxy" ? actor.guest.id : undefined;
-    if (proxyGuestId !== undefined) {
-      // Else the link would be spent for a role that never acts.
-      if (!input.proxySiteAdmins)
-        return forbidden(
-          "bootstrap.proxyAdminsOff",
-          "Site admins do not sign in through the proxy. Start the server with SB_DISABLE_PROXY_SIGN_IN=1 to use the form"
-        );
+    const credentials =
+      input.username !== undefined && input.password !== undefined
+        ? { username: input.username, password: input.password }
+        : undefined;
+    if (proxyGuestId !== undefined && !credentials && input.proxySiteAdmins) {
       const spent = await deps.uow.run(async (tx) => {
         if (!(await tx.bootstrapTokens.findLive(hash, realNow()))) return false;
         await recordingShownGuests(
@@ -111,16 +109,15 @@ export const bootstrapAdmin = (deps: PeopleDeps) => {
       credentialsChanged(proxyGuestId);
       return ok({ guestId: proxyGuestId });
     }
-    if (input.username === undefined || input.password === undefined)
+    if (!credentials)
       return invalidFields("bootstrap.credentials", [
         { path: "username", message: "Choose a username and a password" },
       ]);
-    const { username: chosenName } = input;
-    const passwordHash = await hashUserPassword(input.password);
+    const passwordHash = await hashUserPassword(credentials.password);
     const done = await deps.uow.run(async (tx) => {
       if (!(await tx.bootstrapTokens.findLive(hash, realNow())))
         return tokenWrong();
-      let guestId = input.guestId;
+      let guestId = proxyGuestId ?? input.guestId;
       if (guestId !== undefined) {
         if (!(await tx.guests.findById(guestId)))
           return notFound("guest.notFound", "Unknown user");
@@ -150,7 +147,7 @@ export const bootstrapAdmin = (deps: PeopleDeps) => {
         tx,
         await tx.guests.listShownEventIds(id),
         async () => {
-          const stored = await tx.guests.setUsername(id, chosenName);
+          const stored = await tx.guests.setUsername(id, credentials.username);
           await tx.guests.setAuthProtection(id, {
             authProtected: true,
             passwordHash,

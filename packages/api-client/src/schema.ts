@@ -3118,6 +3118,8 @@ export interface paths {
                 logoutUrl: string;
                 /** @description Whether the person administers */
                 siteAdmin: boolean;
+                /** @description Whether the proxy gives a site admin their rights; else they log in with a password or an emailed code */
+                givesAdminRights: boolean;
               };
               /** @description True when the person is a site admin but this session gives no admin rights: only a password or an emailed code does */
               adminNeedsSignIn?: boolean;
@@ -3971,7 +3973,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. A person the sign-in proxy identifies becomes the site admin themselves, with no other field and no cookie. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409). */
+    /** @description Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. A person the sign-in proxy identifies becomes the site admin themselves, whatever person the body names; where the proxy gives site admins their rights, they need no username or password, and get no cookie. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409). */
     post: {
       parameters: {
         query?: never;

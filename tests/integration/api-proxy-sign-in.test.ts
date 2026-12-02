@@ -492,16 +492,24 @@ describe("the identity the web app reads", { tags: ["025-US2"] }, () => {
   const identity = async (headers: Record<string, string>) =>
     (await (await request("/api/v1/me/identity", headers)).json()) as {
       guestId: string | null;
-      fixedBy?: { logoutUrl: string; siteAdmin: boolean };
+      fixedBy?: {
+        logoutUrl: string;
+        siteAdmin: boolean;
+        givesAdminRights: boolean;
+      };
     };
 
   it("says a proxy fixes the identity, with the logout address", async () => {
     await createGuest({ email: EMAIL });
-    await configure({ logoutUrl: "https://sso.example/logout" });
+    await configure({
+      logoutUrl: "https://sso.example/logout",
+      siteAdmins: true,
+    });
 
     expect((await identity({ "X-Forwarded-Email": EMAIL })).fixedBy).toEqual({
       logoutUrl: "https://sso.example/logout",
       siteAdmin: false,
+      givesAdminRights: true,
     });
   });
 
@@ -512,6 +520,7 @@ describe("the identity the web app reads", { tags: ["025-US2"] }, () => {
     expect((await identity({ "X-Forwarded-Email": EMAIL })).fixedBy).toEqual({
       logoutUrl: "",
       siteAdmin: true,
+      givesAdminRights: false,
     });
   });
 
@@ -955,16 +964,52 @@ describe(
       expect(await getRepositories().guests.getSiteAdmin(other.id)).toBe(false);
     });
 
-    it("keeps the link while site admins do not sign in through the proxy", async () => {
+    it("gives that person a password while the proxy gives no admin rights", async () => {
+      const ada = await createGuest({ email: EMAIL });
+      const other = await createGuest();
+      await configure({ siteAdmins: false });
+      await issue();
+
+      const res = await spend({
+        token: TOKEN,
+        guestId: other.id,
+        username: "ada",
+        password: "a-long-password-1",
+      });
+
+      expect(res.status).toBe(200);
+      expect(await getRepositories().guests.getSiteAdmin(other.id)).toBe(false);
+      const cookie = (res.headers.get("set-cookie") ?? "").split(";")[0];
+      const admin = await request("/api/v1/admin/guests", {
+        "X-Forwarded-Email": EMAIL,
+        cookie,
+      });
+      expect(admin.status).toBe(200);
+      const login = await request(
+        "/api/v1/auth/login",
+        { "content-type": "application/json", "X-Forwarded-Email": EMAIL },
+        {
+          method: "POST",
+          body: JSON.stringify({
+            identifier: "ada",
+            credential: "a-long-password-1",
+          }),
+        }
+      );
+      expect(login.status).toBe(200);
+      expect(await getRepositories().guests.getSiteAdmin(ada.id)).toBe(true);
+    });
+
+    it("keeps the link while it lacks the password the proxy needs", async () => {
       const ada = await createGuest({ email: EMAIL });
       await configure({ siteAdmins: false });
       await issue();
 
       const res = await spend({ token: TOKEN });
 
-      expect(res.status).toBe(403);
+      expect(res.status).toBe(400);
       expect(((await res.json()) as { code: string }).code).toBe(
-        "bootstrap.proxyAdminsOff"
+        "bootstrap.credentials"
       );
       expect(await getRepositories().guests.getSiteAdmin(ada.id)).toBe(false);
       expect(
