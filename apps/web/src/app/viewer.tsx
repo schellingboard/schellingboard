@@ -43,7 +43,11 @@ const remembered = {
 
 export type ChooseResult = { ok: true } | { ok: false; code: string };
 
-export type FixedIdentity = { logoutUrl: string; siteAdmin: boolean };
+export type FixedIdentity = {
+  logoutUrl: string;
+  siteAdmin: boolean;
+  givesAdminRights: boolean;
+};
 
 /** `guestId` is undefined until the server has said who the browser acts as. */
 export type Viewer = {

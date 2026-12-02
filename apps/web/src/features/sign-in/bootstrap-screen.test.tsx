@@ -38,7 +38,9 @@ const ok = () => Response.json({ guestId: "g1" });
 
 describe("the bootstrap page for a proxy person", { tags: ["025-US1"] }, () => {
   it("shows a note and one button, and sends only the link", async () => {
-    const { calls, onDone } = setup(ok, { proxyPerson: { name: "Ada" } });
+    const { calls, onDone } = setup(ok, {
+      proxyPerson: { name: "Ada", givesAdminRights: true },
+    });
 
     expect(screen.getByText(/identifies you as Ada/)).toBeTruthy();
     expect(screen.queryByLabelText("Username")).toBeNull();
@@ -52,16 +54,28 @@ describe("the bootstrap page for a proxy person", { tags: ["025-US1"] }, () => {
     expect(calls[0].body).toEqual({ token: "tok" });
   });
 
-  it("explains a refusal while the proxy gives no site admin rights", async () => {
-    setup(() => problem(403, "bootstrap.proxyAdminsOff"), {
-      proxyPerson: { name: "Ada" },
+  it("asks for a password where the proxy gives no admin rights", async () => {
+    const { calls, onDone } = setup(ok, {
+      proxyPerson: { name: "Ada", givesAdminRights: false },
     });
 
+    expect(screen.getByText(/identifies you as Ada/)).toBeTruthy();
+    expect(screen.queryByLabelText("Who are you?")).toBeNull();
+    await userEvent.type(screen.getByLabelText("Username"), "ada");
+    await userEvent.type(
+      screen.getByLabelText("Password (at least 8 characters)"),
+      "a-long-password-1"
+    );
     await userEvent.click(
       screen.getByRole("button", { name: "Become site admin" })
     );
 
-    expect(await screen.findByText(/SB_DISABLE_PROXY_SIGN_IN/)).toBeTruthy();
+    await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls[0].body).toEqual({
+      token: "tok",
+      username: "ada",
+      password: "a-long-password-1",
+    });
   });
 });
 
