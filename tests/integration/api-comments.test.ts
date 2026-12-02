@@ -68,9 +68,10 @@ describe("/api/v1 comments", () => {
     "tells the owner of a profile, and not a stranger, they may delete its comments",
     { tags: ["010-US8"] },
     async () => {
-      const owner = await createGuest();
-      const author = await createGuest();
-      const stranger = await createGuest();
+      const event = await createEvent();
+      const owner = await createGuest({ eventId: event.id });
+      const author = await createGuest({ eventId: event.id });
+      const stranger = await createGuest({ eventId: event.id });
       await POST(
         request("POST", `/guests/${owner.id}/comments`, {
           cookie: asGuest(author.id),
@@ -146,7 +147,9 @@ describe("/api/v1 comments", () => {
       expect(liked.status).toBe(204);
 
       const listed = await GET(
-        request("GET", `/proposals/${proposal.id}/comments`)
+        request("GET", `/proposals/${proposal.id}/comments`, {
+          cookie: asGuest(guest.id),
+        })
       );
       expect(listed.status).toBe(200);
       const { items } = (await listed.json()) as {
@@ -207,7 +210,9 @@ describe("/api/v1 comments", () => {
         );
         expect(reply.status).toBe(201);
 
-        const listed = (await (await GET(request("GET", path))).json()) as {
+        const listed = (await (
+          await GET(request("GET", path, { cookie: asGuest(guest.id) }))
+        ).json()) as {
           items: CommentBody[];
         };
         expect(
@@ -250,7 +255,11 @@ describe("/api/v1 comments", () => {
             : 1
       );
       const page = async (query: string) =>
-        (await (await GET(request("GET", `${path}?${query}`))).json()) as {
+        (await (
+          await GET(
+            request("GET", `${path}?${query}`, { cookie: asGuest(guest.id) })
+          )
+        ).json()) as {
           items: CommentBody[];
           nextCursor: string | null;
         };
@@ -265,7 +274,8 @@ describe("/api/v1 comments", () => {
       const foreign = await GET(
         request(
           "GET",
-          `/guests/${other.id}/comments?cursor=${first.nextCursor}`
+          `/guests/${other.id}/comments?cursor=${first.nextCursor}`,
+          { cookie: asGuest(guest.id) }
         )
       );
       expect(foreign.status).toBe(400);

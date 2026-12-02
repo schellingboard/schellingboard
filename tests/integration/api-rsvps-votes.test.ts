@@ -67,7 +67,9 @@ describe("/api/v1 RSVPs", () => {
       expect(put.status).toBe(204);
 
       const bySession = await GET(
-        request("GET", `/sessions/${session.id}/rsvps`)
+        request("GET", `/sessions/${session.id}/rsvps`, {
+          cookie: asGuest(guest.id),
+        })
       );
       expect(await bySession.json()).toMatchObject({
         rsvps: [{ sessionId: session.id, guestId: guest.id }],
