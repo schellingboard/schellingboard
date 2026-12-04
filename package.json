@@ -17,8 +17,8 @@
     "@lingui/core": "6.12.0",
     "@lingui/message-utils": "6.12.0",
     "@react-email/render": "^2.3.1",
-    "@scalar/api-reference": "^1.83.0",
-    "@scalar/hono-api-reference": "^0.12.24",
+    "@scalar/api-reference": "^1.85.0",
+    "@scalar/hono-api-reference": "^0.12.26",
     "@schellingboard/contracts": "workspace:*",
     "@schellingboard/domain": "workspace:*",
     "@tailwindcss/forms": "^0.5.11",
@@ -28,7 +28,7 @@
     "drizzle-orm": "^0.45.4",
     "fflate": "0.8.3",
     "fuse.js": "^7.5.0",
-    "hono": "^4.13.21",
+    "hono": "^4.13.23",
     "js-cookie": "^3.0.8",
     "lodash": "^4.18.1",
     "luxon": "^3.7.2",
@@ -48,7 +48,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@docmd/core": "^0.10.1",
+    "@docmd/core": "^0.10.2",
     "@lingui/conf": "6.12.0",
     "@lingui/native-tools": "0.2.0",
     "@playwright/test": "^1.65.1",
