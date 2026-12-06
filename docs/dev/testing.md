@@ -204,9 +204,9 @@ bun set-env.ts test bash scripts/e2e-docker.sh tests/e2e/proposals.spec.ts
 
 It is not part of `make prepush` — it builds an image and takes a few minutes. The release workflow
 runs it against the image it is about to publish and refuses to publish if it fails (see
-[Releasing a New Version](releasing.md)), so the reason to run it by hand is a change to the
-`Dockerfile`, the server bundle, or anything touching paths, uploads or migrations — well before a
-release rather than at one.
+[Releasing a New Version](releasing.md)), and the `Nightly E2E` workflow runs it against `main`. Run
+it by hand after a change to the `Dockerfile`, the server bundle, or anything touching paths,
+uploads or migrations, to find a break before the merge rather than the next night.
 
 What it does, and why each piece is there:
 
@@ -363,6 +363,9 @@ flakiness, not to start failing on it.
 - A cross-test invariant that only a comment states ("no other test votes on this proposal") is
   enforced by nothing. Put it in the seed or the fixture where it can be relied on, or write the
   assertion so it does not need the invariant
+- `toContainText` and `toHaveText` read `textContent`, which includes hidden elements. To check that
+  the user does not see a text, assert `toBeHidden()` on `getByText(...)`, and show first that the
+  same locator was visible
 - Nothing a page does in an effect is covered by an assertion the server render already satisfies.
   `toHaveCount(0)` on something the markup never contained passes instantly, and a click on a
   server-rendered control satisfies every actionability check a moment before React attaches its

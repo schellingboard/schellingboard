@@ -16,6 +16,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Events and people in your NixOS configuration**: declare the site, its events, days and
   locations, and who takes part. A declaration that can't be applied changes nothing, and the site
   still starts.
+- **Password links** ([#1683](https://github.com/schellingboard/schellingboard/issues/1683)): admins
+  send or copy a link that sets a user's password, also without email and for new site admins.
+- **Sign in through a proxy**: sites behind an SSO proxy (oauth2-proxy, Authelia) sign people in by
+  their email: no name picker or code, and Log out leads to the proxy. Site admins set it up in the
+  admin settings. Unknown emails can become new people, and each event can add everyone the proxy
+  signs in.
+
+### Changed
+
+- **Join links no longer replace passwords**
+  ([#1683](https://github.com/schellingboard/schellingboard/issues/1683)): they sign in only people
+  without a password. Ask an admin for a password link to recover one.
+- **Verified events ask you to log in instead of listing names**: the header shows Log in, and a
+  first action such as Add Proposal opens the login page, then returns you to the same page.
+
+### Security
+
+- **Join links never give admin rights**
+  ([#1682](https://github.com/schellingboard/schellingboard/issues/1682)): a site admin signed in by
+  one must log in with a password or emailed code, and cannot set a password there.
 
 ## [5.4.0] - 2026-12-01
 

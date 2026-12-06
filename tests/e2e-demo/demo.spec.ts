@@ -7,8 +7,9 @@ test("the demo says what it is, refuses a password change, and signs in with the
 }) => {
   await page.goto("/");
   const notice = page.getByRole("region", { name: "Public demo notice" });
+  const credentials = notice.getByText("site-admin");
   await expect(notice).toBeVisible();
-  await expect(notice).toContainText("site-admin");
+  await expect(credentials).toBeVisible();
   await expect(notice).toContainText(/Resets in \d\d:\d\d:\d\d/);
 
   const nameBox = await openNameSwitcher(page);
@@ -42,11 +43,11 @@ test("the demo says what it is, refuses a password change, and signs in with the
   await expect(page.getByText("Alice Renamed")).toBeVisible();
 
   await notice.getByRole("button", { name: "Close demo notice" }).click();
-  await expect(notice).not.toContainText("site-admin");
+  await expect(credentials).toBeHidden();
 
   await page.goto("/");
   await expect(notice).toContainText(/Resets in \d\d:\d\d:\d\d/);
-  await expect(notice).not.toContainText("site-admin");
+  await expect(credentials).toBeHidden();
   await notice.getByRole("button", { name: "Show info" }).click();
-  await expect(notice).toContainText("site-admin");
+  await expect(credentials).toBeVisible();
 });

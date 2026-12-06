@@ -14,7 +14,9 @@ import { useHealth } from "./health";
 import { IdentityPrompt } from "./identity-prompt";
 import { Layout } from "./layout";
 import { MapButton } from "./map-button";
+import { NameConfirmDialog } from "./name-confirm-dialog";
 import { NavBar, type NavItem } from "./nav-bar";
+import { ProxyNotice } from "./proxy-notice";
 import { ReloadOffer } from "./reload-offer";
 import type { AppServices } from "./services";
 import { useSite } from "./site";
@@ -32,6 +34,7 @@ export function ShellFrame({
   currentPath,
   search,
   onClockChange,
+  signInOnly,
   children,
 }: ShellProps) {
   const health = useHealth(api);
@@ -40,17 +43,28 @@ export function ShellFrame({
   const viewer = useViewer();
   const kiosk = useKioskMode(new URLSearchParams(search));
   return (
-    <IdentityPrompt guests={guests}>
+    <IdentityPrompt guests={guests} signInOnly={signInOnly}>
+      {viewer.nameToConfirm !== undefined && (
+        <NameConfirmDialog
+          api={api}
+          names={(guests ?? [])
+            .filter((g) => g.id !== viewer.guestId)
+            .map((g) => g.name)}
+          initial={viewer.nameToConfirm}
+          onConfirmed={() => void viewer.refresh()}
+        />
+      )}
       <Layout
         nav={
           <NavBar items={events} currentPath={currentPath}>
             <HeaderLinks signedIn={!!viewer.guestId} />
             <MapButton url={site?.mapImageUrl} />
-            <UserMenu viewer={viewer} guests={guests} />
+            <UserMenu viewer={viewer} guests={guests} signInOnly={signInOnly} />
           </NavBar>
         }
         footer={<Footer api={api} version={health?.version} update={update} />}
       >
+        <ProxyNotice unknownEmail={viewer.proxyUnknownEmail === true} />
         <ReloadOffer api={api} kiosk={kiosk} onReload={hardReload} />
         <ErrorBoundary resetKey={currentPath}>{children}</ErrorBoundary>
         <DevToolbar
@@ -80,6 +94,8 @@ export type ShellProps = {
   currentPath: string;
   search: string;
   onClockChange: () => void;
+  /** A verified event: people sign in instead of picking a name. */
+  signInOnly?: boolean;
   children: ReactNode;
 };
 

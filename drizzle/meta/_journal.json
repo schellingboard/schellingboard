@@ -488,8 +488,36 @@
     {
       "idx": 69,
       "version": "6",
-      "when": 1796131294532,
-      "tag": "0069_declared_items",
+      "when": 1795616794880,
+      "tag": "0069_proxy_sign_in",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1795619481618,
+      "tag": "0070_proxy_new_people",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1795622904146,
+      "tag": "0071_event_proxy_joins",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1795766418518,
+      "tag": "0072_drop_password_set_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1796531685918,
+      "tag": "0073_declared_items",
       "breakpoints": true
     }
   ]

@@ -23,8 +23,6 @@ import {
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { nanoid } from "nanoid";
 
-import { realNow } from "@/utils/real-clock";
-
 import * as schema from "../../schema";
 import {
   type GuestAuthCredentials,
@@ -521,15 +519,6 @@ export class SqliteGuestsRepository implements GuestsRepository {
     return row ?? null;
   }
 
-  async getPasswordSetAt(id: string): Promise<Date | null> {
-    const row = this.db
-      .select({ at: schema.guests.passwordSetAt })
-      .from(schema.guests)
-      .where(eq(schema.guests.id, id))
-      .get();
-    return row?.at ? new Date(row.at) : null;
-  }
-
   async setAuthProtection(
     id: string,
     creds: GuestAuthCredentials
@@ -539,11 +528,6 @@ export class SqliteGuestsRepository implements GuestsRepository {
       .set({
         authProtected: creds.authProtected,
         passwordHash: creds.passwordHash,
-        ...(creds.passwordHash === null
-          ? {}
-          : {
-              passwordSetAt: realNow().toISOString(),
-            }),
         version: sql`${schema.guests.version} + (${schema.guests.authProtected} != ${creds.authProtected ? 1 : 0})`,
       })
       .where(eq(schema.guests.id, id))
@@ -559,7 +543,10 @@ export class SqliteGuestsRepository implements GuestsRepository {
     } = data;
 
     // Email settings are left to their column defaults.
-    this.db.insert(schema.guests).values({ id, name, email }).run();
+    this.db
+      .insert(schema.guests)
+      .values({ id, name, email, nameUnconfirmed: data.nameUnconfirmed })
+      .run();
     return {
       id,
       name,
@@ -574,6 +561,10 @@ export class SqliteGuestsRepository implements GuestsRepository {
     };
   }
 
+  async isNameUnconfirmed(id: string): Promise<boolean> {
+    return this.findRow(id)?.nameUnconfirmed ?? false;
+  }
+
   async findOrCreateByEmail(
     data: NewGuest
   ): Promise<{ guest: CompleteGuest; created: boolean }> {
@@ -581,6 +572,7 @@ export class SqliteGuestsRepository implements GuestsRepository {
     const {
       name,
       info: { email },
+      nameUnconfirmed = false,
     } = data;
 
     // Atomic under concurrency: the unique index on lower(email) makes the
@@ -589,7 +581,7 @@ export class SqliteGuestsRepository implements GuestsRepository {
       return { guest: await this.create(data), created: true };
     const inserted = this.db
       .insert(schema.guests)
-      .values({ id, name, email })
+      .values({ id, name, email, nameUnconfirmed })
       .onConflictDoNothing()
       .returning()
       .all();
@@ -702,6 +694,7 @@ export class SqliteGuestsRepository implements GuestsRepository {
             prompts: data.prompts,
             languages: data.languages,
             contacts: data.contacts,
+            nameUnconfirmed: false,
             profileUpdatedAt: changed
               ? now.toISOString()
               : before.profileUpdatedAt,

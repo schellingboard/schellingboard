@@ -9,6 +9,7 @@ import type { z } from "zod";
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
 import { credentialsChanged } from "@/server/kernel/credential-changes";
+import { makePerson } from "@/server/kernel/make-person";
 import { recordingProposalCascade } from "@/server/kernel/proposal-cascade";
 import {
   conflict,
@@ -26,6 +27,7 @@ import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import { withStoredFile } from "@/server/kernel/stored-files";
 
 import type { PeopleDeps } from "../ports";
+import { retireTokens } from "./auth-tokens";
 
 export interface AdminGuest {
   id: string;
@@ -167,27 +169,17 @@ export const createGuest =
     return uow.run(async (tx) => {
       for (const eventId of eventIds)
         if (!(await tx.events.findById(eventId))) return eventNotFound();
-      // findOrCreateByEmail is atomic (unique index on lower(email)), so a
-      // concurrent create with the same email can't slip past this check.
-      const { guest, created } = await tx.guests.findOrCreateByEmail({
-        name,
-        info: { email },
-      });
+      const { guest, created } = await makePerson(
+        tx,
+        { name, email, eventIds },
+        byAdmin(actor, now)
+      );
       if (!created) return emailTaken();
       if (
         username !== null &&
         (await tx.guests.setUsername(guest.id, username)) === "taken"
       )
         return usernameTaken();
-      await recordingShownGuests(
-        tx,
-        eventIds,
-        async () => {
-          for (const eventId of eventIds)
-            await tx.guests.assignToEvent(eventId, [guest.id]);
-        },
-        byAdmin(actor, now)
-      );
       const stored = (await tx.guests.findById(guest.id)) ?? guest;
       return ok(toAdminGuest(stored, eventIds, false, false, username));
     });
@@ -353,7 +345,7 @@ export const setSiteAdmin =
   ({ uow }: PeopleDeps) =>
   async (
     actor: Actor,
-    input: { id: string; siteAdmin: boolean },
+    input: { id: string; siteAdmin: boolean; resetPassword?: boolean },
     now: Date
   ): Promise<Result<AdminGuest>> => {
     if (!actor.admin) return adminRequired();
@@ -363,7 +355,24 @@ export const setSiteAdmin =
       const done = await recordingShownGuests(
         tx,
         await tx.guests.listShownEventIds(input.id),
-        () => tx.guests.setSiteAdmin(input.id, input.siteAdmin),
+        async () => {
+          const granting =
+            input.siteAdmin &&
+            input.resetPassword &&
+            !(await tx.guests.getSiteAdmin(input.id));
+          const found = await tx.guests.setSiteAdmin(input.id, input.siteAdmin);
+          // In one step, so a password of unknown origin never administers.
+          // Only while granting: a stale list must not lock out a sitting admin.
+          if (found && granting) {
+            await tx.guests.setAuthProtection(input.id, {
+              authProtected: true,
+              passwordHash: null,
+            });
+            await tx.loginSessions.deleteForGuest(input.id);
+            await retireTokens(tx, input.id);
+          }
+          return found;
+        },
         byAdmin(actor, now)
       );
       if (!done) return guestNotFound();

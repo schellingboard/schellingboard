@@ -95,6 +95,66 @@ const withBo = (call: FakeCall): Response | undefined =>
     ? Response.json({ items: [bo], nextCursor: null })
     : answers(call);
 
+describe(
+  "login and join links for a proxy person",
+  { tags: ["025-US2"] },
+  () => {
+    const fixed = (call: FakeCall): Response | undefined =>
+      call.path === "/api/v1/me/identity"
+        ? Response.json({
+            guestId: "bo",
+            fixedBy: { logoutUrl: "", siteAdmin: false },
+          })
+        : withBo(call);
+
+    it("shows the fixed name instead of the login form", async () => {
+      await open({ handler: fixed, path: "/auth/login", identity: "bo" });
+
+      expect(
+        await screen.findByText(/The proxy signs you in as Bo/)
+      ).toBeTruthy();
+      expect(screen.queryByLabelText("Password")).toBeNull();
+    });
+
+    it("lets a site admin without admin rights log in as themself", async () => {
+      await open({
+        handler: (call) =>
+          call.path === "/api/v1/me/identity"
+            ? Response.json({
+                guestId: "bo",
+                fixedBy: { logoutUrl: "", siteAdmin: true },
+                adminNeedsSignIn: true,
+              })
+            : withBo(call),
+        path: "/auth/login?redirect=%2Fadmin&guest=someone-else",
+        identity: "bo",
+      });
+
+      expect(
+        await screen.findByRole("heading", { name: "Log in as Bo" })
+      ).toBeTruthy();
+      expect(
+        screen.getByText("Sign in with your password to use admin.")
+      ).toBeTruthy();
+    });
+
+    it("says so when the join link is another person's", async () => {
+      await open({
+        handler: (call) =>
+          call.path === "/api/v1/auth/join"
+            ? problem(403, "identity.fixed")
+            : fixed(call),
+        path: "/join/tok",
+        identity: "bo",
+      });
+
+      expect(
+        await screen.findByText(/The proxy decides who you are/)
+      ).toBeTruthy();
+    });
+  }
+);
+
 describe("the site password page", { tags: ["002-US1"] }, () => {
   it("is the screen at /login, not an event of that name", async () => {
     await open({ path: "/login", identity: null });
@@ -187,6 +247,28 @@ describe("the sign-in pages", { tags: ["003-US4"] }, () => {
     await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith(target));
   });
 
+  it(
+    "asks a site admin whose session gives no rights for the password",
+    { tags: ["016-US4"] },
+    async () => {
+      await open({
+        handler: (call) =>
+          call.path === "/api/v1/me/identity"
+            ? Response.json({ guestId: "bo", adminNeedsSignIn: true })
+            : withBo(call),
+        path: "/auth/login?redirect=%2Fadmin",
+        identity: "bo",
+      });
+
+      expect(
+        await screen.findByText("Sign in with your password to use admin.")
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("heading", { name: "Log in as Bo" })
+      ).toBeTruthy();
+    }
+  );
+
   it("says a login link naming nobody is invalid", async () => {
     await open({
       handler: withBo,
@@ -251,6 +333,28 @@ describe("the settings page", { tags: ["013-US5"] }, () => {
       await screen.findByRole("heading", { name: "Settings" })
     ).toBeTruthy();
     expect(screen.getByText(/Email me when/)).toBeTruthy();
+  });
+
+  it("hides the account security section while a proxy fixes the identity", async () => {
+    const fixed = (siteAdmin: boolean) => (call: FakeCall) =>
+      call.path === "/api/v1/me/identity"
+        ? Response.json({
+            guestId: "al",
+            fixedBy: { logoutUrl: "", siteAdmin },
+          })
+        : answers(call);
+
+    await open({ handler: fixed(false), path: "/settings", identity: "al" });
+    await screen.findByText(/Email me when/);
+    expect(
+      screen.queryByRole("heading", { name: "Account security" })
+    ).toBeNull();
+    cleanup();
+
+    await open({ handler: fixed(true), path: "/settings", identity: "al" });
+    expect(
+      await screen.findByRole("heading", { name: "Account security" })
+    ).toBeTruthy();
   });
 
   it("asks to select a name first, but keeps the device's appearance", async () => {

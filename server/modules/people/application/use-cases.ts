@@ -37,7 +37,9 @@ import {
   updateLabel,
 } from "./labels";
 import { updateMyLocale } from "./locale";
+import { createPasswordLink, mailPasswordLink } from "./password-links";
 import {
+  confirmMyName,
   getProfile,
   getProfileActivity,
   listAttendees,
@@ -72,6 +74,7 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     listEventProfiles: listEventProfiles(deps),
     updateMyLocale: updateMyLocale(deps),
     updateMyProfile: updateMyProfile(deps),
+    confirmMyName: confirmMyName(deps),
     replaceMyAvatar: replaceMyAvatar(deps),
     removeMyAvatar: removeMyAvatar(deps),
     listGuests: listGuests(deps),
@@ -84,6 +87,8 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     issueBootstrapToken: issueBootstrapToken(deps),
     announceBootstrap: announceBootstrap(deps),
     bootstrapAdmin: bootstrapAdmin(deps),
+    createPasswordLink: createPasswordLink(deps),
+    mailPasswordLink: mailPasswordLink(deps),
     createJoinLink: createJoinLink(deps),
     mailJoinLinks: mailJoinLinks(deps),
     joinWithLink: joinWithLink(deps),

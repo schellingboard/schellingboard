@@ -29,7 +29,7 @@ const requestLoginCode = createRoute({
   path: "/auth/login-code",
   tags: ["auth"],
   description:
-    "Emails the guest, named by `guestId` or by `identifier` (email or username; exactly one), a single-use login code and link. An identifier nobody holds answers 204 too. `auth.codeRecentlySent` (409) while a code sent within the last minute is still valid; `auth.codeSpent` (409) when it has no guesses left; `auth.tooManyEmails` (429); `auth.mailUnavailable` (503) when the server cannot send email; `auth.mailFailed` (503) when sending failed.",
+    "Emails the guest, named by `guestId` or by `identifier` (email or username; exactly one), a single-use login code and link. An identifier nobody holds answers 204 too. `auth.codeRecentlySent` (409) while a code sent within the last minute is still valid; `auth.codeSpent` (409) when it has no guesses left; `auth.tooManyEmails` (429); `auth.mailUnavailable` (503) when the server cannot send email; `auth.mailFailed` (503) when sending failed. Behind a sign-in proxy, only a site admin asking for themself; `identity.fixed` (403) otherwise.",
   request: { body: body(loginCodeBodySchema) },
   responses: { 204: noContent("The code was emailed"), ...problemDefault },
 });
@@ -49,7 +49,7 @@ const resetPassword = createRoute({
   path: "/auth/reset",
   tags: ["auth"],
   description:
-    "Sets the password the emailed link allows and protects the name; signs no one in. Other browsers' sessions of the guest end (all of them when the name was already protected). `auth.credentialWrong` (403) for a wrong, expired or used token; `password.invalid` (400).",
+    "Sets the password a password link allows (emailed by the guest's request, or handed out by an admin) and protects the name; signs no one in. Other browsers' sessions of the guest end (all of them when the guest had a password). `auth.credentialWrong` (403) for a wrong, expired or used token; `password.invalid` (400).",
   request: { body: body(resetBodySchema) },
   responses: { 204: noContent("The password is set"), ...problemDefault },
 });
@@ -59,7 +59,7 @@ const logIn = createRoute({
   path: "/auth/login",
   tags: ["auth"],
   description:
-    "Logs in as a guest, named by `guestId` or by `identifier` (email or username; exactly one), with the password or an emailed login code, and sets the guest cookie. `auth.credentialWrong` (403) for a wrong or expired password or code; `auth.tooManyAttempts` (429) while the password is locked, when a code still works.",
+    "Logs in as a guest, named by `guestId` or by `identifier` (email or username; exactly one), with the password or an emailed login code, and sets the guest cookie. `auth.credentialWrong` (403) for a wrong or expired password or code; `auth.tooManyAttempts` (429) while the password is locked, when a code still works. Behind a sign-in proxy, only a site admin logging in as themself; `identity.fixed` (403) otherwise.",
   request: { body: body(loginBodySchema) },
   responses: {
     200: json(identitySchema, "The guest the browser now acts as"),
@@ -81,7 +81,7 @@ const bootstrap = createRoute({
   path: "/auth/bootstrap",
   tags: ["auth"],
   description:
-    "Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409).",
+    "Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. A person the sign-in proxy identifies becomes the site admin themselves, with no other field and no cookie. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409).",
   request: { body: body(bootstrapBodySchema) },
   responses: {
     200: json(identitySchema, "The site admin the browser now acts as"),
@@ -94,7 +94,7 @@ const join = createRoute({
   path: "/auth/join",
   tags: ["auth"],
   description:
-    "Exchanges a personal join link. While its guest set no password since the link was made, signs the browser in as them (verified), joins the event and sets the guest cookie. Afterwards it joins only a browser already signed in as that guest; otherwise `joined` is false and nothing changes, so the client asks for a sign-in and sends the token again. `join.tokenWrong` (403) for an unknown or replaced link.",
+    "Exchanges a personal join link. While its guest has no password and is no site admin, signs the browser in as them (verified), joins the event and sets the guest cookie. Otherwise it joins only a browser already signed in as that guest; otherwise `joined` is false and nothing changes, so the client asks for a sign-in and sends the token again. `join.tokenWrong` (403) for an unknown or replaced link.",
   request: { body: body(joinBodySchema) },
   responses: {
     200: json(joinResultSchema, "The guest and event the link names"),
@@ -105,6 +105,7 @@ const join = createRoute({
 export function addAuthRoutes(app: App, people: () => PeopleUseCases) {
   app.openapi(requestLoginCode, async (c) => {
     const result = await people().requestLoginCode(
+      c.var.actor,
       targetOf(c.req.valid("json"))
     );
     if (!result.ok) return problem(result.error);
@@ -141,10 +142,11 @@ export function addAuthRoutes(app: App, people: () => PeopleUseCases) {
   app.openapi(bootstrap, async (c) => {
     const result = await people().bootstrapAdmin(c.var.actor, {
       ...c.req.valid("json"),
+      proxySiteAdmins: c.var.proxy.siteAdmins,
       device: c.req.header("user-agent")?.slice(0, 200) ?? null,
     });
     if (!result.ok) return problem(result.error);
-    setGuestCookie(c, result.value);
+    if (result.value.session) setGuestCookie(c, result.value.session);
     return c.json({ guestId: result.value.guestId }, 200);
   });
 

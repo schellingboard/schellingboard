@@ -43,14 +43,34 @@ const remembered = {
 
 export type ChooseResult = { ok: true } | { ok: false; code: string };
 
+export type FixedIdentity = { logoutUrl: string; siteAdmin: boolean };
+
 /** `guestId` is undefined until the server has said who the browser acts as. */
 export type Viewer = {
   guestId: string | null | undefined;
+  /** Set while a sign-in proxy decides who the browser acts as. */
+  fixed?: FixedIdentity;
+  /** A site admin whose session gives no admin rights. */
+  adminNeedsSignIn?: boolean;
+  /** The name a proxy gave this person, until they confirm it. */
+  nameToConfirm?: string;
+  /** A sign-in proxy sent an email this site has no person for. */
+  proxyUnknownEmail?: boolean;
   choose: (guestId: string) => Promise<ChooseResult>;
   signOut: () => Promise<void>;
   /** Asks the server again, for a change it made without this page: a password reset ends the session. */
   refresh: () => Promise<void>;
 };
+
+const flagsOf = (data: {
+  adminNeedsSignIn?: boolean;
+  nameToConfirm?: string;
+  proxyUnknownEmail?: boolean;
+}) => ({
+  adminNeedsSignIn: data.adminNeedsSignIn === true,
+  nameToConfirm: data.nameToConfirm,
+  proxyUnknownEmail: data.proxyUnknownEmail === true,
+});
 
 export const ViewerContext = createContext<Viewer | null>(null);
 
@@ -73,6 +93,12 @@ export function ViewerProvider({
   children: ReactNode;
 }) {
   const [guestId, setGuestId] = useState<string | null | undefined>(undefined);
+  const [fixed, setFixed] = useState<FixedIdentity>();
+  const [flags, setFlags] = useState({
+    adminNeedsSignIn: false,
+    nameToConfirm: undefined as string | undefined,
+    proxyUnknownEmail: false,
+  });
   // The first answer can arrive after the viewer has already taken a name,
   // and must not take it back.
   const decided = useRef(false);
@@ -93,6 +119,8 @@ export function ViewerProvider({
           if (decided.current) return;
           remembered.write(data.guestId);
           if (data.guestId) setStored(data.locale);
+          setFixed(data.fixedBy);
+          setFlags(flagsOf(data));
           setGuestId(data.guestId);
         })
         .catch(() => {
@@ -149,6 +177,8 @@ export function ViewerProvider({
       decided.current = true;
       remembered.write(data.guestId);
       if (data.guestId) setStored(data.locale);
+      setFixed(data.fixedBy);
+      setFlags(flagsOf(data));
       setGuestId(data.guestId);
     } catch {
       // Offline: the known viewer stands until the next load asks again.
@@ -156,8 +186,8 @@ export function ViewerProvider({
   }, [api, persistence, guestId, setStored]);
 
   const value = useMemo(
-    () => ({ guestId, choose, signOut, refresh }),
-    [guestId, choose, signOut, refresh]
+    () => ({ guestId, fixed, ...flags, choose, signOut, refresh }),
+    [guestId, fixed, flags, choose, signOut, refresh]
   );
   return (
     <ViewerContext.Provider value={value}>{children}</ViewerContext.Provider>

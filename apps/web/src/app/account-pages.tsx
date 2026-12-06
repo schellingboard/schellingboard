@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { safeRedirectPath } from "@schellingboard/domain/safe-redirect";
 import { useRouter } from "@tanstack/react-router";
@@ -281,12 +282,52 @@ function Login({
 }: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
   const { params } = useUrlSearchParams();
   const calls = useMemo(() => signInCalls(api), [api]);
-  const guestId = params.get("guest");
+  const viewer = useViewer();
+  if (viewer.guestId === undefined)
+    return (
+      <p role="status">
+        <Trans>Loading…</Trans>
+      </p>
+    );
+  if (viewer.fixed && !viewer.adminNeedsSignIn) {
+    const me = entries.find((e) => e.id === viewer.guestId);
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 sm:px-0">
+        <h1 className="text-2xl font-bold">
+          <Trans>Log in</Trans>
+        </h1>
+        <p role="status" className="text-fg-muted">
+          {me ? (
+            <Trans>
+              The proxy signs you in as {me.name}. There is nothing to log in to
+              here.
+            </Trans>
+          ) : (
+            <Trans>
+              The proxy signs you in. There is nothing to log in to here.
+            </Trans>
+          )}
+        </p>
+        <a href="/" className="self-start text-sm underline">
+          <Trans>Go to the start page</Trans>
+        </a>
+      </div>
+    );
+  }
+  // Such a person may have neither an email nor a username to type, and behind
+  // a proxy they can log in as nobody else.
+  const own = viewer.adminNeedsSignIn ? viewer.guestId : null;
+  const guestId = viewer.fixed ? own : (params.get("guest") ?? own);
   const named = entries.find((e) => e.id === guestId);
   if (guestId && !named && !loaded) return <DirectoryWait failed={failed} />;
   return (
     <LoginScreen
       calls={calls}
+      notice={
+        viewer.adminNeedsSignIn
+          ? t`Sign in with your password to use admin.`
+          : undefined
+      }
       guest={guestId ? (named ?? null) : undefined}
       code={params.get("code") ?? undefined}
       onSignedIn={() =>
@@ -304,12 +345,19 @@ function Bootstrap({
 }: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
   const { params } = useUrlSearchParams();
   const calls = useMemo(() => signInCalls(api), [api]);
-  if (!loaded) return <DirectoryWait failed={failed} />;
+  const viewer = useViewer();
+  if (!loaded || viewer.guestId === undefined)
+    return <DirectoryWait failed={failed} />;
   return (
     <BootstrapScreen
       calls={calls}
       token={params.get("token") ?? undefined}
       guests={entries}
+      proxyPerson={
+        viewer.fixed
+          ? { name: entries.find((e) => e.id === viewer.guestId)?.name }
+          : undefined
+      }
       onBootstrapped={() => hardNavigate("/admin/events")}
     />
   );
@@ -368,6 +416,7 @@ function Security({
   const state = useSyncExternalStore(query.subscribe, query.get);
   const calls = useMemo(() => signInCalls(api), [api]);
   const guest = entries.find((e) => e.id === viewer.guestId);
+  if (viewer.fixed && !viewer.fixed.siteAdmin) return null;
   if (viewer.guestId && !guest && !loaded)
     return <DirectoryWait failed={failed} />;
   return (

@@ -42,6 +42,10 @@ import type {
   Notification,
 } from "@schellingboard/domain/notification";
 import type {
+  ProxySignIn,
+  ProxySignInState,
+} from "@schellingboard/domain/proxy-sign-in";
+import type {
   DueReminderCandidate,
   ReminderKey,
 } from "@schellingboard/domain/reminder";
@@ -61,6 +65,11 @@ export interface SettingsRepository {
   get(): Promise<SiteSettings>;
   /** Upserts the singleton row and returns the merged settings. */
   update(patch: Partial<SiteSettings>): Promise<SiteSettings>;
+  getProxySignIn(): Promise<ProxySignInState>;
+  /** The secret's sha256 hash, kept apart so no read of the settings carries it. */
+  getProxySecretHash(): Promise<string | null>;
+  updateProxySignIn(patch: Partial<ProxySignIn>): Promise<ProxySignInState>;
+  setProxySecretHash(hash: string | null): Promise<void>;
 }
 
 export interface DaysRepository {
@@ -157,10 +166,11 @@ export interface EventsRepository {
       | keyof EventMeetingSettings
       | "identityMode"
       | "readAccess"
+      | "proxyJoins"
     > &
       Partial<
         EventMeetingSettings &
-          Pick<Event, "slug" | "identityMode" | "readAccess">
+          Pick<Event, "slug" | "identityMode" | "readAccess" | "proxyJoins">
       >
   ): Promise<StoredEvent>;
   /**
@@ -260,6 +270,8 @@ export interface AuthCodesRepository {
 export type NewGuest = {
   name: string;
   info: { email: string | null };
+  /** The name was guessed, not typed by the person. */
+  nameUnconfirmed?: boolean;
 };
 
 export interface GuestsRepository {
@@ -320,8 +332,6 @@ export interface GuestsRepository {
   setAuthProtection(id: string, creds: GuestAuthCredentials): Promise<boolean>;
   /** The guest whose email or (lowercase) username is `identifier`, matched case-insensitively. */
   findLoginId(identifier: string): Promise<string | null>;
-  /** When the password last changed; null when unknown or never set. */
-  getPasswordSetAt(id: string): Promise<Date | null>;
   getSiteAdmin(id: string): Promise<boolean>;
   listSiteAdminIds(): Promise<string[]>;
   listPasswordIds(): Promise<string[]>;
@@ -345,6 +355,7 @@ export interface GuestsRepository {
   findOrCreateByEmail(
     data: NewGuest
   ): Promise<{ guest: CompleteGuest; created: boolean }>;
+  isNameUnconfirmed(id: string): Promise<boolean>;
   // Usage: an admin updates a user (name and email). Email settings are not
   // touched: those belong to the guest, via updateProfile. Undefined, changing
   // nothing, if the guest is gone or not at `expectedVersion`.

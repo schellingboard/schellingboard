@@ -3,7 +3,9 @@ import { msg } from "@lingui/core/macro";
 
 /** Source text is English; the dates live in the domain's `releaseNotes`. */
 export const releaseHighlights: Record<string, MessageDescriptor[]> = {
-  Unreleased: [],
+  Unreleased: [
+    msg`**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings.`,
+  ],
   "5.4.0": [
     msg`**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily.`,
     msg`**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first.`,

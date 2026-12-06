@@ -643,6 +643,11 @@ export const features = {
         actor: "organizer",
         priority: "P1",
       },
+      US6: {
+        title: "Organizer gives a user a password link",
+        actor: "organizer",
+        priority: "P1",
+      },
     },
   },
   "017": {
@@ -842,6 +847,28 @@ export const features = {
         title: "Visitor of the public demo cannot lock others out of its names",
         actor: "attendee",
         priority: "P3",
+      },
+    },
+  },
+  "025": {
+    slug: "proxy-sign-in",
+    component: "auth",
+    stories: {
+      US1: {
+        title: "Organizer lets a sign-in proxy identify attendees",
+        actor: "organizer",
+        priority: "P1",
+      },
+      US2: {
+        title:
+          "Attendee behind the proxy acts as themselves without picking a name",
+        actor: "attendee",
+        priority: "P1",
+      },
+      US3: {
+        title: "Attendee of a verified event signs in on their first action",
+        actor: "attendee",
+        priority: "P1",
       },
     },
   },

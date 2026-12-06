@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "3c2cf069-76ba-4f35-aef9-b885a5fd1561",
+  "id": "fbf7bb8d-3a24-4b5f-944c-4feaa38d181a",
   "prevId": "c3444bf9-cbe8-407b-a2c8-03be5d26491f",
   "tables": {
     "auth_codes": {
@@ -437,42 +437,6 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "declared_items": {
-      "name": "declared_items",
-      "columns": {
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "item_id": {
-          "name": "item_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "declared_items_kind_key_pk": {
-          "columns": ["kind", "key"],
-          "name": "declared_items_kind_key_pk"
-        }
-      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -3115,6 +3079,53 @@
           "notNull": true,
           "autoincrement": false,
           "default": "''"
+        },
+        "proxy_enabled": {
+          "name": "proxy_enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "proxy_header": {
+          "name": "proxy_header",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'X-Forwarded-Email'"
+        },
+        "proxy_secret_hash": {
+          "name": "proxy_secret_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "proxy_addresses": {
+          "name": "proxy_addresses",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "proxy_logout_url": {
+          "name": "proxy_logout_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "proxy_site_admins": {
+          "name": "proxy_site_admins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
         }
       },
       "indexes": {},

@@ -27,6 +27,23 @@ export const siteSettings = sqliteTable("site_settings", {
     .notNull()
     .default("Welcome! Browse the schedules for each event below."),
   mapImageUrl: text("map_image_url").notNull().default(""),
+  proxyEnabled: integer("proxy_enabled", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  proxyHeader: text("proxy_header").notNull().default("X-Forwarded-Email"),
+  proxySecretHash: text("proxy_secret_hash"),
+  proxyAddresses: text("proxy_addresses", { mode: "json" })
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  proxyLogoutUrl: text("proxy_logout_url").notNull().default(""),
+  proxySiteAdmins: integer("proxy_site_admins", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  proxyCreatePeople: integer("proxy_create_people", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  proxyNameHeader: text("proxy_name_header").notNull().default(""),
 });
 
 export const guests = sqliteTable(
@@ -117,12 +134,14 @@ export const guests = sqliteTable(
     passwordHash: text("password_hash"),
     // Lowercase, optional; password sign-in takes it or the email.
     username: text("username"),
-    // When the password last changed to a non-empty one; a join link made
-    // before it asks for a sign-in instead. NULL for passwords set earlier.
-    passwordSetAt: text("password_set_at"),
     // Verified sessions of a site admin act with admin rights; the role also
     // protects the name, whatever authProtected says.
     siteAdmin: integer("site_admin", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    // A name taken from an email or a proxy header, not yet seen by the
+    // person; saving a profile clears it.
+    nameUnconfirmed: integer("name_unconfirmed", { mode: "boolean" })
       .notNull()
       .default(false),
     version: integer("version").notNull().default(1),
@@ -215,6 +234,9 @@ export const events = sqliteTable(
       .notNull()
       .default(false),
     icon: text("icon"),
+    proxyJoins: integer("proxy_joins", { mode: "boolean" })
+      .notNull()
+      .default(false),
     identityMode: text("identity_mode")
       .$type<IdentityMode>()
       .notNull()

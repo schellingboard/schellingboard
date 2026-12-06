@@ -20,12 +20,25 @@ There is no shared admin password any more; a server that still sets `ADMIN_PASS
 warning, and the setting does nothing. A site admin's name is protected, and changes they make are
 recorded under their name.
 
+A join link never gives admin rights. A site admin signed in by one acts as an attendee, and
+`/admin` asks them to sign in with their password. A site admin's password changes only with the old
+one or through a [password link](#password-links); they cannot set one without it.
+
 - **The first site admin**: while the site has none, the server logs a one-time link at start (valid
   24 hours). Open it, choose your name or enter a name and email, and set a username and password.
-  To get a new link later, set `SB_BOOTSTRAP_LINK=1` for one start.
+  To get a new link later, set `SB_BOOTSTRAP_LINK=1` for one start. A person the
+  [sign-in proxy](../self-hosting/proxy-sign-in.md) identifies sees only a note and a button, and
+  becomes the site admin themselves, with no username or password. This works only while **Site
+  admins sign in through the proxy too** is on; otherwise the link is refused and kept, and you set
+  `SB_DISABLE_PROXY_SIGN_IN=1` to use the form.
 - **Make site admin / Remove site admin**: on the Users page, per user. The last site admin cannot
-  be removed. A site admin who has not set a password yet is marked "No password yet" and signs in
-  with a reset link.
+  be removed. A site admin who has not set a password yet is marked "No password yet".
+  - For a user **without a password**, the confirmation offers **Send password link** (when the site
+    sends email and the user has an address) or **Copy password link**. They set a password, sign
+    in, and can use admin.
+  - For a user **with a password**, you can keep it or choose **Reset password**: the password stops
+    working, their sessions end, and you give them a password link. Do this if you are not sure that
+    they set the password themselves, for example after a forwarded join link.
 
 ## Site settings
 
@@ -35,6 +48,39 @@ One global row shown when there's more than one event (see
 - **Title** (required) and **Description** (Markdown) for the landing page. The title also names the
   browser tab and the installed app.
 - **Map image** — JPEG/PNG/WebP, max 5 MB.
+
+### Sign-in through a proxy
+
+If a sign-in proxy such as oauth2-proxy or Authelia sits in front of the site, this card lets it
+identify attendees, so nobody picks a name or enters a code. Set the proxy up first, following
+[Sign-in through a proxy](../self-hosting/proxy-sign-in.md). The card is off by default. If a
+setting locks everyone out, see
+[If you lock yourself out](../self-hosting/proxy-sign-in.md#if-you-lock-yourself-out).
+
+- **Header with the email** — the request header that carries the person's email. The email must
+  match the **system email** of a guest; a contact email typed into a profile never counts. A
+  request without the header signs in the normal way, and a request with an unknown email carries on
+  without a name.
+- **Secret** — **Make secret** shows a value once; configure the proxy to send it in the
+  `X-SchellingBoard-Proxy-Secret` header. Requests without it are not signed in. **Replace secret**
+  makes a new one, **Remove secret** stops requiring it.
+- **Proxy addresses** — IP addresses or ranges of the proxy. If you set both a secret and addresses,
+  a request needs both.
+- **Sign out address** — where **Sign out** leads (the proxy's logout page). Empty hides **Sign
+  out**.
+- **Site admins sign in through the proxy too** — off by default: a site admin behind the proxy is a
+  normal person and signs in with a password to administer.
+- **Create people the site does not know** — off by default: a person whose email matches no guest
+  sees a notice. On, they are made at their first visit and confirm their name in a **Your name**
+  window. **Header with the name** (optional) gives the name; otherwise the part of the email before
+  the `@` is used.
+
+The card lists the events that proxy people join. Switch an event on in its settings, see below.
+
+While the sign-in is on and neither a secret nor an address is set, the card shows a warning: anyone
+who reaches the app without the proxy can send the header and become any person. Under the card, a
+line tells you what your own request to the page carried (header missing, header trusted, or header
+ignored), so a wrong setup is visible at once.
 
 ## Events
 
@@ -54,6 +100,9 @@ One global row shown when there's more than one event (see
   are, with their personal join link, an emailed code or a password, and picking a name is not
   enough. _Open_: anyone can pick any name and act as that person. Existing events stay _Open_.
   Someone who takes part in any verified event needs proof in all of their events.
+- **People who sign in through the proxy join this event** — off by default. When on, everyone the
+  [proxy](#sign-in-through-a-proxy) signs in becomes a member, new and existing people alike. A
+  member you remove returns after the next change of this switch or server restart.
 - **Enforce session capacity as a hard limit** — when on, RSVPs are rejected once a session's
   capacity is reached; otherwise capacity is advisory only.
 - **Phases** — the three phase date ranges, see [How it works](how-it-works.md#the-three-phases).
@@ -145,6 +194,15 @@ quick; saving an edit sets the guest's events to those ticked.
 - Attendees edit their own About me/Pronouns/Avatar from a profile page once they've picked their
   name; admins don't set these.
 
+### Password links
+
+**Copy password link**, per user on the Users page, makes a link that sets that user's password. It
+is how someone without email gets a password, or a new one after forgetting it.
+
+- **Send it privately.** It works once, for 24 hours, and anyone who opens it can set the password.
+- **It signs no one in.** The user sets a password, then signs in with it.
+- **A new link ends the previous one.** A link is shown once; make another if you lost it.
+
 ### Labels
 
 An event's **Guests** tab has a **Labels** section for tags such as "Orga team", "Volunteer" or
@@ -159,14 +217,11 @@ On an event's **Guests** tab, **New link** makes a personal link for one guest: 
 messenger and send it. **Mail new links** emails a link to every guest of the event, or only to the
 ones you ticked; guests without an email are counted and skipped.
 
-- **A link signs its guest in and adds them to the event.** It asks for a sign-in instead once the
-  guest has set a password after the link was made, and always for a site admin.
+- **A link signs its guest in and adds them to the event.** For a guest who has a password, and for
+  a site admin, it asks for a sign-in instead.
 - **A new link replaces the guest's earlier one** for that event, and the guest is emailed that a
   new link exists. A link is shown once; make a new one if you lost it.
-- **A guest who forgot their password and cannot get email** (no address on file, or a site that
-  sends none) gets back in with a new link, then sets a new password under **Settings → Account
-  security** without the old one. Only a link login can do this, and never for a site admin. Whoever
-  has the link can do it, so share it privately. Other guests reset by email.
+- **A join link does not recover a password.** Use a [password link](#password-links).
 
 ### Attendees who protect their name
 
@@ -174,10 +229,10 @@ In an _Open_ event, any attendee can opt into [name protection](how-it-works.md#
 from their own settings. You can't turn it on or off for someone; to require proof of identity from
 everyone, make the event _Verified_.
 
-The one thing you _can_ do is fix a lockout. Protection is anchored to the guest's email address, so
-an attendee who's lost both their password and their mailbox is stuck until you **change their email
-address here** — codes then go to the new address and they can unlock themselves. **Verify who
-you're talking to first; this is effectively a password reset.**
+The one thing you _can_ do is fix a lockout. An attendee who forgot their password and cannot get a
+reset email gets a [password link](#password-links) from you. If their address on file is wrong, you
+can also **change the email address here**; codes then go to the new one. **Verify who you're
+talking to first: both let that person act under the name.**
 
 Deleting and recreating the guest also clears protection, but discards their votes, RSVPs, and
 profile — prefer changing the email.

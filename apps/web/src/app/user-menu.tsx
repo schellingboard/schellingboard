@@ -5,6 +5,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "../ui/dialog";
 import { useDismiss } from "../ui/use-dismiss";
 import { hardNavigate, hardReload } from "./hard-navigate";
+import { goToSignIn } from "./sign-in-redirect";
 import { endSiteSession } from "./site-session";
 import type { Viewer } from "./viewer";
 
@@ -24,9 +25,11 @@ const optionBase = "block w-full cursor-pointer px-4 py-2 text-left text-sm";
 export function UserMenu({
   viewer,
   guests,
+  signInOnly = false,
 }: {
   viewer: Viewer;
   guests: PickableGuest[] | undefined;
+  signInOnly?: boolean;
 }) {
   const [picking, setPicking] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,6 +56,27 @@ export function UserMenu({
     hardReload();
   };
 
+  const leaveThroughProxy = async (url: string) => {
+    try {
+      await viewer.signOut();
+      await endSiteSession();
+    } catch {
+      // The proxy ends the sign-in either way; a leftover session is harmless.
+    }
+    hardNavigate(url);
+  };
+
+  if (!current && viewer.fixed) return null;
+  if (signInOnly && !current)
+    return (
+      <button
+        type="button"
+        onClick={() => goToSignIn()}
+        className={`${chip} bg-brand-tint text-brand-fg hover:bg-brand-tint-hover`}
+      >
+        {t`Log in`}
+      </button>
+    );
   if (!current) {
     return (
       <>
@@ -127,16 +151,34 @@ export function UserMenu({
           >
             {t`My comments`}
           </a>
-          <div className="my-1 h-px bg-surface-muted" />
-          <button
-            type="button"
-            role="menuitem"
-            disabled={loggingOut}
-            onClick={() => void logOut()}
-            className={`${item} disabled:opacity-50`}
-          >
-            {loggingOut ? t`Logging out...` : t`Log out`}
-          </button>
+          {(!viewer.fixed || viewer.fixed.logoutUrl) && (
+            <div className="my-1 h-px bg-surface-muted" />
+          )}
+          {viewer.fixed ? (
+            viewer.fixed.logoutUrl && (
+              <a
+                role="menuitem"
+                href={viewer.fixed.logoutUrl}
+                className={item}
+                onClick={(e) => {
+                  e.preventDefault();
+                  void leaveThroughProxy(viewer.fixed?.logoutUrl ?? "");
+                }}
+              >
+                {t`Log out`}
+              </a>
+            )
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={loggingOut}
+              onClick={() => void logOut()}
+              className={`${item} disabled:opacity-50`}
+            >
+              {loggingOut ? t`Logging out...` : t`Log out`}
+            </button>
+          )}
           {logoutFailed && (
             <p role="alert" className="px-4 py-1 text-xs text-danger-fg">
               {t`Could not log out — try again`}
@@ -188,12 +230,7 @@ export function NamePicker({
       onClose();
       return onChosen?.();
     }
-    if (result.code === "guest.protected")
-      return hardNavigate(
-        `/auth/login?guest=${guest.id}&redirect=${encodeURIComponent(
-          location.pathname + location.search + location.hash
-        )}`
-      );
+    if (result.code === "guest.protected") return goToSignIn(guest.id);
     setError(msg`Could not select that name — try again`);
   };
 

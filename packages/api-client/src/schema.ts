@@ -3112,6 +3112,19 @@ export interface paths {
               guestId: string | null;
               /** @description The guest's chosen language; null follows the browser */
               locale: string | null;
+              /** @description Present when a sign-in proxy decides who the browser acts as: no name picker, no switching */
+              fixedBy?: {
+                /** @description Where Sign out leads; empty hides it */
+                logoutUrl: string;
+                /** @description Whether the person administers */
+                siteAdmin: boolean;
+              };
+              /** @description True when the person is a site admin but this session gives no admin rights: only a password or an emailed code does */
+              adminNeedsSignIn?: boolean;
+              /** @description The name a proxy sign-in gave the person, present until they confirm it */
+              nameToConfirm?: string;
+              /** @description True when a sign-in proxy sent an email that this site has no person for */
+              proxyUnknownEmail?: boolean;
               /** @description True when the browser holds a protected name it has not logged in to */
               awaitingLogin?: boolean;
             };
@@ -3545,6 +3558,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/name": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Sets the acting guest's name and marks it as confirmed: the answer to the first-visit dialog after a proxy sign-in made the person. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The profile with the confirmed name */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PublicProfile"];
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/avatar": {
     parameters: {
       query?: never;
@@ -3689,7 +3756,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Emails the guest, named by `guestId` or by `identifier` (email or username; exactly one), a single-use login code and link. An identifier nobody holds answers 204 too. `auth.codeRecentlySent` (409) while a code sent within the last minute is still valid; `auth.codeSpent` (409) when it has no guesses left; `auth.tooManyEmails` (429); `auth.mailUnavailable` (503) when the server cannot send email; `auth.mailFailed` (503) when sending failed. */
+    /** @description Emails the guest, named by `guestId` or by `identifier` (email or username; exactly one), a single-use login code and link. An identifier nobody holds answers 204 too. `auth.codeRecentlySent` (409) while a code sent within the last minute is still valid; `auth.codeSpent` (409) when it has no guesses left; `auth.tooManyEmails` (429); `auth.mailUnavailable` (503) when the server cannot send email; `auth.mailFailed` (503) when sending failed. Behind a sign-in proxy, only a site admin asking for themself; `identity.fixed` (403) otherwise. */
     post: {
       parameters: {
         query?: never;
@@ -3793,7 +3860,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Sets the password the emailed link allows and protects the name; signs no one in. Other browsers' sessions of the guest end (all of them when the name was already protected). `auth.credentialWrong` (403) for a wrong, expired or used token; `password.invalid` (400). */
+    /** @description Sets the password a password link allows (emailed by the guest's request, or handed out by an admin) and protects the name; signs no one in. Other browsers' sessions of the guest end (all of them when the guest had a password). `auth.credentialWrong` (403) for a wrong, expired or used token; `password.invalid` (400). */
     post: {
       parameters: {
         query?: never;
@@ -3845,7 +3912,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Logs in as a guest, named by `guestId` or by `identifier` (email or username; exactly one), with the password or an emailed login code, and sets the guest cookie. `auth.credentialWrong` (403) for a wrong or expired password or code; `auth.tooManyAttempts` (429) while the password is locked, when a code still works. */
+    /** @description Logs in as a guest, named by `guestId` or by `identifier` (email or username; exactly one), with the password or an emailed login code, and sets the guest cookie. `auth.credentialWrong` (403) for a wrong or expired password or code; `auth.tooManyAttempts` (429) while the password is locked, when a code still works. Behind a sign-in proxy, only a site admin logging in as themself; `identity.fixed` (403) otherwise. */
     post: {
       parameters: {
         query?: never;
@@ -3904,7 +3971,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409). */
+    /** @description Spends a bootstrap link: the guest named by `guestId`, or a new one made from `name` and `email`, becomes a site admin with the given username and password, and the browser is signed in as them. A person the sign-in proxy identifies becomes the site admin themselves, with no other field and no cookie. `bootstrap.tokenWrong` (403) for a wrong, expired or used link; `guest.emailTaken` and `username.taken` (409). */
     post: {
       parameters: {
         query?: never;
@@ -3921,8 +3988,8 @@ export interface paths {
             guestId?: string;
             name?: string;
             email?: string;
-            username: string;
-            password: string;
+            username?: string;
+            password?: string;
           };
         };
       };
@@ -3965,7 +4032,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Exchanges a personal join link. While its guest set no password since the link was made, signs the browser in as them (verified), joins the event and sets the guest cookie. Afterwards it joins only a browser already signed in as that guest; otherwise `joined` is false and nothing changes, so the client asks for a sign-in and sends the token again. `join.tokenWrong` (403) for an unknown or replaced link. */
+    /** @description Exchanges a personal join link. While its guest has no password and is no site admin, signs the browser in as them (verified), joins the event and sets the guest cookie. Otherwise it joins only a browser already signed in as that guest; otherwise `joined` is false and nothing changes, so the client asks for a sign-in and sends the token again. `join.tokenWrong` (403) for an unknown or replaced link. */
     post: {
       parameters: {
         query?: never;
@@ -3993,7 +4060,7 @@ export interface paths {
               guestId: string;
               /** @description The event the link opens */
               eventSlug: string;
-              /** @description False when the guest set a password after the link was made: sign in as them, then send the token again. Nothing changed. */
+              /** @description False when the guest has a password or is a site admin: sign in as them, then send the token again. Nothing changed. */
               joined: boolean;
             };
           };
@@ -4164,7 +4231,7 @@ export interface paths {
               username: string | null;
               /** @description False for a guest without an email address */
               hasEmail: boolean;
-              /** @description Whether this login may set the password without the old one: a verified one for a name with none, or a join-link one where no mail can reset it */
+              /** @description Whether this login may set the first password: a verified one, for a name with none that is no site admin */
               canSetPassword: boolean;
             };
           };
@@ -4234,7 +4301,7 @@ export interface paths {
         };
       };
     };
-    /** @description Sets the password of a name without needing the old one, and protects it. Needs a verified login (a join link or a code), not a picked name: `auth.verificationRequired` (403). A name that has a password gets `auth.passwordSet` (409): `PUT` changes it, or a reset link replaces it. Only a join-link login may replace a forgotten password here, and only where no mail can reset it (no email on file, or the site sends none); never for a site admin. */
+    /** @description Sets the password of a name without needing the old one, and protects it. Needs a verified login (a join link or a code), not a picked name: `auth.verificationRequired` (403). A name that has a password gets `auth.passwordSet` (409): `PUT` changes it, or a password link replaces it. A site admin is refused with `siteAdmin.passwordLink` (403): their password changes only with the old one or through a password link. */
     post: {
       parameters: {
         query?: never;
@@ -5446,6 +5513,8 @@ export interface paths {
               | "UserGroupIcon"
               | "WrenchIcon"
               | null;
+            /** @description People who sign in through the proxy join this event. Omitted: unchanged on edit, off on create */
+            proxyJoins?: boolean;
             /**
              * @description open: picking a name is enough to act; verified: a checked login is needed. Omitted: unchanged on edit, verified on create
              * @enum {string}
@@ -5616,6 +5685,8 @@ export interface paths {
               | "UserGroupIcon"
               | "WrenchIcon"
               | null;
+            /** @description People who sign in through the proxy join this event. Omitted: unchanged on edit, off on create */
+            proxyJoins?: boolean;
             /**
              * @description open: picking a name is enough to act; verified: a checked login is needed. Omitted: unchanged on edit, verified on create
              * @enum {string}
@@ -7087,7 +7158,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** @description Grants or revokes the site-admin role, which also protects the guest's name. Revoking the last site admin is 409 siteAdmin.last. */
+    /** @description Grants or revokes the site-admin role, which also protects the guest's name. Revoking the last site admin is 409 siteAdmin.last. `resetPassword` also takes away the password the guest has. */
     put: {
       parameters: {
         query?: never;
@@ -7104,6 +7175,8 @@ export interface paths {
         content: {
           "application/json": {
             siteAdmin: boolean;
+            /** @description While granting the role to someone not yet a site admin: removes the password and ends the guest's sessions, so only a password link or an emailed code lets them in */
+            resetPassword?: boolean;
           };
         };
       };
@@ -7129,6 +7202,104 @@ export interface paths {
       };
     };
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/guests/{id}/password-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Makes a link to set the guest's password, for the admin to hand over; it ends the guest's earlier password link and signs no one in. The token is shown only in this answer. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The new link */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Shown once; put it in `/auth/reset?guest={id}&token={token}`. Works once, for 24 hours, and ends the earlier link. */
+              token: string;
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/guests/{id}/password-link/mail": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Makes a password link, valid 24 hours, and mails it to the guest. `guest.noEmail` (409) without an email; `auth.mailUnavailable` (503) when the server cannot send email; `auth.mailFailed` (503) when sending failed. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Sent */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -7943,6 +8114,221 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/proxy-sign-in": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description The sign-in through a proxy, and what this request carried (never the secret). */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The proxy sign-in settings */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              enabled: boolean;
+              /** @description The request header that carries the email */
+              headerName: string;
+              /** @description IPs or CIDR ranges of the proxy; empty means no address check */
+              addresses: string[];
+              /** @description Where Sign out leads; empty hides it */
+              logoutUrl: string;
+              /** @description Whether site admins sign in through the proxy */
+              siteAdmins: boolean;
+              /** @description Whether an email no person has makes a new person */
+              createPeople: boolean;
+              /** @description The header with a new person's name; empty uses the email */
+              nameHeader: string;
+              /** @description Whether a secret is required of the proxy */
+              secretSet: boolean;
+              /** @description What this request carried; null while the sign-in is off */
+              ownRequest: {
+                headerSeen: boolean;
+                trusted: boolean;
+              } | null;
+              /** @description Whether SB_DISABLE_PROXY_SIGN_IN makes the server ignore these settings */
+              disabledByEnvironment: boolean;
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    /** @description Replaces the proxy sign-in options; the secret is kept. */
+    put: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            enabled: boolean;
+            /** @description The request header that carries the email */
+            headerName: string;
+            /** @description IPs or CIDR ranges of the proxy; empty means no address check */
+            addresses: string[];
+            /** @description Where Sign out leads; empty hides it */
+            logoutUrl: string;
+            /** @description Whether site admins sign in through the proxy */
+            siteAdmins: boolean;
+            /** @description Whether an email no person has makes a new person */
+            createPeople: boolean;
+            /** @description The header with a new person's name; empty uses the email */
+            nameHeader: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The saved settings */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              enabled: boolean;
+              /** @description The request header that carries the email */
+              headerName: string;
+              /** @description IPs or CIDR ranges of the proxy; empty means no address check */
+              addresses: string[];
+              /** @description Where Sign out leads; empty hides it */
+              logoutUrl: string;
+              /** @description Whether site admins sign in through the proxy */
+              siteAdmins: boolean;
+              /** @description Whether an email no person has makes a new person */
+              createPeople: boolean;
+              /** @description The header with a new person's name; empty uses the email */
+              nameHeader: string;
+              /** @description Whether a secret is required of the proxy */
+              secretSet: boolean;
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/proxy-sign-in/secret": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Makes a new secret the proxy must send in `X-SchellingBoard-Proxy-Secret`, replacing any earlier one. It is shown only in this answer. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The new secret */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @description Shown once; only its hash is kept */
+              secret: string;
+            };
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    /** @description Stops requiring a secret of the proxy. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The secret is removed */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/updates": {
     parameters: {
       query?: never;
@@ -8456,6 +8842,7 @@ export interface components {
       slotIncrementMinutes: number;
       rsvpCapacityHardLimit: boolean;
       icon: string | null;
+      proxyJoins: boolean;
       /** @enum {string} */
       identityMode: "open" | "verified";
       /** @enum {string} */
@@ -8650,6 +9037,7 @@ export interface components {
       slotIncrementMinutes: number;
       rsvpCapacityHardLimit: boolean;
       icon: string | null;
+      proxyJoins: boolean;
       /** @enum {string} */
       identityMode: "open" | "verified";
       /** @enum {string} */

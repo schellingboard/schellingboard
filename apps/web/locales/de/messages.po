@@ -403,9 +403,21 @@ msgstr "{name} ({event})"
 msgid "{name} (max {max})"
 msgstr "{name} (max. {max})"
 
+#: src/features/admin/password-link-dialog.tsx
+msgid "{name} already has a password. Reset it if you are not sure that {name} set the password themselves, for example after a forwarded join link. The password then stops working, their sessions end, and you give them a password link."
+msgstr "{name} hat bereits ein Passwort. Setze es zurück, wenn du nicht sicher bist, dass {name} das Passwort selbst festgelegt hat, zum Beispiel nach einem weitergeleiteten Beitrittslink. Das Passwort funktioniert dann nicht mehr, alle Sitzungen dieser Person enden, und du gibst ihr einen Passwort-Link."
+
+#: src/features/admin/password-link-dialog.tsx
+msgid "{name} has no password. A password link lets them set one."
+msgstr "{name} hat kein Passwort. Mit einem Passwort-Link kann diese Person eines festlegen."
+
 #: src/features/meetings/book-meeting.tsx
 msgid "{name} is already booked during this time."
 msgstr "{name} ist zu dieser Zeit schon gebucht."
+
+#: src/features/admin/password-link-dialog.tsx
+msgid "{name} is now a site admin."
+msgstr "{name} ist jetzt Site-Admin."
 
 #: src/features/sign-in/join-screen.tsx
 msgid "{name} needs to sign in first. You then join the event."
@@ -660,6 +672,10 @@ msgid "**Shared moments**: organizers mark lunch or a keynote as a striped band 
 msgstr "**Gemeinsame Momente**: Organisierende markieren Mittagessen oder eine Keynote als gestreiftes Band über allen Räumen, damit Hosts sehen, wann die meisten weg sind, und können dort trotzdem buchen."
 
 #: src/app/release-highlights.ts
+msgid "**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings."
+msgstr "**Anmeldung mit deinem SSO-Proxy**: Personen werden über ihre E-Mail-Adresse angemeldet, ohne Namensauswahl; Site-Admins schalten es in den Admin-Einstellungen ein."
+
+#: src/app/release-highlights.ts
 msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
 msgstr "**Probiere die öffentliche Demo aus**: Entdecke SchellingBoard mit Beispielveranstaltungen auf demo.schellingboard.org; die Daten werden täglich zurückgesetzt."
 
@@ -851,6 +867,10 @@ msgstr "Eine neuere Version ist erschienen: {latestVersion}."
 msgid "A niche internet community I love"
 msgstr "Eine Nischen-Community im Netz, die ich liebe"
 
+#: src/features/admin/password-link-dialog.tsx
+msgid "A password link was sent to {name}."
+msgstr "Ein Passwort-Link wurde an {name} gesendet."
+
 #: src/features/people/prompt-text.ts
 msgid "A pattern I keep seeing everywhere"
 msgstr "Ein Muster, das mir ständig begegnet"
@@ -878,6 +898,10 @@ msgstr "Ein Ritual, das mich bei Verstand hält"
 #: src/features/people/prompt-text.ts
 msgid "A rule I always break"
 msgstr "Eine Regel, die ich immer breche"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "A secret is set."
+msgstr "Ein Geheimnis ist gesetzt."
 
 #: src/features/people/profile-form.tsx
 msgid "A sentence or two"
@@ -942,6 +966,10 @@ msgstr "Bei einer Session, die du hostest, hat sich die Zeit geändert."
 #: src/features/admin/event-moments.tsx
 msgid "A shared moment, such as lunch or a keynote, shows as a striped band across every room. It blocks nothing: sessions can still be booked inside it. To make a time unbookable, add a blocker session in every room instead. Times are in the event timezone ({timezone})."
 msgstr "Ein gemeinsamer Moment, etwa Mittagessen oder eine Keynote, erscheint als gestreiftes Band über allen Räumen. Er blockiert nichts: Sessions können darin weiter gebucht werden. Um eine Zeit unbuchbar zu machen, lege stattdessen in jedem Raum eine Sperr-Session an. Die Zeiten gelten in der Zeitzone der Veranstaltung ({timezone})."
+
+#: ../../emails/auth-password-reset.tsx
+msgid "A site admin sent you this link. After you set the password, log in with it."
+msgstr "Ein Site-Admin hat dir diesen Link geschickt. Melde dich mit dem Passwort an, nachdem du es festgelegt hast."
 
 #: src/features/people/prompt-text.ts
 msgid "A skill I'm building this year"
@@ -1244,12 +1272,20 @@ msgid "Any pronouns"
 msgstr "Beliebige Pronomen"
 
 #: src/features/sign-in/account-security.tsx
+msgid "Anyone can currently act under your name. Ask an admin for a password link to protect it."
+msgstr "Jede Person kann derzeit unter deinem Namen handeln. Bitte einen Admin um einen Passwort-Link, um ihn zu schützen."
+
+#: src/features/sign-in/account-security.tsx
 msgid "Anyone can currently act under your name. Enable protection so switching to your name requires your password. We'll email you a link to set it."
 msgstr "Jede Person kann derzeit unter deinem Namen handeln. Aktiviere den Schutz, damit das Wechseln zu deinem Namen dein Passwort erfordert. Wir mailen dir einen Link, um es festzulegen."
 
 #: src/features/sign-in/account-security.tsx
 msgid "Anyone can currently act under your name. Protect it so switching to your name requires your password."
 msgstr "Jede Person kann derzeit unter deinem Namen handeln. Schütze ihn, damit das Wechseln zu deinem Namen dein Passwort erfordert."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Anyone who reaches the app without the proxy can send the header and become any person. Set a secret or proxy addresses, unless no other path to the app exists."
+msgstr "Wer die App ohne den Proxy erreicht, kann den Header selbst senden und jede Person werden. Lege ein Geheimnis oder Proxy-Adressen fest, außer es gibt keinen anderen Weg zur App."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Appearance (this device)"
@@ -1642,6 +1678,7 @@ msgstr "Kalender"
 #: src/features/admin/guests-screen.tsx
 #: src/features/admin/join-links.tsx
 #: src/features/admin/locations-screen.tsx
+#: src/features/admin/proxy-sign-in-card.tsx
 #: src/features/comments/comments-section.tsx
 #: src/features/meetings/meeting-request-fields.tsx
 #: src/features/notifications/notifications-screen.tsx
@@ -1746,8 +1783,8 @@ msgid "Choose a new password. You'll use it to switch to your name from now on."
 msgstr "Wähle ein neues Passwort. Damit wechselst du ab jetzt zu deinem Namen."
 
 #: src/features/sign-in/account-security.tsx
-msgid "Choose a password. You are signed in with your personal link, so the old one is not needed."
-msgstr "Wähle ein Passwort. Du bist mit deinem persönlichen Link angemeldet, daher brauchst du das alte nicht."
+msgid "Choose a password. Switching to your name will then require it."
+msgstr "Wähle ein Passwort. Das Wechseln zu deinem Namen erfordert es dann."
 
 #: src/commands/failure-message.ts
 msgid "Choose or type where to meet."
@@ -2106,6 +2143,7 @@ msgstr "Kopieren"
 msgid "Copy code"
 msgstr "Code kopieren"
 
+#: src/features/admin/password-link-dialog.tsx
 #: src/ui/copy-link-button.tsx
 msgid "Copy link"
 msgstr "Link kopieren"
@@ -2118,9 +2156,22 @@ msgstr "Link für {guestName} kopieren"
 msgid "Copy of {title}"
 msgstr "Kopie von {title}"
 
+#: src/features/admin/guests-screen.tsx
+#: src/features/admin/password-link-dialog.tsx
+msgid "Copy password link"
+msgstr "Passwort-Link kopieren"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Copy secret"
+msgstr "Geheimnis kopieren"
+
 #: src/ui/copy-link-button.tsx
 msgid "Copy the address of this page, to share it or open it again later"
 msgstr "Die Adresse dieser Seite kopieren, um sie zu teilen oder später wieder zu öffnen"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Copy the secret now. It is shown only once; the app keeps only a fingerprint."
+msgstr "Kopiere das Geheimnis jetzt. Es wird nur einmal angezeigt; die App speichert nur einen Fingerabdruck."
 
 #: src/features/meetings/meeting-request-fields.tsx
 msgid "Could not ask {name} for {slotLabel} on {dayLabel}. {error}"
@@ -2161,6 +2212,10 @@ msgstr "Das 1:1-Gespräch konnte nicht abgesagt werden."
 #: src/ui/copy-link-button.tsx
 msgid "Could not copy the link"
 msgstr "Der Link konnte nicht kopiert werden"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Could not copy the secret"
+msgstr "Das Geheimnis konnte nicht kopiert werden"
 
 #: src/commands/session-mark.ts
 msgid "Could not hide {session}."
@@ -2223,6 +2278,10 @@ msgstr "Die Namen konnten nicht geladen werden. Lade die Seite neu, um es erneut
 #: src/app/admin-pages.tsx
 msgid "Could not load the proposals."
 msgstr "Die Vorschläge konnten nicht geladen werden."
+
+#: src/app/admin-pages.tsx
+msgid "Could not load the proxy sign-in settings."
+msgstr "Die Einstellungen für die Anmeldung über einen Proxy konnten nicht geladen werden."
 
 #: src/features/admin/event-sessions.tsx
 msgid "Could not load the RSVPs."
@@ -2377,6 +2436,10 @@ msgstr "Erstellen"
 #: src/features/admin/events-screen.tsx
 msgid "Create event"
 msgstr "Veranstaltung erstellen"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Create people the site does not know"
+msgstr "Unbekannte Personen anlegen"
 
 #: src/features/admin/event-proposals.tsx
 msgid "Create session"
@@ -2936,8 +2999,8 @@ msgid "Enter your password, or a single-use code emailed to you. Forgot the pass
 msgstr "Gib dein Passwort ein oder einen dir per E-Mail gesendeten Einmalcode. Passwort vergessen? Setze es stattdessen zurück."
 
 #: src/features/sign-in/guest-login-form.tsx
-msgid "Enter your password. Forgot it? Ask an organizer for a new link."
-msgstr "Gib dein Passwort ein. Vergessen? Bitte eine organisierende Person um einen neuen Link."
+msgid "Enter your password. Forgot it? Ask an admin for a password link."
+msgstr "Gib dein Passwort ein. Vergessen? Bitte einen Admin um einen Passwort-Link."
 
 #: src/features/settings/email-settings-form.tsx
 #: src/features/settings/language-setting.tsx
@@ -3232,6 +3295,7 @@ msgstr "Zur Anmeldung"
 msgid "Go to the events"
 msgstr "Zu den Veranstaltungen"
 
+#: src/app/account-pages.tsx
 #: src/features/sign-in/join-screen.tsx
 msgid "Go to the start page"
 msgstr "Zur Startseite"
@@ -3287,6 +3351,14 @@ msgstr "Er/Ihm/Sein/Sie/usw."
 #: src/features/people/profile-form.tsx
 msgid "He/They"
 msgstr "Er/They"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Header with the email"
+msgstr "Header mit der E-Mail-Adresse"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Header with the name"
+msgstr "Header mit dem Namen"
 
 #: src/features/admin/stats-text.ts
 msgid "Headline numbers"
@@ -3528,6 +3600,10 @@ msgstr "Symbol"
 #: src/features/admin/events-screen.tsx
 msgid "Identity"
 msgstr "Identität"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "If a sign-in proxy (oauth2-proxy, Authelia, and similar) sits in front of this site, people it has signed in act as the person with the email it sends. They pick no name."
+msgstr "Steht ein Anmelde-Proxy (oauth2-proxy, Authelia und ähnliche) vor dieser Website, handeln die von ihm angemeldeten Personen als die Person mit der gesendeten E-Mail-Adresse. Sie wählen keinen Namen."
 
 #: src/features/people/prompt-text.ts
 msgid "If I had a second career, it would be"
@@ -3787,6 +3863,7 @@ msgid "Lime"
 msgstr "Limette"
 
 #: src/features/admin/join-links.tsx
+#: src/features/admin/password-link-dialog.tsx
 #: src/ui/copy-link-button.tsx
 msgid "Link copied"
 msgstr "Link kopiert"
@@ -3831,6 +3908,7 @@ msgstr "Vorschläge werden geladen …"
 #: src/features/admin/events-screen.tsx
 #: src/features/admin/guests-screen.tsx
 #: src/features/admin/locations-screen.tsx
+#: src/features/admin/password-link-dialog.tsx
 #: src/features/admin/settings-screen.tsx
 #: src/features/comments/my-comments-screen.tsx
 #: src/features/meetings/book-meeting.tsx
@@ -3881,6 +3959,8 @@ msgstr "Orte"
 msgid "Locations to leave out"
 msgstr "Auszulassende Orte"
 
+#: src/app/account-pages.tsx
+#: src/app/user-menu.tsx
 #: src/features/sign-in/guest-login-form.tsx
 msgid "Log in"
 msgstr "Anmelden"
@@ -3932,7 +4012,16 @@ msgstr "Auf der Suche nach einem Co-Host: {cohostNote}"
 msgid "Mail new links to all guests"
 msgstr "Neue Links an alle Gäste mailen"
 
+#: src/features/admin/password-link-dialog.tsx
+msgid "Make {name} a site admin?"
+msgstr "{name} zum Site-Admin machen?"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Make secret"
+msgstr "Geheimnis erzeugen"
+
 #: src/features/admin/guests-screen.tsx
+#: src/features/admin/password-link-dialog.tsx
 msgid "Make site admin"
 msgstr "Zum Site-Admin machen"
 
@@ -4213,8 +4302,8 @@ msgstr "k. A."
 #: src/features/admin/events-screen.tsx
 #: src/features/admin/guests-screen.tsx
 #: src/features/admin/locations-screen.tsx
-#: src/features/people/profile-form.tsx
 #: src/features/sign-in/bootstrap-screen.tsx
+#: src/ui/name-field.tsx
 msgid "Name"
 msgstr "Name"
 
@@ -4437,6 +4526,10 @@ msgstr "Noch keine Vorschläge"
 msgid "No RSVPs."
 msgstr "Keine Zusagen."
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "No secret is set."
+msgstr "Kein Geheimnis ist gesetzt."
+
 #: src/features/schedule/day-agenda.tsx
 msgid "No sessions"
 msgstr "Keine Sessions"
@@ -4573,6 +4666,14 @@ msgstr "Jetzt"
 msgid "Now · {at}"
 msgstr "Jetzt · {at}"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Off: a person the site does not know gets a notice and no sign-in. On: they are made at their first visit and confirm their name."
+msgstr "Aus: Eine unbekannte Person sieht einen Hinweis und wird nicht angemeldet. An: Sie wird beim ersten Besuch angelegt und bestätigt ihren Namen."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Off: a site admin behind the proxy is a normal person and signs in with a password to administer."
+msgstr "Aus: Ein Site-Admin hinter dem Proxy ist eine normale Person und meldet sich zum Verwalten mit einem Passwort an."
+
 #: src/features/people/prompt-text.ts
 msgid "Offering"
 msgstr "Ich biete"
@@ -4604,6 +4705,10 @@ msgstr "Ein Punkt pro Session mit gemeldeter Zahl: ihre Zusagen (quer) gegen die
 #: src/features/admin/stats-figures.tsx
 msgid "One dot per session: how many other sessions ran at the same time (across) against its RSVPs (up). A falling trend means crowded slots were weaker."
 msgstr "Ein Punkt pro Session: wie viele andere Sessions zur gleichen Zeit liefen (quer) gegen ihre Zusagen (nach oben). Ein fallender Trend bedeutet, dass volle Zeitfenster schwächer waren."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "One IP address or range (10.0.0.0/8) per line. Empty means no address check."
+msgstr "Eine IP-Adresse oder ein Bereich (10.0.0.0/8) pro Zeile. Leer bedeutet keine Adressprüfung."
 
 #: src/features/admin/stats-figures.tsx
 msgid "One row per person with RSVPs: sessions, days, hours booked, back-to-back pairs, overlapping pairs (double bookings) and the median gap."
@@ -4696,6 +4801,10 @@ msgstr "Öffnet sich über die Schaltfläche „Brauchst du Ideen?“. Markdown 
 #: src/features/people/profile-form.tsx
 msgid "Optional prompts that give people something to ask you about"
 msgstr "Optionale Fragen, die Leuten einen Anlass geben, dich anzusprechen"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Optional, for example Remote-Name. Empty uses the part of the email before the @."
+msgstr "Optional, zum Beispiel Remote-Name. Leer nimmt den Teil der E-Mail vor dem @."
 
 #: src/features/admin/event-moments.tsx
 msgid "Optional, one line."
@@ -4814,6 +4923,10 @@ msgstr "Passwort (mindestens 8 Zeichen)"
 msgid "Password changed"
 msgstr "Passwort geändert"
 
+#: src/features/admin/password-link-dialog.tsx
+msgid "Password link for {name}"
+msgstr "Passwort-Link für {name}"
+
 #: src/features/sign-in/guest-login-form.tsx
 msgid "Password or emailed code"
 msgstr "Passwort oder per E-Mail gesendeter Code"
@@ -4851,6 +4964,19 @@ msgstr "Personen, die Sessions zugesagt haben, die sich überschneiden. Ein Zeic
 #: src/features/admin/stats-figures.tsx
 msgid "People who sent requests, people who got them, and people with at least one accepted meeting."
 msgstr "Personen, die Anfragen gesendet haben, Personen, die welche erhalten haben, und Personen mit mindestens einem angenommenen Treffen."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "People who sign in through the proxy join no event yet. Turn this on in an event's settings."
+msgstr "Personen, die sich über den Proxy anmelden, nehmen noch an keiner Veranstaltung teil. Schalte das in den Einstellungen einer Veranstaltung ein."
+
+#. placeholder {0}: joinedEvents.join(", ")
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "People who sign in through the proxy join these events: {0}. Change this in each event's settings."
+msgstr "Personen, die sich über den Proxy anmelden, nehmen an diesen Veranstaltungen teil: {0}. Ändere das in den Einstellungen der jeweiligen Veranstaltung."
+
+#: src/features/admin/event-config.tsx
+msgid "People who sign in through the proxy join this event"
+msgstr "Personen, die sich über den Proxy anmelden, nehmen an dieser Veranstaltung teil"
 
 #: src/features/admin/stats-text.ts
 msgid "People with RSVPs"
@@ -5141,6 +5267,14 @@ msgstr "Der Schutz deines Namens wurde gerade ausgeschaltet — bis du ihn wiede
 msgid "Protection turned off"
 msgstr "Schutz ausgeschaltet"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Proxy addresses"
+msgstr "Proxy-Adressen"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Proxy sign-in saved."
+msgstr "Proxy-Anmeldung gespeichert."
+
 #: src/ui/label-badge.tsx
 msgid "Purple"
 msgstr "Lila"
@@ -5224,6 +5358,10 @@ msgstr "Aktuelle Karte entfernen"
 msgid "Remove RSVP {name}"
 msgstr "Zusage von {name} entfernen"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Remove secret"
+msgstr "Geheimnis entfernen"
+
 #: src/ui/data-table.tsx
 msgid "Remove selected"
 msgstr "Auswahl entfernen"
@@ -5232,6 +5370,10 @@ msgstr "Auswahl entfernen"
 msgid "Remove site admin"
 msgstr "Site-Admin entfernen"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Remove the secret? The proxy no longer needs to send it, so only the proxy addresses protect the sign-in."
+msgstr "Geheimnis entfernen? Der Proxy muss es nicht mehr senden, sodass nur die Proxy-Adressen die Anmeldung schützen."
+
 #: src/features/comments/comments-section.tsx
 msgid "Remove this comment? Its author is not notified."
 msgstr "Diesen Kommentar entfernen? Die Autorin oder der Autor wird nicht benachrichtigt."
@@ -5239,6 +5381,14 @@ msgstr "Diesen Kommentar entfernen? Die Autorin oder der Autor wird nicht benach
 #: src/features/admin/event-sessions.tsx
 msgid "Remove?"
 msgstr "Entfernen?"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Replace secret"
+msgstr "Geheimnis ersetzen"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Replace the secret? The proxy sign-in stops working until the proxy has the new secret."
+msgstr "Geheimnis ersetzen? Die Proxy-Anmeldung funktioniert nicht mehr, bis der Proxy das neue Geheimnis hat."
 
 #: src/features/admin/stats-text.ts
 msgid "Replies"
@@ -5313,6 +5463,10 @@ msgstr "Filter zurücksetzen"
 #: src/features/sign-in/guest-login-form.tsx
 msgid "Reset link sent — check your email to set a new password"
 msgstr "Link zum Zurücksetzen gesendet — prüfe deine E-Mails, um ein neues Passwort festzulegen"
+
+#: src/features/admin/password-link-dialog.tsx
+msgid "Reset password"
+msgstr "Passwort zurücksetzen"
 
 #: src/features/admin/event-config.tsx
 msgid "Reset to default"
@@ -5400,6 +5554,7 @@ msgstr "Zusagen pro laufender Session am {day}"
 msgid "RSVPs to running sessions (average)"
 msgstr "Zusagen zu laufenden Sessions (Durchschnitt)"
 
+#: src/app/name-confirm-dialog.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
 #: src/features/admin/event-meetings.tsx
@@ -5439,6 +5594,10 @@ msgstr "Treffen speichern"
 msgid "Save phases"
 msgstr "Phasen speichern"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Save proxy sign-in"
+msgstr "Proxy-Anmeldung speichern"
+
 #: src/features/admin/settings-screen.tsx
 msgid "Save settings"
 msgstr "Einstellungen speichern"
@@ -5458,6 +5617,7 @@ msgstr "Gespeichert"
 msgid "Saved!"
 msgstr "Gespeichert!"
 
+#: src/app/name-confirm-dialog.tsx
 #: src/features/admin/event-config.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
@@ -5467,6 +5627,7 @@ msgstr "Gespeichert!"
 #: src/features/admin/event-sessions.tsx
 #: src/features/admin/guests-screen.tsx
 #: src/features/admin/locations-screen.tsx
+#: src/features/admin/proxy-sign-in-card.tsx
 #: src/features/admin/settings-screen.tsx
 #: src/features/comments/comments-section.tsx
 #: src/features/meetings/availability-form.tsx
@@ -5604,6 +5765,18 @@ msgstr "Suchen …"
 msgid "Second quarter"
 msgstr "Zweites Viertel"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Secret"
+msgstr "Geheimnis"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Secret copied"
+msgstr "Geheimnis kopiert"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Secret removed."
+msgstr "Geheimnis entfernt."
+
 #. placeholder {0}: selection.rowLabel(row)
 #: src/ui/data-table.tsx
 msgid "Select {0}"
@@ -5646,6 +5819,10 @@ msgstr "Wähle deinen Namen, um einen Kommentar zu schreiben."
 msgid "Select your name to vote"
 msgstr "Wähle deinen Namen, um abzustimmen"
 
+#: src/features/admin/password-link-dialog.tsx
+msgid "Send password link"
+msgstr "Passwort-Link senden"
+
 #: src/features/meetings/meeting-request-fields.tsx
 msgid "Send request"
 msgstr "Anfrage senden"
@@ -5653,6 +5830,10 @@ msgstr "Anfrage senden"
 #: src/features/admin/guests-screen.tsx
 msgid "Send test email"
 msgstr "Test-E-Mail senden"
+
+#: src/features/admin/password-link-dialog.tsx
+msgid "Send this link to {name} privately. It works once, for 24 hours. Anyone who opens it can set {name}'s password."
+msgstr "Sende diesen Link privat an {name}. Er funktioniert einmal, 24 Stunden lang. Wer ihn öffnet, kann das Passwort von {name} festlegen."
 
 #: src/features/admin/guests-screen.tsx
 #: src/features/meetings/meeting-request-fields.tsx
@@ -5826,10 +6007,6 @@ msgid "Sessions: spontaneous"
 msgstr "Sessions: spontan"
 
 #: src/features/sign-in/account-security.tsx
-msgid "Set a new password"
-msgstr "Neues Passwort festlegen"
-
-#: src/features/sign-in/account-security.tsx
 msgid "Set a password"
 msgstr "Passwort festlegen"
 
@@ -5979,6 +6156,14 @@ msgstr "Anmelden"
 msgid "Sign in as {name}"
 msgstr "Als {name} anmelden"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Sign in through a proxy"
+msgstr "Über einen Proxy anmelden"
+
+#: src/app/account-pages.tsx
+msgid "Sign in with your password to use admin."
+msgstr "Melde dich mit deinem Passwort an, um die Verwaltung zu nutzen."
+
 #: src/features/sign-in/account-security.tsx
 msgid "Sign out"
 msgstr "Abmelden"
@@ -5988,9 +6173,17 @@ msgstr "Abmelden"
 msgid "Sign out {device}"
 msgstr "{device} abmelden"
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Sign out address"
+msgstr "Adresse für die Abmeldung"
+
 #: src/features/sign-in/account-security.tsx
 msgid "Sign out unknown browser"
 msgstr "Unbekannten Browser abmelden"
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Sign-in through a proxy"
+msgstr "Anmeldung über einen Proxy"
 
 #: src/features/people/contact-labels.ts
 msgid "Signal"
@@ -6008,6 +6201,14 @@ msgstr "Seit {0}"
 #: src/features/admin/guests-screen.tsx
 msgid "Site admin"
 msgstr "Site-Admin"
+
+#: src/features/sign-in/bootstrap-screen.tsx
+msgid "Site admins do not sign in through the proxy, so this link would not let you in. Ask whoever runs the server to start it with SB_DISABLE_PROXY_SIGN_IN=1 and use the link again."
+msgstr "Site-Admins melden sich nicht über den Proxy an, daher würde dieser Link dich nicht hineinlassen. Bitte die Person, die den Server betreibt, ihn mit SB_DISABLE_PROXY_SIGN_IN=1 zu starten, und nutze den Link erneut."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Site admins sign in through the proxy too"
+msgstr "Site-Admins melden sich auch über den Proxy an"
 
 #: src/features/admin/settings-screen.tsx
 msgid "Site settings"
@@ -6094,6 +6295,11 @@ msgstr "Jemand anderes"
 #: src/commands/mutation.ts
 msgid "Someone else changed this while you were editing it."
 msgstr "Jemand anderes hat das geändert, während du es bearbeitet hast."
+
+#. placeholder {0}: field.value.trim()
+#: src/ui/name-field.tsx
+msgid "Someone is already called {0}. You can keep it, but people may mix you up."
+msgstr "Jemand heißt bereits {0}. Du kannst den Namen behalten, aber man könnte dich verwechseln."
 
 #: src/features/settings/email-settings-form.tsx
 msgid "someone joins a proposal I’m hosting as a co-host"
@@ -6467,6 +6673,23 @@ msgstr "Die vorhergesagten Spalten stammen aus dem Teilnahmemodell, an einer Ver
 msgid "The proposal phase is over."
 msgstr "Die Vorschlagsphase ist vorbei."
 
+#: src/features/sign-in/join-screen.tsx
+msgid "The proxy decides who you are on this site, so this link for someone else cannot sign you in."
+msgstr "Der Proxy bestimmt, wer du auf dieser Seite bist; dieser Link für eine andere Person kann dich daher nicht anmelden."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "The proxy sends the secret in the X-SchellingBoard-Proxy-Secret header. Requests without it are not signed in."
+msgstr "Der Proxy sendet das Geheimnis im Header X-SchellingBoard-Proxy-Secret. Anfragen ohne es werden nicht angemeldet."
+
+#. placeholder {0}: me.name
+#: src/app/account-pages.tsx
+msgid "The proxy signs you in as {0}. There is nothing to log in to here."
+msgstr "Der Proxy meldet dich als {0} an. Hier gibt es nichts anzumelden."
+
+#: src/app/account-pages.tsx
+msgid "The proxy signs you in. There is nothing to log in to here."
+msgstr "Der Proxy meldet dich an. Hier gibt es nichts anzumelden."
+
 #: src/features/people/prompt-text.ts
 msgid "The rabbit hole I fell down recently"
 msgstr "Das Kaninchenloch, in das ich kürzlich gefallen bin"
@@ -6474,6 +6697,19 @@ msgstr "Das Kaninchenloch, in das ich kürzlich gefallen bin"
 #: src/commands/mutation.ts
 msgid "The server refused this. Please try again."
 msgstr "Der Server hat das abgelehnt. Bitte versuche es erneut."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "The server was started with SB_DISABLE_PROXY_SIGN_IN, so these settings are not in effect and nobody is signed in by the proxy."
+msgstr "Der Server wurde mit SB_DISABLE_PROXY_SIGN_IN gestartet, daher gelten diese Einstellungen nicht und der Proxy meldet niemanden an."
+
+#. placeholder {0}: proxyPerson.name
+#: src/features/sign-in/bootstrap-screen.tsx
+msgid "The sign-in proxy identifies you as {0}. This one-time link makes you a site admin; you need no username or password."
+msgstr "Der Anmelde-Proxy erkennt dich als {0}. Dieser einmalige Link macht dich zum Site-Admin; du brauchst weder Benutzernamen noch Passwort."
+
+#: src/features/sign-in/bootstrap-screen.tsx
+msgid "The sign-in proxy identifies you. This one-time link makes you a site admin; you need no username or password."
+msgstr "Der Anmelde-Proxy erkennt dich. Dieser einmalige Link macht dich zum Site-Admin; du brauchst weder Benutzernamen noch Passwort."
 
 #: src/features/people/prompt-text.ts
 msgid "The strangest job I ever had"
@@ -6596,6 +6832,10 @@ msgstr "Das ist eine geschlossene Session, das heißt, du darfst höchstens 5 Mi
 msgid "This is a test email sent to {name}."
 msgstr "Das ist eine Test-E-Mail an {name}."
 
+#: src/app/name-confirm-dialog.tsx
+msgid "This is how other people see you. Change it if it is not right."
+msgstr "So sehen dich andere. Ändere ihn, wenn er nicht stimmt."
+
 #: src/commands/failure-message.ts
 msgid "This is turned off on this site."
 msgstr "Das ist auf dieser Website ausgeschaltet."
@@ -6607,6 +6847,10 @@ msgstr "Dieser Link ist ungültig. Bitte die Betreiber der Website um einen neue
 #: src/features/sign-in/join-screen.tsx
 msgid "This link no longer works: a newer one replaced it. Ask an organizer for a new link."
 msgstr "Dieser Link funktioniert nicht mehr: Ein neuerer hat ihn ersetzt. Bitte eine organisierende Person um einen neuen Link."
+
+#: src/features/sign-in/reset-password-form.tsx
+msgid "This link no longer works. Request a new one, or ask an admin."
+msgstr "Dieser Link funktioniert nicht mehr. Fordere einen neuen an oder bitte einen Admin darum."
 
 #: src/features/sign-in/guest-login-form.tsx
 msgid "This login link is invalid. Request a new code from the name selector or your settings page."
@@ -6623,10 +6867,6 @@ msgstr "Dieser Name ist geschützt. Melde dich mit seinem Passwort an."
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "This one-time link makes you a site admin. Choose who you are, or add yourself, then set a username and password."
 msgstr "Dieser einmalige Link macht dich zum Site-Admin. Wähle, wer du bist, oder füge dich hinzu und lege dann einen Benutzernamen und ein Passwort fest."
-
-#: src/features/sign-in/reset-password-form.tsx
-msgid "This password link is invalid. Request a new one from the name selector or your settings page."
-msgstr "Dieser Passwortlink ist ungültig. Fordere über die Namensauswahl oder deine Einstellungen einen neuen an."
 
 #: src/features/people/profile-panel.tsx
 msgid "This person is no longer listed."
@@ -6713,6 +6953,10 @@ msgstr "Diese Session gibt es nicht mehr."
 msgid "This session was scheduled from a proposal. See it <0>here</0>."
 msgstr "Diese Session wurde aus einem Vorschlag eingeplant. Sieh ihn dir <0>hier</0> an."
 
+#: src/app/proxy-notice.tsx
+msgid "This site has no person with the email your sign-in sent. Ask an organizer to add you."
+msgstr "Diese Seite kennt keine Person mit der E-Mail-Adresse deiner Anmeldung. Bitte einen Organizer, dich hinzuzufügen."
+
 #: src/app/footer.tsx
 msgid "This site is running {shown}."
 msgstr "Diese Website läuft mit {shown}."
@@ -6734,8 +6978,8 @@ msgid "This user has protected their account. Enter their password, or use a sin
 msgstr "Diese Person hat ihr Konto geschützt. Gib ihr Passwort ein oder nutze einen ihr per E-Mail gesendeten Einmalcode. Passwort vergessen? Setze es stattdessen zurück."
 
 #: src/features/sign-in/guest-login-form.tsx
-msgid "This user has protected their account. Enter their password. Forgot it? Ask an organizer for a new link."
-msgstr "Diese Person hat ihr Konto geschützt. Gib ihr Passwort ein. Vergessen? Bitte eine organisierende Person um einen neuen Link."
+msgid "This user has protected their account. Enter their password. Forgot it? Ask an admin for a password link."
+msgstr "Diese Person hat ihr Konto geschützt. Gib ihr Passwort ein. Vergessen? Bitte einen Admin um einen Passwort-Link."
 
 #: src/features/admin/event-config.tsx
 msgid "This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified."
@@ -6981,6 +7225,10 @@ msgstr "Lade eine CSV-Datei mit einer Kopfzeile hoch, die die Spalten <0>name</0
 #: src/commands/field-message.ts
 msgid "Use at least 8 characters"
 msgstr "Verwende mindestens 8 Zeichen"
+
+#: ../../emails/auth-password-reset.tsx
+msgid "Use this link to set a new password for your name. It works once and expires in {hours, plural, one {# hour} other {# hours}}:"
+msgstr "Mit diesem Link legst du ein neues Passwort für deinen Namen fest. Er funktioniert einmal und läuft in {hours, plural, one {# Stunde} other {# Stunden}} ab:"
 
 #: ../../emails/auth-password-reset.tsx
 msgid "Use this link to set a new password for your name. It works once and expires in {validMinutes, plural, one {# minute} other {# minutes}}:"
@@ -7290,6 +7538,10 @@ msgstr "Wo Mitglieder wohnen. Ein Ort erscheint nur, wenn mindestens 3 Mitgliede
 msgid "Where people met. Places people typed themselves are counted as Other."
 msgstr "Wo sich Leute trafen. Orte, die Leute selbst eingetippt haben, zählen als „Andere“."
 
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Where Sign out leads. Empty hides Sign out."
+msgstr "Wohin „Abmelden“ führt. Leer blendet „Abmelden“ aus."
+
 #: src/features/meetings/meeting-request-fields.tsx
 msgid "Where to meet"
 msgstr "Wo ihr euch trefft"
@@ -7513,6 +7765,7 @@ msgstr "dein 1:1-Gespräch mit {otherName}"
 msgid "Your link to {eventName}"
 msgstr "Dein Link zu {eventName}"
 
+#: src/app/name-confirm-dialog.tsx
 #: src/app/user-menu.tsx
 #: src/features/people/profile-form.tsx
 msgid "Your name"
@@ -7523,8 +7776,8 @@ msgid "Your name is protected: switching to it requires your password or a singl
 msgstr "Dein Name ist geschützt: Um zu ihm zu wechseln, brauchst du dein Passwort oder einen dir per E-Mail gesendeten Einmalcode. Passwort vergessen? Setze es mit einem per E-Mail gesendeten Link zurück."
 
 #: src/features/sign-in/account-security.tsx
-msgid "Your name is protected: switching to it requires your password. Forgot it? Ask an organizer for a new link, then set a new password here."
-msgstr "Dein Name ist geschützt: Um zu ihm zu wechseln, brauchst du dein Passwort. Vergessen? Bitte eine organisierende Person um einen neuen Link und lege hier ein neues Passwort fest."
+msgid "Your name is protected: switching to it requires your password. Forgot it? Ask an admin for a password link."
+msgstr "Dein Name ist geschützt: Das Wechseln dazu erfordert dein Passwort. Vergessen? Bitte einen Admin um einen Passwort-Link."
 
 #: ../../emails/auth-security-changed.tsx
 msgid "Your name protection was turned off"
@@ -7625,6 +7878,18 @@ msgstr "Deine Anfrage, {session} wieder einzublenden, wurde möglicherweise nich
 #: src/commands/session-mark.ts
 msgid "Your request to show the session again might not have been saved."
 msgstr "Deine Anfrage, die Session wieder einzublenden, wurde möglicherweise nicht gespeichert."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Your request to this page carried no {header} header. Check that the proxy sends it."
+msgstr "Deine Anfrage an diese Seite enthielt keinen {header}-Header. Prüfe, ob der Proxy ihn sendet."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Your request to this page carried the header and was trusted."
+msgstr "Deine Anfrage an diese Seite enthielt den Header und wurde als vertrauenswürdig angenommen."
+
+#: src/features/admin/proxy-sign-in-card.tsx
+msgid "Your request to this page carried the header, but it did not pass the secret or address check, so it is ignored."
+msgstr "Deine Anfrage an diese Seite enthielt den Header, bestand aber die Prüfung von Geheimnis oder Adresse nicht und wird ignoriert."
 
 #: src/commands/vote.ts
 msgid "Your request to vote on {proposal} might not have been saved."

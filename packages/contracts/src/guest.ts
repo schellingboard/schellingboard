@@ -143,6 +143,11 @@ const optionalEmail = z
   .transform((value) => value || null)
   .pipe(z.email({ pattern: /^\S+@\S+\.\S+$/ }).nullable());
 
+export const isEmail = (value: string) =>
+  z.email({ pattern: /^\S+@\S+\.\S+$/ }).safeParse(value).success;
+
+export const MAX_NAME_LENGTH = 100;
+
 const eventIdsField = z
   .array(z.string())
   .optional()
@@ -163,6 +168,14 @@ export const createGuestSchema = z.object({
 export const updateGuestSchema = createGuestSchema.extend({
   id: z.string().nonempty(),
   expectedVersion,
+});
+
+export const confirmNameBodySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: "Name is required" })
+    .max(MAX_NAME_LENGTH),
 });
 
 export const profileBodySchema = profileSchema
@@ -304,7 +317,23 @@ export const guestImportResultSchema = z.object({
     ),
 });
 
-export const siteAdminBodySchema = z.object({ siteAdmin: z.boolean() });
+export const siteAdminBodySchema = z.object({
+  siteAdmin: z.boolean(),
+  resetPassword: z
+    .boolean()
+    .optional()
+    .describe(
+      "While granting the role to someone not yet a site admin: removes the password and ends the guest's sessions, so only a password link or an emailed code lets them in"
+    ),
+});
+
+export const passwordLinkViewSchema = z.object({
+  token: z
+    .string()
+    .describe(
+      "Shown once; put it in `/auth/reset?guest={id}&token={token}`. Works once, for 24 hours, and ends the earlier link."
+    ),
+});
 
 export const joinLinkViewSchema = z.object({
   token: z

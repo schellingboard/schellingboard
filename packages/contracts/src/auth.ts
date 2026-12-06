@@ -24,6 +24,33 @@ export const chosenIdentitySchema = identitySchema.extend({
 });
 
 export const currentIdentitySchema = chosenIdentitySchema.extend({
+  fixedBy: z
+    .object({
+      logoutUrl: z.string().describe("Where Sign out leads; empty hides it"),
+      siteAdmin: z.boolean().describe("Whether the person administers"),
+    })
+    .optional()
+    .describe(
+      "Present when a sign-in proxy decides who the browser acts as: no name picker, no switching"
+    ),
+  adminNeedsSignIn: z
+    .boolean()
+    .optional()
+    .describe(
+      "True when the person is a site admin but this session gives no admin rights: only a password or an emailed code does"
+    ),
+  nameToConfirm: z
+    .string()
+    .optional()
+    .describe(
+      "The name a proxy sign-in gave the person, present until they confirm it"
+    ),
+  proxyUnknownEmail: z
+    .boolean()
+    .optional()
+    .describe(
+      "True when a sign-in proxy sent an email that this site has no person for"
+    ),
   awaitingLogin: z
     .boolean()
     .optional()
@@ -128,12 +155,17 @@ export const bootstrapBodySchema = z
       .describe("An existing guest to make the site admin"),
     name: z.string().trim().min(1).max(200).optional(),
     email: z.string().trim().min(1).max(200).optional(),
-    username: usernameSchema,
-    password: newPasswordSchema,
+    username: usernameSchema.optional(),
+    password: newPasswordSchema.optional(),
   })
-  .refine(bootstrapTarget, {
-    message: "Send either guestId, or name (and optionally email)",
-  });
+  .refine(
+    (body) =>
+      (body.username === undefined && body.password === undefined) ||
+      bootstrapTarget(body),
+    {
+      message: "Send either guestId, or name (and optionally email)",
+    }
+  );
 
 export const usernameResultSchema = z.object({
   username: z.string().nullable(),
@@ -158,7 +190,7 @@ export const credentialsSchema = z.object({
   canSetPassword: z
     .boolean()
     .describe(
-      "Whether this login may set the password without the old one: a verified one for a name with none, or a join-link one where no mail can reset it"
+      "Whether this login may set the first password: a verified one, for a name with none that is no site admin"
     ),
 });
 
@@ -172,6 +204,6 @@ export const joinResultSchema = z.object({
   joined: z
     .boolean()
     .describe(
-      "False when the guest set a password after the link was made: sign in as them, then send the token again. Nothing changed."
+      "False when the guest has a password or is a site admin: sign in as them, then send the token again. Nothing changed."
     ),
 });

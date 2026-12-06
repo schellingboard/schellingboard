@@ -56,6 +56,9 @@ export const signIn =
     return { guestId, level, sessionToken: token };
   };
 
+export const proxyFixed = () =>
+  forbidden("identity.fixed", "The proxy decides who you are on this site");
+
 export const chooseGuest = (deps: PeopleDeps) => {
   const start = signIn(deps);
   const withLocale = async (signed: SignedIn) => ({
@@ -67,6 +70,7 @@ export const chooseGuest = (deps: PeopleDeps) => {
     actor: Actor,
     { guestId, device }: { guestId: string; device?: string | null }
   ): Promise<Result<SignedIn & { locale: string | null }>> => {
+    if (actor.guest?.via === "proxy") return proxyFixed();
     const creds = await deps.repos.guests.getAuthCredentials(guestId);
     if (!creds) return notFound("guest.notFound", "Unknown user");
     if (!creds.authProtected)
@@ -83,7 +87,7 @@ export const chooseGuest = (deps: PeopleDeps) => {
           await start(actor, {
             guestId,
             level: "verified",
-            via: actor.guest.via ?? "password",
+            via: actor.guest.via ?? "name",
             device,
           })
         )
@@ -107,17 +111,37 @@ export const signOut =
 export const currentGuest =
   ({ repos }: PeopleDeps) =>
   async (
-    actor: Actor
+    actor: Actor,
+    { unknownEmail = false }: { unknownEmail?: boolean } = {}
   ): Promise<{
     guestId: string | null;
     locale: string | null;
     awaitingLogin?: true;
+    fixedBy?: { logoutUrl: string; siteAdmin: boolean };
+    adminNeedsSignIn?: true;
+    nameToConfirm?: string;
+    proxyUnknownEmail?: true;
   }> => {
-    if (!actor.guest) return { guestId: null, locale: null };
+    if (!actor.guest)
+      return {
+        guestId: null,
+        locale: null,
+        ...(unknownEmail && { proxyUnknownEmail: true as const }),
+      };
     const creds = await repos.guests.getAuthCredentials(actor.guest.id);
     if (!creds) return { guestId: null, locale: null };
     const proven = !creds.authProtected || actor.guest.level === "verified";
     if (!proven) return { guestId: null, locale: null, awaitingLogin: true };
     const guest = await repos.guests.findById(actor.guest.id);
-    return { guestId: actor.guest.id, locale: guest?.info.locale ?? null };
+    const siteAdmin = await repos.guests.getSiteAdmin(actor.guest.id);
+    const identity = {
+      guestId: actor.guest.id,
+      locale: guest?.info.locale ?? null,
+      ...(siteAdmin && !actor.admin && { adminNeedsSignIn: true as const }),
+      ...((await repos.guests.isNameUnconfirmed(actor.guest.id)) &&
+        guest && { nameToConfirm: guest.name }),
+    };
+    if (actor.guest.via !== "proxy") return identity;
+    const { logoutUrl } = await repos.settings.getProxySignIn();
+    return { ...identity, fixedBy: { logoutUrl, siteAdmin } };
   };

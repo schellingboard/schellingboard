@@ -20,7 +20,8 @@ proxy, it can send the header itself and become any person.
 
 1. **Admin settings, not environment variables.** A "Sign-in through a proxy" card in the site
    settings holds every option below. It is off by default. The settings live in the database, like
-   the other site settings.
+   the other site settings. The one exception is `SB_DISABLE_PROXY_SIGN_IN=1`, an emergency switch
+   that makes the server ignore the proxy, so a wrong setting cannot lock everyone out for good.
 2. **The header names an email.** The admin gives the header name. The app refuses names that carry
    something else: `Cookie`, `Authorization`, `Host`, `Forwarded`, `X-Forwarded-For`, and
    `X-SchellingBoard-Proxy-Secret`. The value is matched case-insensitively against the private
@@ -31,11 +32,11 @@ proxy, it can send the header itself and become any person.
 3. **Trust checks are optional.** The admin can set a shared secret, a list of proxy addresses (IP
    or CIDR, compared with the socket address, never with `X-Forwarded-For`), both or neither. The
    app generates the secret and stores only its sha256 hash; the proxy sends it in
-   `X-SchellingBoard-Proxy-Secret`. While neither is set, the card shows a clear, permanent warning:
-   a client that reaches the app without the proxy can become anyone, so set a secret or an address
-   list. An admin who knows that the network allows no other path can leave both empty. The card
-   also shows what the admin's own current request carried (header seen, trusted or not), so a wrong
-   setup is visible at once.
+   `X-SchellingBoard-Proxy-Secret`. While the sign-in is on and neither is set, the card shows a
+   clear, permanent warning: a client that reaches the app without the proxy can become anyone, so
+   set a secret or an address list. An admin who knows that the network allows no other path can
+   leave both empty. The card also shows what the admin's own current request carried (header seen,
+   trusted or not), so a wrong setup is visible at once.
 4. **The header wins, on each request.** A trusted request with a known email acts as that person: a
    `verified` actor with `via: "proxy"`, made from the header alone. No login session row and no
    cookie are made. Thus there is nothing to copy, and a sign-out at the proxy or an email change
@@ -53,7 +54,8 @@ proxy, it can send the header itself and become any person.
    site admin.
 8. **Site admins are excluded by default.** An option lets a `proxy` actor carry the site-admin
    role. Without it, a site admin behind the proxy is signed in as a normal person and signs in with
-   a password to administer.
+   a password or an emailed code to administer. The login page accepts this from them only, and for
+   their own account only.
 9. **Unknown email.** By default, the request continues without identity, and the app shows a notice
    that this site has no person with that email. An option creates the person. The name comes from
    an optional name header (Authelia's `Remote-Name`, oauth2-proxy's
