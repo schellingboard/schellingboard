@@ -21,6 +21,7 @@ import {
   resetPassword,
   revokeLoginSession,
   setFirstPassword,
+  setInitialPassword,
   setUsername,
   unprotect,
 } from "./credentials";
@@ -62,6 +63,7 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     getCredentials: getCredentials(deps),
     changePassword: changePassword(deps),
     setFirstPassword: setFirstPassword(deps),
+    setInitialPassword: setInitialPassword(deps),
     unprotect: unprotect(deps),
     setUsername: setUsername(deps),
     listLoginSessions: listLoginSessions(deps),

@@ -6,6 +6,7 @@ import type { LoginSession } from "@schellingboard/domain/auth";
 
 import { actingGuest } from "@/server/kernel/acting-guest";
 import type { Actor } from "@/server/kernel/actor";
+import { byAdmin } from "@/server/kernel/change-context";
 import { credentialsChanged } from "@/server/kernel/credential-changes";
 import {
   emailRetryAfter,
@@ -25,6 +26,7 @@ import {
   type Result,
   unavailable,
 } from "@/server/kernel/result";
+import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import { realNow } from "@/utils/real-clock";
 import {
   hashUserPassword,
@@ -33,7 +35,7 @@ import {
 } from "@/utils/user-credentials";
 
 import type { PeopleDeps } from "../ports";
-import { noEmail } from "./admin-guests";
+import { adminRequired, noEmail } from "./admin-guests";
 import {
   type GuestTarget,
   issuePasswordToken,
@@ -189,6 +191,43 @@ export const resetPassword = (deps: PeopleDeps) => {
     return ok(null);
   };
 };
+
+/**
+ * The password an organizer gives someone to start with; whoever has one keeps
+ * it. Browsers that only picked the name are signed out of it.
+ */
+export const setInitialPassword =
+  ({ uow }: PeopleDeps) =>
+  async (
+    actor: Actor,
+    { id, password }: { id: string; password: string },
+    now: Date
+  ): Promise<Result<null>> => {
+    if (!actor.admin) return adminRequired();
+    const weak = weakPassword(password);
+    if (weak) return weak;
+    const passwordHash = await hashUserPassword(password);
+    const result = await uow.run(async (tx) => {
+      const stored = await tx.guests.getAuthCredentials(id);
+      if (!stored) return notFound("guest.notFound", "Unknown user");
+      if (stored.passwordHash)
+        return conflict("password.exists", "This person has a password");
+      await recordingShownGuests(
+        tx,
+        await tx.guests.listShownEventIds(id),
+        () =>
+          tx.guests.setAuthProtection(id, {
+            authProtected: true,
+            passwordHash,
+          }),
+        byAdmin(actor, now)
+      );
+      await tx.loginSessions.deleteForGuest(id);
+      return ok(null);
+    });
+    if (result.ok) credentialsChanged(id);
+    return result;
+  };
 
 /** The shared gate of changing or removing a password: knowing the current one. */
 async function confirmedPassword(

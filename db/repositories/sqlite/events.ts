@@ -120,7 +120,7 @@ export class SqliteEventsRepository implements EventsRepository {
     data: Parameters<EventsRepository["create"]>[0]
   ): Promise<StoredEvent> {
     const id = nanoid();
-    const slug = eventNameToSlug(data.name);
+    const slug = data.slug ?? eventNameToSlug(data.name);
     this.db
       .insert(schema.events)
       .values({

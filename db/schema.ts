@@ -1,4 +1,5 @@
 import type { LoginAssurance, LoginVia } from "@schellingboard/domain/auth";
+import type { DeclaredKind } from "@schellingboard/domain/declared";
 import type { IdentityMode, ReadAccess } from "@schellingboard/domain/event";
 import type {
   ProfileContact,
@@ -932,4 +933,16 @@ export const deliveries = sqliteTable(
     index("deliveries_due_idx").on(t.sentAt, t.abandonedAt),
     index("deliveries_guest_idx").on(t.guestId),
   ]
+);
+
+// Which row a key of the declared configuration stands for. Rows outlive their
+// declaration, so declaring a key again finds the same item.
+export const declaredItems = sqliteTable(
+  "declared_items",
+  {
+    kind: text("kind").$type<DeclaredKind>().notNull(),
+    key: text("key").notNull(),
+    itemId: text("item_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.key] })]
 );

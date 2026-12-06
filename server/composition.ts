@@ -1,11 +1,15 @@
-import { getRepositories } from "@/db/container";
+import { getRepositories, type Repositories } from "@/db/container";
 import { authCodeEmail } from "@/emails/auth-code";
 import { authPasswordResetEmail } from "@/emails/auth-password-reset";
 import { authSecurityChangedEmail } from "@/emails/auth-security-changed";
 import { joinLinkEmail, joinLinkMadeEmail } from "@/emails/join-link";
 import { testEmail } from "@/emails/test-email";
 import { translatorFor } from "@/server/kernel/translator";
-import { unitOfWork } from "@/server/kernel/unit-of-work";
+import {
+  type Tx,
+  type UnitOfWork,
+  unitOfWork,
+} from "@/server/kernel/unit-of-work";
 import {
   type CommentUseCases,
   createCommentUseCases,
@@ -80,6 +84,16 @@ import { generateVapidKeys } from "@/utils/push";
 import { dispatchDueReminders } from "@/utils/reminder-dispatch";
 import { siteUrl } from "@/utils/site-url";
 
+type Storage = { repos: Repositories; uow: UnitOfWork };
+
+const live = (): Storage => ({ repos: getRepositories(), uow: unitOfWork });
+
+/** Runs the use cases built on it inside `tx`, so they commit or fail as one. */
+export const joining = (tx: Tx): Storage => ({
+  repos: tx,
+  uow: { run: (work) => work(tx), read: (work) => work(tx) },
+});
+
 // Built per call: tests swap the repository container between cases.
 export function sessionUseCases(): SessionUseCases {
   return createSessionUseCases({
@@ -102,16 +116,16 @@ export function commentUseCases(): CommentUseCases {
   });
 }
 
-export function meetingUseCases(): MeetingUseCases {
+export function meetingUseCases(on: Storage = live()): MeetingUseCases {
   return createMeetingUseCases({
-    repos: getRepositories(),
-    uow: unitOfWork,
+    repos: on.repos,
+    uow: on.uow,
   });
 }
 
-export function peopleUseCases(): PeopleUseCases {
+export function peopleUseCases(on: Storage = live()): PeopleUseCases {
   return createPeopleUseCases({
-    repos: getRepositories(),
+    repos: on.repos,
     avatars: getImageRepositories().avatars,
     loginMail: {
       configured: () => isMailerConfigured(),
@@ -178,7 +192,7 @@ export function peopleUseCases(): PeopleUseCases {
     },
     sendTestEmail: ({ name, email, locale }) =>
       sendMail({ to: email, ...testEmail({ name }, translatorFor(locale)) }),
-    uow: unitOfWork,
+    uow: on.uow,
   });
 }
 
@@ -190,24 +204,24 @@ export function notificationUseCases(): NotificationUseCases {
   });
 }
 
-export function eventUseCases(): EventUseCases {
-  return createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+export function eventUseCases(on: Storage = live()): EventUseCases {
+  return createEventUseCases({ repos: on.repos, uow: on.uow });
 }
 
-export function venueUseCases(): VenueUseCases {
+export function venueUseCases(on: Storage = live()): VenueUseCases {
   return createVenueUseCases({
-    repos: getRepositories(),
+    repos: on.repos,
     images: getImageRepositories().locations,
-    uow: unitOfWork,
+    uow: on.uow,
   });
 }
 
-export function settingsUseCases(): SettingsUseCases {
+export function settingsUseCases(on: Storage = live()): SettingsUseCases {
   return createSettingsUseCases({
-    repos: getRepositories(),
+    repos: on.repos,
     maps: mapImages,
     mailConfigured: isMailerConfigured,
-    uow: unitOfWork,
+    uow: on.uow,
   });
 }
 
