@@ -72,12 +72,8 @@
           "name": "auth_codes_guest_id_guests_id_fk",
           "tableFrom": "auth_codes",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -215,26 +211,17 @@
       "indexes": {
         "changes_id_unique": {
           "name": "changes_id_unique",
-          "columns": [
-            "id"
-          ],
+          "columns": ["id"],
           "isUnique": true
         },
         "changes_event_seq_idx": {
           "name": "changes_event_seq_idx",
-          "columns": [
-            "event_id",
-            "seq"
-          ],
+          "columns": ["event_id", "seq"],
           "isUnique": false
         },
         "changes_subject_idx": {
           "name": "changes_subject_idx",
-          "columns": [
-            "subject_type",
-            "subject_id",
-            "seq"
-          ],
+          "columns": ["subject_type", "subject_id", "seq"],
           "isUnique": false
         }
       },
@@ -271,9 +258,7 @@
       "indexes": {
         "comment_likes_guest_idx": {
           "name": "comment_likes_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         }
       },
@@ -282,12 +267,8 @@
           "name": "comment_likes_comment_id_comments_id_fk",
           "tableFrom": "comment_likes",
           "tableTo": "comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["comment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -295,22 +276,15 @@
           "name": "comment_likes_guest_id_guests_id_fk",
           "tableFrom": "comment_likes",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "comment_likes_comment_id_guest_id_pk": {
-          "columns": [
-            "comment_id",
-            "guest_id"
-          ],
+          "columns": ["comment_id", "guest_id"],
           "name": "comment_likes_comment_id_guest_id_pk"
         }
       },
@@ -377,12 +351,8 @@
           "name": "comments_author_id_guests_id_fk",
           "tableFrom": "comments",
           "tableTo": "guests",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["author_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -390,12 +360,8 @@
           "name": "comments_parent_id_comments_id_fk",
           "tableFrom": "comments",
           "tableTo": "comments",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -464,12 +430,8 @@
           "name": "days_event_id_events_id_fk",
           "tableFrom": "days",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -507,10 +469,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "declared_items_kind_key_pk": {
-          "columns": [
-            "kind",
-            "key"
-          ],
+          "columns": ["kind", "key"],
           "name": "declared_items_kind_key_pk"
         }
       },
@@ -595,17 +554,12 @@
       "indexes": {
         "deliveries_due_idx": {
           "name": "deliveries_due_idx",
-          "columns": [
-            "sent_at",
-            "abandoned_at"
-          ],
+          "columns": ["sent_at", "abandoned_at"],
           "isUnique": false
         },
         "deliveries_guest_idx": {
           "name": "deliveries_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         }
       },
@@ -614,12 +568,8 @@
           "name": "deliveries_guest_id_guests_id_fk",
           "tableFrom": "deliveries",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -649,9 +599,7 @@
       "indexes": {
         "event_guests_guest_idx": {
           "name": "event_guests_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         }
       },
@@ -660,12 +608,8 @@
           "name": "event_guests_event_id_events_id_fk",
           "tableFrom": "event_guests",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -673,22 +617,15 @@
           "name": "event_guests_guest_id_guests_id_fk",
           "tableFrom": "event_guests",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "event_guests_event_id_guest_id_pk": {
-          "columns": [
-            "event_id",
-            "guest_id"
-          ],
+          "columns": ["event_id", "guest_id"],
           "name": "event_guests_event_id_guest_id_pk"
         }
       },
@@ -745,9 +682,7 @@
       "indexes": {
         "event_labels_event_idx": {
           "name": "event_labels_event_idx",
-          "columns": [
-            "event_id"
-          ],
+          "columns": ["event_id"],
           "isUnique": false
         }
       },
@@ -756,12 +691,8 @@
           "name": "event_labels_event_id_events_id_fk",
           "tableFrom": "event_labels",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -794,12 +725,8 @@
           "name": "event_locations_event_id_events_id_fk",
           "tableFrom": "event_locations",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -807,22 +734,15 @@
           "name": "event_locations_location_id_locations_id_fk",
           "tableFrom": "event_locations",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "event_locations_event_id_location_id_pk": {
-          "columns": [
-            "event_id",
-            "location_id"
-          ],
+          "columns": ["event_id", "location_id"],
           "name": "event_locations_event_id_location_id_pk"
         }
       },
@@ -1032,23 +952,17 @@
       "indexes": {
         "events_slug_unique": {
           "name": "events_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "isUnique": true
         },
         "events_link_token_unique": {
           "name": "events_link_token_unique",
-          "columns": [
-            "link_token"
-          ],
+          "columns": ["link_token"],
           "isUnique": true
         },
         "events_kiosk_token_unique": {
           "name": "events_kiosk_token_unique",
-          "columns": [
-            "kiosk_token"
-          ],
+          "columns": ["kiosk_token"],
           "isUnique": true
         }
       },
@@ -1078,9 +992,7 @@
       "indexes": {
         "guest_labels_guest_idx": {
           "name": "guest_labels_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         }
       },
@@ -1089,12 +1001,8 @@
           "name": "guest_labels_event_label_id_event_labels_id_fk",
           "tableFrom": "guest_labels",
           "tableTo": "event_labels",
-          "columnsFrom": [
-            "event_label_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_label_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1102,22 +1010,15 @@
           "name": "guest_labels_guest_id_guests_id_fk",
           "tableFrom": "guest_labels",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "guest_labels_event_label_id_guest_id_pk": {
-          "columns": [
-            "event_label_id",
-            "guest_id"
-          ],
+          "columns": ["event_label_id", "guest_id"],
           "name": "guest_labels_event_label_id_guest_id_pk"
         }
       },
@@ -1365,16 +1266,12 @@
       "indexes": {
         "guests_email_unique": {
           "name": "guests_email_unique",
-          "columns": [
-            "lower(\"email\")"
-          ],
+          "columns": ["lower(\"email\")"],
           "isUnique": true
         },
         "guests_username_unique": {
           "name": "guests_username_unique",
-          "columns": [
-            "username"
-          ],
+          "columns": ["username"],
           "isUnique": true
         }
       },
@@ -1453,19 +1350,14 @@
       "indexes": {
         "idempotency_keys_created_at_idx": {
           "name": "idempotency_keys_created_at_idx",
-          "columns": [
-            "created_at"
-          ],
+          "columns": ["created_at"],
           "isUnique": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "idempotency_keys_actor_key_pk": {
-          "columns": [
-            "actor",
-            "key"
-          ],
+          "columns": ["actor", "key"],
           "name": "idempotency_keys_actor_key_pk"
         }
       },
@@ -1562,10 +1454,7 @@
       "indexes": {
         "join_tokens_guest_event": {
           "name": "join_tokens_guest_event",
-          "columns": [
-            "guest_id",
-            "event_id"
-          ],
+          "columns": ["guest_id", "event_id"],
           "isUnique": true
         }
       },
@@ -1574,12 +1463,8 @@
           "name": "join_tokens_guest_id_guests_id_fk",
           "tableFrom": "join_tokens",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1587,12 +1472,8 @@
           "name": "join_tokens_event_id_events_id_fk",
           "tableFrom": "join_tokens",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1643,9 +1524,7 @@
       "indexes": {
         "location_unavailability_event_idx": {
           "name": "location_unavailability_event_idx",
-          "columns": [
-            "event_id"
-          ],
+          "columns": ["event_id"],
           "isUnique": false
         }
       },
@@ -1654,12 +1533,8 @@
           "name": "location_unavailability_event_id_events_id_fk",
           "tableFrom": "location_unavailability",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1667,12 +1542,8 @@
           "name": "location_unavailability_location_id_locations_id_fk",
           "tableFrom": "location_unavailability",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1839,16 +1710,12 @@
       "indexes": {
         "login_sessions_guest_idx": {
           "name": "login_sessions_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         },
         "login_sessions_expires_idx": {
           "name": "login_sessions_expires_idx",
-          "columns": [
-            "expires_at"
-          ],
+          "columns": ["expires_at"],
           "isUnique": false
         }
       },
@@ -1857,12 +1724,8 @@
           "name": "login_sessions_guest_id_guests_id_fk",
           "tableFrom": "login_sessions",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1870,12 +1733,8 @@
           "name": "login_sessions_event_id_events_id_fk",
           "tableFrom": "login_sessions",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1912,10 +1771,7 @@
       "indexes": {
         "meeting_availability_slot_idx": {
           "name": "meeting_availability_slot_idx",
-          "columns": [
-            "event_id",
-            "slot_start"
-          ],
+          "columns": ["event_id", "slot_start"],
           "isUnique": false
         }
       },
@@ -1924,12 +1780,8 @@
           "name": "meeting_availability_event_id_events_id_fk",
           "tableFrom": "meeting_availability",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1937,23 +1789,15 @@
           "name": "meeting_availability_guest_id_guests_id_fk",
           "tableFrom": "meeting_availability",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "meeting_availability_event_id_guest_id_slot_start_pk": {
-          "columns": [
-            "event_id",
-            "guest_id",
-            "slot_start"
-          ],
+          "columns": ["event_id", "guest_id", "slot_start"],
           "name": "meeting_availability_event_id_guest_id_slot_start_pk"
         }
       },
@@ -2002,19 +1846,12 @@
       "indexes": {
         "meeting_nudges_no_duplicate": {
           "name": "meeting_nudges_no_duplicate",
-          "columns": [
-            "event_id",
-            "asker_id",
-            "recipient_id"
-          ],
+          "columns": ["event_id", "asker_id", "recipient_id"],
           "isUnique": true
         },
         "meeting_nudges_recipient_idx": {
           "name": "meeting_nudges_recipient_idx",
-          "columns": [
-            "event_id",
-            "recipient_id"
-          ],
+          "columns": ["event_id", "recipient_id"],
           "isUnique": false
         }
       },
@@ -2023,12 +1860,8 @@
           "name": "meeting_nudges_event_id_events_id_fk",
           "tableFrom": "meeting_nudges",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2036,12 +1869,8 @@
           "name": "meeting_nudges_asker_id_guests_id_fk",
           "tableFrom": "meeting_nudges",
           "tableTo": "guests",
-          "columnsFrom": [
-            "asker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["asker_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2049,12 +1878,8 @@
           "name": "meeting_nudges_recipient_id_guests_id_fk",
           "tableFrom": "meeting_nudges",
           "tableTo": "guests",
-          "columnsFrom": [
-            "recipient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recipient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2115,9 +1940,7 @@
       "indexes": {
         "meeting_points_event_idx": {
           "name": "meeting_points_event_idx",
-          "columns": [
-            "event_id"
-          ],
+          "columns": ["event_id"],
           "isUnique": false
         }
       },
@@ -2126,12 +1949,8 @@
           "name": "meeting_points_event_id_events_id_fk",
           "tableFrom": "meeting_points",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2234,28 +2053,17 @@
       "indexes": {
         "meetings_event_requester_idx": {
           "name": "meetings_event_requester_idx",
-          "columns": [
-            "event_id",
-            "requester_id"
-          ],
+          "columns": ["event_id", "requester_id"],
           "isUnique": false
         },
         "meetings_event_recipient_idx": {
           "name": "meetings_event_recipient_idx",
-          "columns": [
-            "event_id",
-            "recipient_id"
-          ],
+          "columns": ["event_id", "recipient_id"],
           "isUnique": false
         },
         "meetings_no_duplicate_request": {
           "name": "meetings_no_duplicate_request",
-          "columns": [
-            "event_id",
-            "requester_id",
-            "recipient_id",
-            "slot_start"
-          ],
+          "columns": ["event_id", "requester_id", "recipient_id", "slot_start"],
           "isUnique": true,
           "where": "\"meetings\".\"status\" in ('pending', 'accepted')"
         }
@@ -2265,12 +2073,8 @@
           "name": "meetings_event_id_events_id_fk",
           "tableFrom": "meetings",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2278,12 +2082,8 @@
           "name": "meetings_requester_id_guests_id_fk",
           "tableFrom": "meetings",
           "tableTo": "guests",
-          "columnsFrom": [
-            "requester_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["requester_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2291,12 +2091,8 @@
           "name": "meetings_recipient_id_guests_id_fk",
           "tableFrom": "meetings",
           "tableTo": "guests",
-          "columnsFrom": [
-            "recipient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recipient_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2368,18 +2164,12 @@
       "indexes": {
         "notifications_guest_created_idx": {
           "name": "notifications_guest_created_idx",
-          "columns": [
-            "guest_id",
-            "created_at"
-          ],
+          "columns": ["guest_id", "created_at"],
           "isUnique": false
         },
         "notifications_guest_read_idx": {
           "name": "notifications_guest_read_idx",
-          "columns": [
-            "guest_id",
-            "read_at"
-          ],
+          "columns": ["guest_id", "read_at"],
           "isUnique": false
         }
       },
@@ -2388,12 +2178,8 @@
           "name": "notifications_guest_id_guests_id_fk",
           "tableFrom": "notifications",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2423,9 +2209,7 @@
       "indexes": {
         "profile_comments_profile_idx": {
           "name": "profile_comments_profile_idx",
-          "columns": [
-            "profile_id"
-          ],
+          "columns": ["profile_id"],
           "isUnique": false
         }
       },
@@ -2434,12 +2218,8 @@
           "name": "profile_comments_comment_id_comments_id_fk",
           "tableFrom": "profile_comments",
           "tableTo": "comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["comment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2447,12 +2227,8 @@
           "name": "profile_comments_profile_id_guests_id_fk",
           "tableFrom": "profile_comments",
           "tableTo": "guests",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["profile_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2482,9 +2258,7 @@
       "indexes": {
         "proposal_comments_proposal_idx": {
           "name": "proposal_comments_proposal_idx",
-          "columns": [
-            "proposal_id"
-          ],
+          "columns": ["proposal_id"],
           "isUnique": false
         }
       },
@@ -2493,12 +2267,8 @@
           "name": "proposal_comments_comment_id_comments_id_fk",
           "tableFrom": "proposal_comments",
           "tableTo": "comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["comment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2506,12 +2276,8 @@
           "name": "proposal_comments_proposal_id_session_proposals_id_fk",
           "tableFrom": "proposal_comments",
           "tableTo": "session_proposals",
-          "columnsFrom": [
-            "proposal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["proposal_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2544,12 +2310,8 @@
           "name": "proposal_hosts_proposal_id_session_proposals_id_fk",
           "tableFrom": "proposal_hosts",
           "tableTo": "session_proposals",
-          "columnsFrom": [
-            "proposal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["proposal_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2557,22 +2319,15 @@
           "name": "proposal_hosts_guest_id_guests_id_fk",
           "tableFrom": "proposal_hosts",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "proposal_hosts_proposal_id_guest_id_pk": {
-          "columns": [
-            "proposal_id",
-            "guest_id"
-          ],
+          "columns": ["proposal_id", "guest_id"],
           "name": "proposal_hosts_proposal_id_guest_id_pk"
         }
       },
@@ -2666,16 +2421,12 @@
       "indexes": {
         "push_subscriptions_endpoint_unique": {
           "name": "push_subscriptions_endpoint_unique",
-          "columns": [
-            "endpoint"
-          ],
+          "columns": ["endpoint"],
           "isUnique": true
         },
         "push_subscriptions_guest_idx": {
           "name": "push_subscriptions_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         }
       },
@@ -2684,12 +2435,8 @@
           "name": "push_subscriptions_guest_id_guests_id_fk",
           "tableFrom": "push_subscriptions",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2726,10 +2473,7 @@
       "indexes": {
         "rsvps_session_guest_unique": {
           "name": "rsvps_session_guest_unique",
-          "columns": [
-            "session_id",
-            "guest_id"
-          ],
+          "columns": ["session_id", "guest_id"],
           "isUnique": true
         }
       },
@@ -2738,12 +2482,8 @@
           "name": "rsvps_session_id_sessions_id_fk",
           "tableFrom": "rsvps",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2751,12 +2491,8 @@
           "name": "rsvps_guest_id_guests_id_fk",
           "tableFrom": "rsvps",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2786,9 +2522,7 @@
       "indexes": {
         "session_comments_session_idx": {
           "name": "session_comments_session_idx",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         }
       },
@@ -2797,12 +2531,8 @@
           "name": "session_comments_comment_id_comments_id_fk",
           "tableFrom": "session_comments",
           "tableTo": "comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["comment_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2810,12 +2540,8 @@
           "name": "session_comments_session_id_sessions_id_fk",
           "tableFrom": "session_comments",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2848,12 +2574,8 @@
           "name": "session_hosts_session_id_sessions_id_fk",
           "tableFrom": "session_hosts",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2861,22 +2583,15 @@
           "name": "session_hosts_guest_id_guests_id_fk",
           "tableFrom": "session_hosts",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "session_hosts_session_id_guest_id_pk": {
-          "columns": [
-            "session_id",
-            "guest_id"
-          ],
+          "columns": ["session_id", "guest_id"],
           "name": "session_hosts_session_id_guest_id_pk"
         }
       },
@@ -2907,12 +2622,8 @@
           "name": "session_locations_session_id_sessions_id_fk",
           "tableFrom": "session_locations",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2920,22 +2631,15 @@
           "name": "session_locations_location_id_locations_id_fk",
           "tableFrom": "session_locations",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "session_locations_session_id_location_id_pk": {
-          "columns": [
-            "session_id",
-            "location_id"
-          ],
+          "columns": ["session_id", "location_id"],
           "name": "session_locations_session_id_location_id_pk"
         }
       },
@@ -2980,12 +2684,8 @@
           "name": "session_marks_guest_id_guests_id_fk",
           "tableFrom": "session_marks",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2993,22 +2693,15 @@
           "name": "session_marks_session_id_sessions_id_fk",
           "tableFrom": "session_marks",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "session_marks_guest_id_session_id_pk": {
-          "columns": [
-            "guest_id",
-            "session_id"
-          ],
+          "columns": ["guest_id", "session_id"],
           "name": "session_marks_guest_id_session_id_pk"
         }
       },
@@ -3097,12 +2790,8 @@
           "name": "session_proposals_event_id_events_id_fk",
           "tableFrom": "session_proposals",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3174,9 +2863,7 @@
       "indexes": {
         "session_reminders_session_idx": {
           "name": "session_reminders_session_idx",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         }
       },
@@ -3185,12 +2872,8 @@
           "name": "session_reminders_session_id_sessions_id_fk",
           "tableFrom": "session_reminders",
           "tableTo": "sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3198,23 +2881,15 @@
           "name": "session_reminders_guest_id_guests_id_fk",
           "tableFrom": "session_reminders",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "session_reminders_session_id_guest_id_kind_pk": {
-          "columns": [
-            "session_id",
-            "guest_id",
-            "kind"
-          ],
+          "columns": ["session_id", "guest_id", "kind"],
           "name": "session_reminders_session_id_guest_id_kind_pk"
         }
       },
@@ -3328,12 +3003,8 @@
           "name": "sessions_proposal_id_session_proposals_id_fk",
           "tableFrom": "sessions",
           "tableTo": "session_proposals",
-          "columnsFrom": [
-            "proposal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["proposal_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3341,12 +3012,8 @@
           "name": "sessions_event_id_events_id_fk",
           "tableFrom": "sessions",
           "tableTo": "events",
-          "columnsFrom": [
-            "event_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["event_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3405,9 +3072,7 @@
       "indexes": {
         "shared_moments_day_idx": {
           "name": "shared_moments_day_idx",
-          "columns": [
-            "day_id"
-          ],
+          "columns": ["day_id"],
           "isUnique": false
         }
       },
@@ -3416,12 +3081,8 @@
           "name": "shared_moments_day_id_days_id_fk",
           "tableFrom": "shared_moments",
           "tableTo": "days",
-          "columnsFrom": [
-            "day_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["day_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3569,25 +3230,17 @@
       "indexes": {
         "votes_proposal_guest_unique": {
           "name": "votes_proposal_guest_unique",
-          "columns": [
-            "proposal_id",
-            "guest_id"
-          ],
+          "columns": ["proposal_id", "guest_id"],
           "isUnique": true
         },
         "votes_guest_idx": {
           "name": "votes_guest_idx",
-          "columns": [
-            "guest_id"
-          ],
+          "columns": ["guest_id"],
           "isUnique": false
         },
         "votes_proposal_choice_idx": {
           "name": "votes_proposal_choice_idx",
-          "columns": [
-            "proposal_id",
-            "choice"
-          ],
+          "columns": ["proposal_id", "choice"],
           "isUnique": false
         }
       },
@@ -3596,12 +3249,8 @@
           "name": "votes_proposal_id_session_proposals_id_fk",
           "tableFrom": "votes",
           "tableTo": "session_proposals",
-          "columnsFrom": [
-            "proposal_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["proposal_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3609,12 +3258,8 @@
           "name": "votes_guest_id_guests_id_fk",
           "tableFrom": "votes",
           "tableTo": "guests",
-          "columnsFrom": [
-            "guest_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guest_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
