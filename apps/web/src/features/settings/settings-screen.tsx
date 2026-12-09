@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
+import { ScheduleDensitySelect } from "../../app/schedule-density";
 import { ThemeSelect } from "../../app/theme";
 import { TimeFormatSelect } from "../../app/time-format";
 import type { MeetingAvailabilityCalls } from "../../commands/meeting-availability";
@@ -144,6 +145,13 @@ export function Appearance() {
       </p>
       <div>
         <TimeFormatSelect />
+      </div>
+      <h3 className="text-sm font-medium">{t`Schedule slot height`}</h3>
+      <p className="text-sm text-fg-subtle">
+        {t`Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser.`}
+      </p>
+      <div>
+        <ScheduleDensitySelect />
       </div>
     </section>
   );

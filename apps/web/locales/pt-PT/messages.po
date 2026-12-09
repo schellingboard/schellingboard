@@ -1427,6 +1427,7 @@ msgstr "Os participantes votam nas propostas."
 msgid "Authors"
 msgstr "Autores"
 
+#: src/app/schedule-density.tsx
 #: src/app/time-format.tsx
 msgid "Automatic"
 msgstr "Automático"
@@ -1434,6 +1435,10 @@ msgstr "Automático"
 #: src/features/settings/language-setting.tsx
 msgid "Automatic (follow my browser)"
 msgstr "Automático (seguir o meu navegador)"
+
+#: src/features/settings/settings-screen.tsx
+msgid "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
+msgstr "Automático expande os programas curtos para se ajustarem ao ecrã. Pequeno mantém a vista mais compacta. Guardado apenas neste navegador."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Automatic follows your browser's language."
@@ -3813,6 +3818,10 @@ msgstr "Línguas que os membros falam. Uma língua só aparece quando pelo menos
 msgid "Languages you're happy to talk in"
 msgstr "Línguas em que gostas de conversar"
 
+#: src/app/schedule-density.tsx
+msgid "Large"
+msgstr "Grande"
+
 #: src/ui/pager.tsx
 msgctxt "Pager: last page"
 msgid "Last"
@@ -4111,6 +4120,10 @@ msgstr "Tempo de resposta mediano"
 #: src/features/admin/stats-text.ts
 msgid "Median RSVPs"
 msgstr "Mediana de confirmações"
+
+#: src/app/schedule-density.tsx
+msgid "Medium"
+msgstr "Médio"
 
 #. Chart axis: where a 1-on-1 took place
 #: src/features/admin/stats-figures.tsx
@@ -5670,6 +5683,11 @@ msgstr "Agendar um 1 a 1 em {eventName}"
 msgid "Schedule increment (min)"
 msgstr "Incremento do programa (min)"
 
+#: src/app/schedule-density.tsx
+#: src/features/settings/settings-screen.tsx
+msgid "Schedule slot height"
+msgstr "Altura dos intervalos horários do programa"
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Schedule view"
 msgstr "Vista do programa"
@@ -6251,6 +6269,10 @@ msgstr "Horários, de"
 #: src/features/admin/stats-text.ts
 msgid "Slots, up to"
 msgstr "Horários, até"
+
+#: src/app/schedule-density.tsx
+msgid "Small"
+msgstr "Pequeno"
 
 #: src/commands/failure-message.ts
 msgid "Some of those slots are no longer offered. Reload the page."

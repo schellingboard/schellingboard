@@ -1,6 +1,18 @@
 import type { Location } from "@schellingboard/domain/location";
-import { type ReactNode, type RefObject, useState } from "react";
+import { getNumSlots } from "@schellingboard/domain/slots";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
+import {
+  scheduleSlotHeight,
+  useScheduleDensity,
+} from "../../app/schedule-density";
+import { SlotHeightContext, useSchedule } from "./context";
 import { DayFoldBar } from "./day-fold-bar";
 import { DayGrid } from "./day-grid";
 import { gridDayFold, type ScheduleEntry } from "./model";
@@ -40,6 +52,42 @@ export function GridView({
   statusHeight: number;
   matching: number;
 }) {
+  const { data, slotIncrement } = useSchedule();
+  const density = useScheduleDensity();
+  const [availableHeight, setAvailableHeight] = useState(0);
+  const roomHeaderHeight = useRef(0);
+  const maxSlots = Math.max(
+    0,
+    ...data.days.map((day) => getNumSlots(day.start, day.end, slotIncrement))
+  );
+  const slotHeight = scheduleSlotHeight(density, maxSlots, availableHeight);
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const day = scroller.querySelector<HTMLElement>("[data-schedule-day]");
+    const axis = day?.querySelector<HTMLElement>("[data-slot-axis]");
+    const measure = () => {
+      if (day && axis) roomHeaderHeight.current = axis.offsetTop;
+      const toolbarHeight = Array.from(scroller.children)
+        .slice(0, 2)
+        .reduce(
+          (total, child) => total + child.getBoundingClientRect().height,
+          0
+        );
+      setAvailableHeight(
+        Math.max(
+          0,
+          scroller.clientHeight - roomHeaderHeight.current - toolbarHeight - 48
+        )
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    if (day) observer.observe(day);
+    return () => observer.disconnect();
+  }, [scrollerRef, entries]);
   // Days without a match, opened anyway while searching or filtering.
   const [openedEmpty, setOpenedEmpty] = useState<ReadonlySet<string>>(
     () => new Set()
@@ -53,7 +101,7 @@ export function GridView({
     });
 
   return (
-    <>
+    <SlotHeightContext value={slotHeight}>
       <div
         data-testid={SCROLLER_ID}
         ref={scrollerRef}
@@ -105,6 +153,6 @@ export function GridView({
         {matching > 0 && <div aria-hidden className="h-16" />}
       </div>
       {matching > 0 && stepper}
-    </>
+    </SlotHeightContext>
   );
 }

@@ -47,7 +47,7 @@ export function DayGrid({
   /** Where the room headers stick: below whatever is pinned above them. */
   stickyTop: number;
 }) {
-  const { data, timezone, slotIncrement } = useSchedule();
+  const { data, timezone, slotIncrement, slotHeight } = useSchedule();
   const numSlots = getNumSlots(day.start, day.end, slotIncrement);
   const firstImageIndex = locations.findIndex((loc) => loc.imageUrl);
   const date = DateTime.fromJSDate(day.start).setZone(timezone);
@@ -60,7 +60,7 @@ export function DayGrid({
         : AXIS_TIME_MERIDIEM;
   // Null on any day that isn't today. `now` is the server's clock, the dev
   // fake clock included.
-  const nowOffsetPx = getNowOffsetPx(day, data.now, slotIncrement);
+  const nowOffsetPx = getNowOffsetPx(day, data.now, slotIncrement, slotHeight);
   // Decided for the whole event rather than day by day, and outside the
   // ?loc= narrowing: the column is not a room, so the rooms line up from one
   // day to the next whatever is shown (issue #392, section 2.6).
@@ -88,6 +88,7 @@ export function DayGrid({
   return (
     <div
       onClick={explainReadOnly}
+      data-schedule-day
       className="relative grid bg-surface"
       style={{
         // The grid lays out at these widths and scrolls, so every pixel the
@@ -180,17 +181,13 @@ export function DayGrid({
       )}
       <div aria-hidden className="col-span-full border-t border-line-subtle" />
       <MomentBands day={day} column={showMeetings ? 3 : 2} row={bodyRow} />
-      {/* The time gutter sticks to the left; every column places its blocks
-          in pixels on the same 44px-per-slot scale. */}
       <div
+        data-slot-axis
         className="sticky left-0 z-20 grid border-r border-line-subtle bg-surface"
-        style={{ gridTemplateRows: `repeat(${numSlots}, 44px)` }}
+        style={{ gridTemplateRows: `repeat(${numSlots}, ${slotHeight}px)` }}
       >
         {Array.from({ length: numSlots }).map((_, i) => (
-          <div
-            key={i}
-            className="h-[44px] border-b border-line-subtle p-1 text-[10px]"
-          >
+          <div key={i} className="border-b border-line-subtle p-1 text-[10px]">
             {(() => {
               const at = DateTime.fromMillis(
                 day.start.getTime() + i * slotIncrement * 60 * 1000

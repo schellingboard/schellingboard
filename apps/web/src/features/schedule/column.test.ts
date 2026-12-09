@@ -23,6 +23,23 @@ const layout = (sessions: Session[], breakMinutes = 10) =>
   locationColumn({ sessions, day, incrementMinutes: 30, breakMinutes });
 
 describe("locationColumn", () => {
+  it("scales sessions and free slots together", { tags: ["007-US17"] }, () => {
+    const items = locationColumn({
+      sessions: [session(at(9, 30), at(10))],
+      day,
+      incrementMinutes: 30,
+      breakMinutes: 0,
+      slotHeight: 88,
+    });
+    expect(items.find((item) => item.kind === "session")).toMatchObject({
+      topPx: 88,
+      heightPx: 88,
+    });
+    expect(items.find((item) => item.kind === "free")).toMatchObject({
+      topPx: 0,
+      heightPx: 88,
+    });
+  });
   it("draws a session from its start to its end", () => {
     const talk = session(at(9, 40), at(10, 30));
     expect(layout([talk])).toContainEqual({

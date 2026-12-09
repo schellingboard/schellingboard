@@ -28,6 +28,19 @@ describe("getNowOffsetPx", () => {
 });
 
 describe("gridBlockPx", () => {
+  it(
+    "uses the chosen scale for blocks and the current-time line",
+    { tags: ["007-US17"] },
+    () => {
+      const from = new Date("2026-06-15T09:00:00Z");
+      const to = new Date("2026-06-15T10:00:00Z");
+      expect(gridBlockPx(day.start, from, to, 30, 88)).toEqual({
+        topPx: 176,
+        heightPx: 176,
+      });
+      expect(getNowOffsetPx(day, from, 30, 88)).toBe(176);
+    }
+  );
   it("places a block by the minute", () => {
     expect(
       gridBlockPx(

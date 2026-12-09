@@ -1427,6 +1427,7 @@ msgstr "Los asistentes votan las propuestas."
 msgid "Authors"
 msgstr "Autores"
 
+#: src/app/schedule-density.tsx
 #: src/app/time-format.tsx
 msgid "Automatic"
 msgstr "Automático"
@@ -1434,6 +1435,10 @@ msgstr "Automático"
 #: src/features/settings/language-setting.tsx
 msgid "Automatic (follow my browser)"
 msgstr "Automático (seguir mi navegador)"
+
+#: src/features/settings/settings-screen.tsx
+msgid "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
+msgstr "Automático amplía los programas cortos para adaptarlos a tu pantalla. Pequeño mantiene la vista más compacta. Solo se guarda en este navegador."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Automatic follows your browser's language."
@@ -3813,6 +3818,10 @@ msgstr "Idiomas que hablan los miembros. Un idioma aparece solo cuando al menos 
 msgid "Languages you're happy to talk in"
 msgstr "Idiomas en los que te gusta conversar"
 
+#: src/app/schedule-density.tsx
+msgid "Large"
+msgstr "Grande"
+
 #: src/ui/pager.tsx
 msgctxt "Pager: last page"
 msgid "Last"
@@ -4111,6 +4120,10 @@ msgstr "Tiempo de respuesta mediano"
 #: src/features/admin/stats-text.ts
 msgid "Median RSVPs"
 msgstr "Mediana de confirmaciones"
+
+#: src/app/schedule-density.tsx
+msgid "Medium"
+msgstr "Mediano"
 
 #. Chart axis: where a 1-on-1 took place
 #: src/features/admin/stats-figures.tsx
@@ -5670,6 +5683,11 @@ msgstr "Programar un 1 a 1 en {eventName}"
 msgid "Schedule increment (min)"
 msgstr "Incremento del programa (min)"
 
+#: src/app/schedule-density.tsx
+#: src/features/settings/settings-screen.tsx
+msgid "Schedule slot height"
+msgstr "Altura de las franjas horarias del programa"
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Schedule view"
 msgstr "Vista del programa"
@@ -6251,6 +6269,10 @@ msgstr "Franjas, desde"
 #: src/features/admin/stats-text.ts
 msgid "Slots, up to"
 msgstr "Franjas, hasta"
+
+#: src/app/schedule-density.tsx
+msgid "Small"
+msgstr "Pequeño"
 
 #: src/commands/failure-message.ts
 msgid "Some of those slots are no longer offered. Reload the page."

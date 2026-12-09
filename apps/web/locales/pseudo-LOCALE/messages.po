@@ -1427,12 +1427,17 @@ msgstr ""
 msgid "Authors"
 msgstr ""
 
+#: src/app/schedule-density.tsx
 #: src/app/time-format.tsx
 msgid "Automatic"
 msgstr ""
 
 #: src/features/settings/language-setting.tsx
 msgid "Automatic (follow my browser)"
+msgstr ""
+
+#: src/features/settings/settings-screen.tsx
+msgid "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
 msgstr ""
 
 #: src/features/settings/settings-screen.tsx
@@ -3813,6 +3818,10 @@ msgstr ""
 msgid "Languages you're happy to talk in"
 msgstr ""
 
+#: src/app/schedule-density.tsx
+msgid "Large"
+msgstr ""
+
 #: src/ui/pager.tsx
 msgctxt "Pager: last page"
 msgid "Last"
@@ -4110,6 +4119,10 @@ msgstr ""
 #: src/features/admin/stats-figures.tsx
 #: src/features/admin/stats-text.ts
 msgid "Median RSVPs"
+msgstr ""
+
+#: src/app/schedule-density.tsx
+msgid "Medium"
 msgstr ""
 
 #. Chart axis: where a 1-on-1 took place
@@ -5670,6 +5683,11 @@ msgstr ""
 msgid "Schedule increment (min)"
 msgstr ""
 
+#: src/app/schedule-density.tsx
+#: src/features/settings/settings-screen.tsx
+msgid "Schedule slot height"
+msgstr ""
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Schedule view"
 msgstr ""
@@ -6250,6 +6268,10 @@ msgstr ""
 
 #: src/features/admin/stats-text.ts
 msgid "Slots, up to"
+msgstr ""
+
+#: src/app/schedule-density.tsx
+msgid "Small"
 msgstr ""
 
 #: src/commands/failure-message.ts

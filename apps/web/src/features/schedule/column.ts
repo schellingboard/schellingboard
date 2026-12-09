@@ -43,6 +43,7 @@ export function locationColumn(input: {
   day: { start: Date; end: Date };
   incrementMinutes: number;
   breakMinutes: number;
+  slotHeight?: number;
 }): ColumnItem[] {
   const {
     sessions,
@@ -50,9 +51,10 @@ export function locationColumn(input: {
     day,
     incrementMinutes,
     breakMinutes,
+    slotHeight,
   } = input;
   const block = (from: Date, to: Date) =>
-    gridBlockPx(day.start, from, to, incrementMinutes);
+    gridBlockPx(day.start, from, to, incrementMinutes, slotHeight);
   const scheduled = sessions.filter(
     (s): s is Scheduled => !!s.startTime && !!s.endTime
   );

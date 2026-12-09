@@ -10,10 +10,11 @@ export const SLOT_HEIGHT_PX = 44;
 export function gridOffsetPx(
   dayStart: Date,
   at: Date,
-  incrementMinutes: number
+  incrementMinutes: number,
+  slotHeight = SLOT_HEIGHT_PX
 ): number {
   const offsetMs = at.getTime() - dayStart.getTime();
-  return (offsetMs / (incrementMinutes * MS_PER_MINUTE)) * SLOT_HEIGHT_PX;
+  return (offsetMs / (incrementMinutes * MS_PER_MINUTE)) * slotHeight;
 }
 
 // The break has no upper bound and can swallow a whole block; this keeps it
@@ -25,10 +26,11 @@ export function gridBlockPx(
   dayStart: Date,
   from: Date,
   to: Date,
-  incrementMinutes: number
+  incrementMinutes: number,
+  slotHeight = SLOT_HEIGHT_PX
 ): { topPx: number; heightPx: number } {
   const offset = (at: Date) =>
-    Math.round(gridOffsetPx(dayStart, at, incrementMinutes));
+    Math.round(gridOffsetPx(dayStart, at, incrementMinutes, slotHeight));
   const bottom = offset(to);
   const topPx = Math.max(0, Math.min(offset(from), bottom - MIN_BLOCK_PX));
   return { topPx, heightPx: bottom - topPx };
@@ -41,10 +43,11 @@ export function gridBlockPx(
 export function getNowOffsetPx(
   day: { start: Date; end: Date },
   now: Date,
-  incrementMinutes: number
+  incrementMinutes: number,
+  slotHeight = SLOT_HEIGHT_PX
 ): number | null {
   if (now < day.start || now >= day.end) return null;
-  return gridOffsetPx(day.start, now, incrementMinutes);
+  return gridOffsetPx(day.start, now, incrementMinutes, slotHeight);
 }
 
 /**

@@ -16,7 +16,6 @@ import {
   useSchedule,
   useScheduleMatch,
 } from "./context";
-import { SLOT_HEIGHT_PX } from "./grid-layout";
 import { slotClashText } from "./meeting-clash-text";
 import { meetingColumnRows } from "./meeting-column";
 import {
@@ -427,7 +426,7 @@ export function MeetingsCol({
   /** Now-line offset from the top of the slot grid; null hides it. */
   nowOffsetPx?: number | null;
 }) {
-  const { data, slotIncrement, breakMinutes } = useSchedule();
+  const { data, slotIncrement, breakMinutes, slotHeight } = useSchedule();
   // Which slot's list of its 1-on-1s is open, if any.
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const rows = meetingColumnRows({
@@ -436,6 +435,7 @@ export function MeetingsCol({
     day,
     slotIncrement,
     breakMinutes,
+    slotHeight,
   });
   const numSlots = getNumSlots(day.start, day.end, slotIncrement);
   const openRow = rows.find(
@@ -443,7 +443,7 @@ export function MeetingsCol({
   );
 
   return (
-    <div className="relative" style={{ height: numSlots * SLOT_HEIGHT_PX }}>
+    <div className="relative" style={{ height: numSlots * slotHeight }}>
       {rows.map(
         ({ row, topPx, heightPx, start, kind, display, meetings: atRow }) =>
           kind !== "meetings" ? (
