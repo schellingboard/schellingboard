@@ -65,9 +65,9 @@ export function DayGrid({
   // ?loc= narrowing: the column is not a room, so the rooms line up from one
   // day to the next whatever is shown (issue #392, section 2.6).
   const showMeetings = takesPartInMeetings(data.meetings, data.availability);
-  // Rows before the body: header, area text, and room photos if any. The
+  // Rows before the body: header, area text, room photos if any, divider. The
   // bands are absolute, so they must name their row to stay out of auto-placement.
-  const bodyRow = firstImageIndex !== -1 ? 4 : 3;
+  const bodyRow = firstImageIndex !== -1 ? 5 : 4;
   const notify = useNotify();
   const explainReadOnly = (e: MouseEvent) => {
     if (!data.readOnly) return;
@@ -178,6 +178,7 @@ export function DayGrid({
           ))}
         </>
       )}
+      <div aria-hidden className="col-span-full border-t border-line-subtle" />
       <MomentBands day={day} column={showMeetings ? 3 : 2} row={bodyRow} />
       {/* The time gutter sticks to the left; every column places its blocks
           in pixels on the same 44px-per-slot scale. */}
