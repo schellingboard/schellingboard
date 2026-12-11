@@ -7,8 +7,10 @@ import { useSchedule } from "./context";
 import { gridBlockPx, GUTTER } from "./grid-layout";
 import type { DayWithSessions } from "./model";
 
+// Not color-mix(…, transparent): headless Firefox (docs screenshots) paints
+// only a few stray lines of a repeating gradient whose stops use it.
 const STRIPES =
-  "repeating-linear-gradient(135deg, color-mix(in srgb, var(--warning) 22%, transparent) 0 6px, transparent 6px 12px)";
+  "repeating-linear-gradient(135deg, rgb(from var(--warning) r g b / 22%) 0 6px, transparent 6px 12px)";
 
 /**
  * The bands of a day's shared moments, painted over the room columns. It takes
