@@ -25,7 +25,7 @@ export function MomentBands({
   column: number;
   row: number;
 }) {
-  const { slotIncrement, timezone } = useSchedule();
+  const { slotIncrement, timezone, slotHeight } = useSchedule();
   const timeFormat = useTimeFormat();
   if (day.moments.length === 0) return null;
   const time = (at: Date) =>
@@ -40,7 +40,8 @@ export function MomentBands({
           day.start,
           moment.start,
           moment.end,
-          slotIncrement
+          slotIncrement,
+          slotHeight
         );
         return (
           <div

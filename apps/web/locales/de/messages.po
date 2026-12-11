@@ -1427,6 +1427,7 @@ msgstr "Teilnehmende stimmen über die Vorschläge ab."
 msgid "Authors"
 msgstr "Verfassende"
 
+#: src/app/schedule-density.tsx
 #: src/app/time-format.tsx
 msgid "Automatic"
 msgstr "Automatisch"
@@ -1434,6 +1435,10 @@ msgstr "Automatisch"
 #: src/features/settings/language-setting.tsx
 msgid "Automatic (follow my browser)"
 msgstr "Automatisch (dem Browser folgen)"
+
+#: src/features/settings/settings-screen.tsx
+msgid "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
+msgstr "Automatisch vergrößert kurze Zeitpläne passend zum Bildschirm. Klein ist die kompakteste Ansicht. Wird nur in diesem Browser gespeichert."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Automatic follows your browser's language."
@@ -3813,6 +3818,10 @@ msgstr "Sprachen, die Mitglieder sprechen. Eine Sprache erscheint nur, wenn mind
 msgid "Languages you're happy to talk in"
 msgstr "Sprachen, in denen du gern sprichst"
 
+#: src/app/schedule-density.tsx
+msgid "Large"
+msgstr "Groß"
+
 #: src/ui/pager.tsx
 msgctxt "Pager: last page"
 msgid "Last"
@@ -4111,6 +4120,10 @@ msgstr "Mittlere Antwortzeit"
 #: src/features/admin/stats-text.ts
 msgid "Median RSVPs"
 msgstr "Mittlere Zusagen"
+
+#: src/app/schedule-density.tsx
+msgid "Medium"
+msgstr "Mittel"
 
 #. Chart axis: where a 1-on-1 took place
 #: src/features/admin/stats-figures.tsx
@@ -5670,6 +5683,11 @@ msgstr "1:1-Gespräch bei {eventName} vereinbaren"
 msgid "Schedule increment (min)"
 msgstr "Programmraster (Min.)"
 
+#: src/app/schedule-density.tsx
+#: src/features/settings/settings-screen.tsx
+msgid "Schedule slot height"
+msgstr "Höhe der Zeitfenster im Zeitplan"
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Schedule view"
 msgstr "Programmansicht"
@@ -6251,6 +6269,10 @@ msgstr "Zeitfenster, ab"
 #: src/features/admin/stats-text.ts
 msgid "Slots, up to"
 msgstr "Zeitfenster, bis"
+
+#: src/app/schedule-density.tsx
+msgid "Small"
+msgstr "Klein"
 
 #: src/commands/failure-message.ts
 msgid "Some of those slots are no longer offered. Reload the page."

@@ -634,3 +634,6 @@ reach your phone or laptop when the site isn't open.
 - **Time format** — Automatic, 12-hour (2:00 PM) or 24-hour (14:00). **Automatic** follows your
   browser's language and region. Remembered per device. Emails and reminders always use 24-hour
   times.
+- **Schedule slot height** — Automatic, Small, Medium or Large, under **Appearance (this device)**.
+  Automatic expands short schedules to use more of the screen, based on the event's longest day.
+  Small is the original compact height. The choice stays in this browser and applies to all events.

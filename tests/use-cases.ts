@@ -286,6 +286,11 @@ export const features = {
         actor: "attendee",
         priority: "P3",
       },
+      US17: {
+        title: "Attendee adjusts schedule slot height on this browser",
+        actor: "attendee",
+        priority: "P3",
+      },
     },
   },
   "008": {

@@ -11,8 +11,11 @@ import type { CommentsQuery } from "../../queries/comments";
 import type { CommentsController } from "../../queries/comments-controller";
 import type { MeetingCandidatesQuery } from "../../queries/meeting-candidates";
 import type { ScheduleData } from "./data";
+import { SLOT_HEIGHT_PX } from "./grid-layout";
 import type { ScheduleLinks } from "./links";
 import { createScheduleMatch, type ScheduleMatch } from "./model";
+
+export const SlotHeightContext = createContext(SLOT_HEIGHT_PX);
 
 export type ScheduleActions = {
   /** A failure is reported as a notice, not returned. */
@@ -71,12 +74,15 @@ export function useSchedule(): ScheduleContextValue & {
   timezone: string;
   slotIncrement: number;
   breakMinutes: number;
+  slotHeight: number;
 } {
   const value = useContext(ScheduleContext);
+  const slotHeight = useContext(SlotHeightContext);
   if (!value) throw new Error("useSchedule needs a ScheduleProvider");
   const { event } = value.data;
   return {
     ...value,
+    slotHeight,
     timezone: event.timezone,
     slotIncrement: event.slotIncrementMinutes ?? DEFAULT_SLOT_INCREMENT_MINUTES,
     breakMinutes: event.breakMinutes ?? DEFAULT_BREAK_MINUTES,

@@ -97,6 +97,7 @@ export function meetingColumnRows({
   day,
   slotIncrement,
   breakMinutes,
+  slotHeight,
 }: {
   /** The viewer's meetings for this day, already filtered to what it shows. */
   meetings: MeetingView[];
@@ -105,6 +106,7 @@ export function meetingColumnRows({
   day: { start: Date; end: Date };
   slotIncrement: number;
   breakMinutes: number;
+  slotHeight?: number;
 }): MeetingColumnRow[] {
   const slotMs = slotIncrement * 60 * 1000;
   const numSlots = getNumSlots(day.start, day.end, slotIncrement);
@@ -170,7 +172,8 @@ export function meetingColumnRows({
         day.start,
         shownSlotStart(rowStart, breakMinutes),
         new Date(rowStart.getTime() + span * slotMs),
-        slotIncrement
+        slotIncrement,
+        slotHeight
       );
       rows.push({
         row,
@@ -194,7 +197,8 @@ export function meetingColumnRows({
       day.start,
       rowStart,
       new Date(rowStart.getTime() + slotMs),
-      slotIncrement
+      slotIncrement,
+      slotHeight
     );
     const free = !declaredAnything || declared.has(start);
     rows.push({

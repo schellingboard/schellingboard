@@ -1427,6 +1427,7 @@ msgstr "Attendees vote on the proposals."
 msgid "Authors"
 msgstr "Authors"
 
+#: src/app/schedule-density.tsx
 #: src/app/time-format.tsx
 msgid "Automatic"
 msgstr "Automatic"
@@ -1434,6 +1435,10 @@ msgstr "Automatic"
 #: src/features/settings/language-setting.tsx
 msgid "Automatic (follow my browser)"
 msgstr "Automatic (follow my browser)"
+
+#: src/features/settings/settings-screen.tsx
+msgid "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
+msgstr "Automatic expands short schedules to fit your screen. Small keeps the most compact view. Saved only in this browser."
 
 #: src/features/settings/settings-screen.tsx
 msgid "Automatic follows your browser's language."
@@ -3813,6 +3818,10 @@ msgstr "Languages members speak. A language appears only when at least 3 members
 msgid "Languages you're happy to talk in"
 msgstr "Languages you're happy to talk in"
 
+#: src/app/schedule-density.tsx
+msgid "Large"
+msgstr "Large"
+
 #: src/ui/pager.tsx
 msgctxt "Pager: last page"
 msgid "Last"
@@ -4111,6 +4120,10 @@ msgstr "Median response time"
 #: src/features/admin/stats-text.ts
 msgid "Median RSVPs"
 msgstr "Median RSVPs"
+
+#: src/app/schedule-density.tsx
+msgid "Medium"
+msgstr "Medium"
 
 #. Chart axis: where a 1-on-1 took place
 #: src/features/admin/stats-figures.tsx
@@ -5670,6 +5683,11 @@ msgstr "Schedule a 1-on-1 at {eventName}"
 msgid "Schedule increment (min)"
 msgstr "Schedule increment (min)"
 
+#: src/app/schedule-density.tsx
+#: src/features/settings/settings-screen.tsx
+msgid "Schedule slot height"
+msgstr "Schedule slot height"
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Schedule view"
 msgstr "Schedule view"
@@ -6251,6 +6269,10 @@ msgstr "Slots, from"
 #: src/features/admin/stats-text.ts
 msgid "Slots, up to"
 msgstr "Slots, up to"
+
+#: src/app/schedule-density.tsx
+msgid "Small"
+msgstr "Small"
 
 #: src/commands/failure-message.ts
 msgid "Some of those slots are no longer offered. Reload the page."

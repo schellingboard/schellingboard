@@ -53,6 +53,26 @@ const rows = (
 const px = (minutes: number) => Math.round((minutes / SLOT) * SLOT_HEIGHT_PX);
 
 describe("meetingColumnRows", () => {
+  it(
+    "uses the chosen height for meeting positions and stack capacity",
+    { tags: ["007-US17"] },
+    () => {
+      const result = meetingColumnRows({
+        meetings: [meeting(30), meeting(30, { id: "second" })],
+        availability: [],
+        day: DAY,
+        slotIncrement: SLOT,
+        breakMinutes: 10,
+        slotHeight: 88,
+      });
+      expect(result[0]).toMatchObject({ topPx: 0, heightPx: 88 });
+      expect(result[1]).toMatchObject({
+        topPx: 117,
+        heightPx: 59,
+        display: "stack",
+      });
+    }
+  );
   // Lined up with a session in the same slot, which the rooms beside it draw
   // after the break.
   it("draws a meeting from its shown start, after the break", () => {

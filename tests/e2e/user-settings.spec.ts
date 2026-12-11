@@ -67,10 +67,14 @@ test("email preferences persist @013-US5", async ({ page }) => {
   await rsvpToggle.uncheck();
   await countToggle.uncheck();
   await page.getByRole("button", { name: /^Save$/ }).click();
-  await expect(page.getByText(/saved/i)).toBeVisible();
+  const savedStatus = page
+    .getByRole("form", { name: "Email settings" })
+    .getByRole("status");
+  await expect(savedStatus).toHaveText("Saved");
+  await expect(savedStatus).toBeVisible();
 
   await page.getByLabel(/hosting changes time or location/i).uncheck();
-  await expect(page.getByText(/saved/i)).toHaveCount(0);
+  await expect(savedStatus).toBeHidden();
 
   await page.reload();
   await expect(
