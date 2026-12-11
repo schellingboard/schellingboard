@@ -97,4 +97,5 @@ What each shot shows. Recapture them all when the UI changes materially.
 ### Mobile (Galaxy Note 9)
 
 - `mobile-schedule.webp` — Scheduling grid rendered on a phone screen
-- `mobile-session-details.webp` — Mobile session detail popup **with closed-session warning**
+- `mobile-session-details.webp` — Mobile session detail popup of the closed session "Workshop:
+  Hands-on Docker and Kubernetes", **with its closed-session warning**

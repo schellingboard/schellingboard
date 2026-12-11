@@ -253,11 +253,14 @@ export const shots: Shot[] = [
     async (page) => {
       await openGammaOnPhone(page);
       await page
-        .getByText("The Future of AI: Transforming Industries")
+        .getByText("Workshop: Hands-on Docker and Kubernetes")
         .locator("visible=true")
         .first()
         .click();
-      await page.getByRole("dialog").waitFor();
+      await page
+        .getByRole("dialog")
+        .getByText("Closed Session", { exact: true })
+        .waitFor();
     },
     { kind: "mobile" }
   ),
