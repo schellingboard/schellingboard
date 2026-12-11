@@ -1,7 +1,10 @@
+import type { BreakPlacement } from "../slots";
+
 export interface EventFacts {
   event: { id: string; name: string; slug: string };
   timezone: string;
   breakMinutes: number;
+  breakPlacement: BreakPlacement;
   slotIncrementMinutes: number;
   meetingsEnabled: boolean;
   days: { startBookings: string; endBookings: string }[];

@@ -1,6 +1,9 @@
 import { IDENTITY_MODES, READ_ACCESS } from "@schellingboard/domain/event";
 import { EVENT_ICON_NAMES } from "@schellingboard/domain/event-icons";
-import { SLOT_INCREMENT_OPTIONS } from "@schellingboard/domain/slots";
+import {
+  BREAK_PLACEMENTS,
+  SLOT_INCREMENT_OPTIONS,
+} from "@schellingboard/domain/slots";
 import { z } from "zod";
 
 import { expectedVersion } from "./session";
@@ -25,10 +28,13 @@ export const eventSettingsBodySchema = z.object({
     .default("UTC")
     .describe("IANA time zone the event's times are shown in"),
   maxSessionDuration: z.number().int().describe("Minutes"),
-  breakMinutes: z
-    .number()
-    .int()
-    .describe("Break before each session, in minutes"),
+  breakMinutes: z.number().int().describe("Break between sessions, in minutes"),
+  breakPlacement: z
+    .enum(BREAK_PLACEMENTS)
+    .optional()
+    .describe(
+      "Whether a slot's break comes before or after the session booked into it. Omitted: unchanged on edit, before on create"
+    ),
   slotIncrementMinutes: z
     .number()
     .int()
@@ -77,6 +83,7 @@ export const eventViewSchema = z
     timezone: z.string(),
     maxSessionDuration: z.number().int(),
     breakMinutes: z.number().int(),
+    breakPlacement: z.enum(BREAK_PLACEMENTS),
     slotIncrementMinutes: z.number().int(),
     rsvpCapacityHardLimit: z.boolean(),
     icon: z.string().nullable(),

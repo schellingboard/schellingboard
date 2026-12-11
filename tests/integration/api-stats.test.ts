@@ -929,6 +929,31 @@ describe("location statistics", { tags: ["021-US1"] }, () => {
     expect(hall).toMatchObject({ gaps: 2, fragments: 0, longestGap: 60 });
   });
 
+  it(
+    "counts a gap as usable when a slot fits it with its break after",
+    { tags: ["021-US1", "015-US10"] },
+    async () => {
+      await withDay();
+      await createSession(eventId, {
+        locationIds: [ids.room],
+        startTime: at(11, 25),
+        endTime: at(13),
+      });
+      expect(location(await stats(), "Main Hall")).toMatchObject({
+        gaps: 2,
+        fragments: 1,
+      });
+
+      await getRepositories().events.update(eventId, {
+        breakPlacement: "after",
+      });
+      expect(location(await stats(), "Main Hall")).toMatchObject({
+        gaps: 3,
+        fragments: 0,
+      });
+    }
+  );
+
   it("reports capacity, median RSVPs and sessions over capacity", async () => {
     await withDay();
     await getRepositories().sessions.update(ids.s1, { capacity: 1 });

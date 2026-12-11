@@ -49,9 +49,7 @@ export const createSession =
       const inEvent = await actingGuest(actor, tx.guests, event.identityMode);
       if (!inEvent.ok) return inEvent;
 
-      const { slot, session } = placed(input, day, event.breakMinutes, [
-        input.locationId,
-      ]);
+      const { slot, session } = placed(input, day, event, [input.locationId]);
       const windowError = sessionBookingWindowError(
         day,
         slot.start,
@@ -87,7 +85,11 @@ export const createSession =
       session.capacity = input.capacity ?? location.capacity;
       const unavailableError = locationUnavailableError(
         await tx.locationUnavailability.listByEvent(event.id),
-        { locationId: location.id, start: session.startTime!, end: slot.end }
+        {
+          locationId: location.id,
+          start: session.startTime!,
+          end: session.endTime!,
+        }
       );
       if (unavailableError)
         return invalid("session.locationUnavailable", unavailableError);

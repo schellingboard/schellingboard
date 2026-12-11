@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Schedule slot height**: short schedules expand automatically. Choose Automatic, Small, Medium,
   or Large in Settings; the choice stays in this browser.
+- **Breaks after sessions**: organizers can put the break after each session instead of before, so
+  sessions start on time, e.g. 10:00–10:50 instead of 10:10–11:00.
 - **Password links** ([#1683](https://github.com/schellingboard/schellingboard/issues/1683)): admins
   send or copy a link that sets a user's password, also without email and for new site admins.
 - **Sign in through a proxy**: sites behind an SSO proxy (oauth2-proxy, Authelia) sign people in by

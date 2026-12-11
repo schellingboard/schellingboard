@@ -78,7 +78,7 @@ export const listHostClashes =
         eventId: event.id,
         start: input.start,
         end: input.end,
-        breakMinutes: event.breakMinutes,
+        slotBreak: event,
         excludeSessionId: input.excludeSessionId,
       })
     );

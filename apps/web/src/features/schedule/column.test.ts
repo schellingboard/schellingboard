@@ -19,8 +19,17 @@ const session = (start: Date, end: Date, title = "A session"): Session => ({
 const day = { start: at(9), end: at(11) };
 const px = (minutes: number) => Math.round((minutes / 30) * SLOT_HEIGHT_PX);
 
-const layout = (sessions: Session[], breakMinutes = 10) =>
-  locationColumn({ sessions, day, incrementMinutes: 30, breakMinutes });
+const layout = (
+  sessions: Session[],
+  breakMinutes = 10,
+  breakPlacement: "before" | "after" = "before"
+) =>
+  locationColumn({
+    sessions,
+    day,
+    incrementMinutes: 30,
+    slotBreak: { breakMinutes, breakPlacement },
+  });
 
 describe("locationColumn", () => {
   it("scales sessions and free slots together", { tags: ["007-US17"] }, () => {
@@ -28,7 +37,7 @@ describe("locationColumn", () => {
       sessions: [session(at(9, 30), at(10))],
       day,
       incrementMinutes: 30,
-      breakMinutes: 0,
+      slotBreak: { breakMinutes: 0, breakPlacement: "before" },
       slotHeight: 88,
     });
     expect(items.find((item) => item.kind === "session")).toMatchObject({
@@ -90,6 +99,25 @@ describe("locationColumn", () => {
   });
 
   it(
+    "offers a slot that a session starts in only during its break, when breaks come after",
+    { tags: ["015-US10"] },
+    () => {
+      const keynote = session(at(9, 55), at(11), "Keynote");
+      expect(
+        layout([keynote], 10, "before").filter((i) => i.kind === "free")
+      ).toEqual([
+        { kind: "free", start: at(9), topPx: px(0), heightPx: px(30) },
+      ]);
+      expect(
+        layout([keynote], 10, "after").filter((i) => i.kind === "free")
+      ).toEqual([
+        { kind: "free", start: at(9), topPx: px(0), heightPx: px(30) },
+        { kind: "free", start: at(9, 30), topPx: px(30), heightPx: px(25) },
+      ]);
+    }
+  );
+
+  it(
     "offers no slot while the room is unavailable",
     { tags: ["017-US4"] },
     () => {
@@ -98,7 +126,7 @@ describe("locationColumn", () => {
         unavailable: [{ start: at(9, 30), end: at(10, 30) }],
         day,
         incrementMinutes: 30,
-        breakMinutes: 10,
+        slotBreak: { breakMinutes: 10, breakPlacement: "before" },
       }).filter((item) => item.kind === "free");
       expect(frees.map((f) => f.kind === "free" && f.start)).toEqual([
         at(9),

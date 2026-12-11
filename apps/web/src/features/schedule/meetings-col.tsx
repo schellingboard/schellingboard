@@ -1,5 +1,5 @@
 import { plural, select, t } from "@lingui/core/macro";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
+import { breakEdges, type SlotBreak } from "@schellingboard/domain/slots";
 import { getNumSlots } from "@schellingboard/domain/slots";
 import { DateTime } from "luxon";
 import { useState } from "react";
@@ -78,11 +78,11 @@ function slotLabelText(
 /** "14:40", in the event's zone, for a control's accessible name. */
 function slotLabel(
   start: string,
-  breakMinutes: number,
+  slotBreak: SlotBreak,
   timezone: string,
   format: string
 ) {
-  return DateTime.fromJSDate(shownSlotStart(new Date(start), breakMinutes))
+  return DateTime.fromMillis(Date.parse(start) + breakEdges(slotBreak).head)
     .setZone(timezone)
     .toFormat(format);
 }
@@ -104,7 +104,7 @@ function SlotCell({
   blocked: boolean;
   bookable: boolean;
 }) {
-  const { links, breakMinutes, timezone } = useSchedule();
+  const { links, slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const { filtering } = useScheduleMatch();
   const shape = cx(
@@ -120,7 +120,7 @@ function SlotCell({
       </PositionedBlock>
     );
 
-  const label = slotLabel(start, breakMinutes, timezone, timeFormat);
+  const label = slotLabel(start, slotBreak, timezone, timeFormat);
   return (
     <PositionedBlock position={position}>
       <a
@@ -168,10 +168,10 @@ function MeetingSummary({ meeting }: { meeting: MeetingView }) {
 
 /** The slot's 1-on-1s at a glance, for a block with no room to name them. */
 function SlotSummary({ meetings }: { meetings: MeetingView[] }) {
-  const { breakMinutes, timezone } = useSchedule();
+  const { slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const count = meetings.length;
-  const time = blockTimeLabel(meetings, breakMinutes, timezone, timeFormat);
+  const time = blockTimeLabel(meetings, slotBreak, timezone, timeFormat);
   const heading = t`${plural(count, { one: "# 1-on-1", other: "# 1-on-1s" })} · ${time}`;
   return (
     <div className="space-y-1 p-2">
@@ -209,7 +209,7 @@ function MeetingBlock({
   meeting: MeetingView;
   heightPx: number;
 }) {
-  const { links, breakMinutes, timezone } = useSchedule();
+  const { links, slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const { filtering, matchesMeeting, currentMatchId } = useScheduleMatch();
   const ghost = filtering && !matchesMeeting(meeting);
@@ -222,7 +222,7 @@ function MeetingBlock({
         href={links.meeting(meeting.id)}
         aria-label={meetingLabel(
           meeting,
-          slotLabel(meeting.slotStart, breakMinutes, timezone, timeFormat),
+          slotLabel(meeting.slotStart, slotBreak, timezone, timeFormat),
           ghost,
           true
         )}
@@ -272,7 +272,7 @@ function MeetingBlock({
  * is what tells them apart. The dot marks one waiting on the reader.
  */
 function StackEntry({ meeting }: { meeting: MeetingView }) {
-  const { links, breakMinutes, timezone } = useSchedule();
+  const { links, slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const { filtering, matchesMeeting, currentMatchId } = useScheduleMatch();
   const ghost = filtering && !matchesMeeting(meeting);
@@ -285,7 +285,7 @@ function StackEntry({ meeting }: { meeting: MeetingView }) {
         href={links.meeting(meeting.id)}
         aria-label={meetingLabel(
           meeting,
-          slotLabel(meeting.slotStart, breakMinutes, timezone, timeFormat),
+          slotLabel(meeting.slotStart, slotBreak, timezone, timeFormat),
           ghost,
           false
         )}
@@ -325,7 +325,7 @@ function SlotBlock({
   heightPx: number;
   onOpen: () => void;
 }) {
-  const { breakMinutes, timezone } = useSchedule();
+  const { slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const { filtering, matchesMeeting, currentMatchId } = useScheduleMatch();
   const ghost = filtering && !meetings.some(matchesMeeting);
@@ -340,7 +340,7 @@ function SlotBlock({
         onClick={onOpen}
         aria-label={slotLabelText(
           meetings,
-          blockTimeLabel(meetings, breakMinutes, timezone, timeFormat),
+          blockTimeLabel(meetings, slotBreak, timezone, timeFormat),
           ghost
         )}
         data-match-id={filtering && !ghost ? matchId : undefined}
@@ -373,10 +373,10 @@ function SlotMeetings({
   meetings: MeetingView[];
   onClose: () => void;
 }) {
-  const { links, breakMinutes, timezone } = useSchedule();
+  const { links, slotBreak, timezone } = useSchedule();
   const timeFormat = useTimeFormat();
   const count = meetings.length;
-  const time = blockTimeLabel(meetings, breakMinutes, timezone, timeFormat);
+  const time = blockTimeLabel(meetings, slotBreak, timezone, timeFormat);
   const dialogTitle = t`${plural(count, { one: "# 1-on-1", other: "# 1-on-1s" })}, ${time}`;
   return (
     <Dialog open onClose={onClose} title={dialogTitle}>
@@ -426,7 +426,7 @@ export function MeetingsCol({
   /** Now-line offset from the top of the slot grid; null hides it. */
   nowOffsetPx?: number | null;
 }) {
-  const { data, slotIncrement, breakMinutes, slotHeight } = useSchedule();
+  const { data, slotIncrement, slotBreak, slotHeight } = useSchedule();
   // Which slot's list of its 1-on-1s is open, if any.
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const rows = meetingColumnRows({
@@ -434,7 +434,7 @@ export function MeetingsCol({
     availability,
     day,
     slotIncrement,
-    breakMinutes,
+    slotBreak,
     slotHeight,
   });
   const numSlots = getNumSlots(day.start, day.end, slotIncrement);

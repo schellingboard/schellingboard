@@ -5475,8 +5475,13 @@ export interface paths {
             timezone?: string;
             /** @description Minutes */
             maxSessionDuration: number;
-            /** @description Break before each session, in minutes */
+            /** @description Break between sessions, in minutes */
             breakMinutes: number;
+            /**
+             * @description Whether a slot's break comes before or after the session booked into it. Omitted: unchanged on edit, before on create
+             * @enum {string}
+             */
+            breakPlacement?: "before" | "after";
             /** @description One of 15, 30, 45, 60 */
             slotIncrementMinutes: number;
             /** @default false */
@@ -5647,8 +5652,13 @@ export interface paths {
             timezone?: string;
             /** @description Minutes */
             maxSessionDuration: number;
-            /** @description Break before each session, in minutes */
+            /** @description Break between sessions, in minutes */
             breakMinutes: number;
+            /**
+             * @description Whether a slot's break comes before or after the session booked into it. Omitted: unchanged on edit, before on create
+             * @enum {string}
+             */
+            breakPlacement?: "before" | "after";
             /** @description One of 15, 30, 45, 60 */
             slotIncrementMinutes: number;
             /** @default false */
@@ -8839,6 +8849,8 @@ export interface components {
       timezone: string;
       maxSessionDuration: number;
       breakMinutes: number;
+      /** @enum {string} */
+      breakPlacement: "before" | "after";
       slotIncrementMinutes: number;
       rsvpCapacityHardLimit: boolean;
       icon: string | null;
@@ -9034,6 +9046,8 @@ export interface components {
       timezone: string;
       maxSessionDuration: number;
       breakMinutes: number;
+      /** @enum {string} */
+      breakPlacement: "before" | "after";
       slotIncrementMinutes: number;
       rsvpCapacityHardLimit: boolean;
       icon: string | null;

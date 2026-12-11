@@ -1,5 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import type { SlotBreak } from "@schellingboard/domain/slots";
 import { type FormEvent, useState } from "react";
 
 import type { AdminEventCalls } from "../../commands/admin-events";
@@ -201,7 +202,7 @@ type Scheduling = {
   timezone: string;
   days: DayOption[];
   locations: EventLocation[];
-  breakMinutes: number;
+  slotBreak: SlotBreak;
 };
 
 function ProposalItem({
@@ -256,7 +257,7 @@ function ProposalItem({
           label={t`Session from ${proposalTitle}`}
           timezone={scheduling.timezone}
           days={scheduling.days}
-          breakMinutes={scheduling.breakMinutes}
+          slotBreak={scheduling.slotBreak}
           durationMinutes={proposal.durationMinutes}
           hosts={candidates}
           locations={scheduling.locations}

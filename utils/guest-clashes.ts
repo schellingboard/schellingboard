@@ -1,7 +1,7 @@
 import type { Meeting } from "@schellingboard/domain/meeting";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
 import { newEmptySession, type Session } from "@schellingboard/domain/session";
 import { sessionsOverlap } from "@schellingboard/domain/session-overlap";
+import { bookedPart, type SlotBreak } from "@schellingboard/domain/slots";
 
 import type { Repositories } from "@/db/container";
 
@@ -73,7 +73,7 @@ export function clashesForInterval(
     eventId: string;
     start: Date;
     end: Date;
-    breakMinutes: number;
+    slotBreak: SlotBreak;
     /** The session being edited, which must not clash with itself. */
     excludeSessionId?: string | null;
     /** The meeting being examined, which must not clash with itself. */
@@ -87,7 +87,7 @@ export function clashesForInterval(
     eventId,
     start,
     end,
-    breakMinutes,
+    slotBreak,
     excludeSessionId,
     excludeMeetingId,
     detailFor,
@@ -160,11 +160,20 @@ export function clashesForInterval(
         guestName: schedule.guestName,
         kind: describe ? "meeting" : "busy",
         title: null,
-        start: shownSlotStart(meeting.slotStart, breakMinutes).toISOString(),
-        end: meeting.slotEnd.toISOString(),
+        ...isoInterval(
+          bookedPart(
+            { start: meeting.slotStart, end: meeting.slotEnd },
+            slotBreak
+          )
+        ),
       });
     }
   }
 
   return clashes;
 }
+
+const isoInterval = ({ start, end }: { start: Date; end: Date }) => ({
+  start: start.toISOString(),
+  end: end.toISOString(),
+});

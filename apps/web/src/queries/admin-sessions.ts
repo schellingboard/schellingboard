@@ -58,13 +58,21 @@ export type ScheduledSession = {
   title: string;
   startTime: string;
   endTime: string;
+  blocker: boolean;
 };
 
 /** The sessions with a time, which deleting a day would take with it. */
 export function scheduledOf(sessions: AdminSession[]): ScheduledSession[] {
   return sessions.flatMap((s) =>
     s.startTime && s.endTime
-      ? [{ title: s.title, startTime: s.startTime, endTime: s.endTime }]
+      ? [
+          {
+            title: s.title,
+            startTime: s.startTime,
+            endTime: s.endTime,
+            blocker: s.blocker,
+          },
+        ]
       : []
   );
 }

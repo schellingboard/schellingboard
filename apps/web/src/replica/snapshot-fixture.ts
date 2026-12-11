@@ -1,7 +1,7 @@
 import type { Snapshot } from "@schellingboard/contracts/snapshot";
 
-export const iso = (hour: number) =>
-  new Date(Date.UTC(2026, 5, 15, hour)).toISOString();
+export const iso = (hour: number, minute = 0) =>
+  new Date(Date.UTC(2026, 5, 15, hour, minute)).toISOString();
 
 const guest = (id: string, member: boolean) => ({
   id,
@@ -26,6 +26,7 @@ export const snapshot: Snapshot = {
     timezone: "UTC",
     maxSessionDuration: 120,
     breakMinutes: 10,
+    breakPlacement: "before",
     slotIncrementMinutes: 30,
     rsvpCapacityHardLimit: false,
     icon: null,

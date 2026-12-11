@@ -332,6 +332,10 @@ msgstr ""
 msgid "{joinerName} joined your proposal: {title}"
 msgstr ""
 
+#: src/features/admin/event-config.tsx
+msgid "{keepingBreak, plural, one {# session keeps its times with the current break. Only sessions booked from now on use the new break.} other {# sessions keep their times with the current break. Only sessions booked from now on use the new break.}}"
+msgstr ""
+
 #: src/features/comments/my-comments-screen.tsx
 msgid "{kind, select, session {Session} proposal {Proposal} profile {Profile} other {}}: {subjectTitle}"
 msgstr ""
@@ -653,6 +657,10 @@ msgstr ""
 
 #: src/app/release-highlights.ts
 msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles open beside the page, which keeps its search, filters and scroll position."
+msgstr ""
+
+#: src/app/release-highlights.ts
+msgid "**Breaks before or after sessions**: organizers choose whether sessions start once the break is over or start on time and end early."
 msgstr ""
 
 #: src/app/release-highlights.ts
@@ -1171,6 +1179,10 @@ msgstr ""
 msgid "Admin-managed"
 msgstr ""
 
+#: src/features/admin/event-config.tsx
+msgid "After each session"
+msgstr ""
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Agenda"
 msgstr ""
@@ -1528,6 +1540,14 @@ msgstr ""
 msgid "Become site admin"
 msgstr ""
 
+#: src/features/admin/event-config.tsx
+msgid "Before each session"
+msgstr ""
+
+#: src/features/admin/event-config.tsx
+msgid "Before: sessions start once the break is over. After: they start on time and end early."
+msgstr ""
+
 #: src/features/admin/stats-figures.tsx
 msgid "Below 15 sessions it is too few to say."
 msgstr ""
@@ -1636,11 +1656,19 @@ msgid "Bottom quarter"
 msgstr ""
 
 #: src/features/admin/event-sessions.tsx
+msgid "Break after ({breakMinutes} min)"
+msgstr ""
+
+#: src/features/admin/event-sessions.tsx
 msgid "Break before ({breakMinutes} min)"
 msgstr ""
 
 #: src/features/admin/event-config.tsx
-msgid "Break before each session (min)"
+msgid "Break between sessions (min)"
+msgstr ""
+
+#: src/features/admin/event-config.tsx
+msgid "Break placement"
 msgstr ""
 
 #. Name of an event icon
@@ -2968,6 +2996,10 @@ msgstr ""
 #. placeholder {0}: when(end)
 #: src/ui/phase-bar.tsx
 msgid "Ends {0}."
+msgstr ""
+
+#: src/features/admin/event-sessions.tsx
+msgid "Ends at {endsAt}"
 msgstr ""
 
 #: src/features/admin/event-config.tsx

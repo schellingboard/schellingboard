@@ -67,10 +67,10 @@ export const updateSession =
       const host = await actingHost(actor, prev, tx, "edit");
       if (!host.ok) return host;
 
-      const { slot, session } = placed(input, day, event.breakMinutes, []);
+      const { slot, session } = placed(input, day, event, []);
       const startChanged =
         session.startTime!.getTime() !== prev.startTime?.getTime();
-      const endChanged = slot.end.getTime() !== prev.endTime?.getTime();
+      const endChanged = session.endTime!.getTime() !== prev.endTime?.getTime();
       if (startChanged && sessionHasStarted(prev, now))
         return forbidden(
           "session.started",
@@ -112,7 +112,7 @@ export const updateSession =
       const unavailable = await unavailableFailure(tx, event.id, prev, {
         locationIds: session.locationIds,
         start: session.startTime!,
-        end: slot.end,
+        end: session.endTime!,
       });
       if (unavailable) return unavailable;
       const placement = sessionPlacementError(

@@ -1,6 +1,7 @@
 import type { Snapshot } from "@schellingboard/contracts/snapshot";
 import type { Day } from "@schellingboard/domain/event";
 import { dateOnDay } from "@schellingboard/domain/event";
+import { breakEdges } from "@schellingboard/domain/slots";
 import { formatSlotLabel, TIME_FORMAT } from "@schellingboard/domain/time";
 import { DateTime } from "luxon";
 
@@ -54,12 +55,15 @@ export function startTimesFor({
   timeFormat?: string;
   event: Pick<
     Snapshot["event"],
-    "breakMinutes" | "slotIncrementMinutes" | "maxSessionDuration" | "timezone"
+    | "breakMinutes"
+    | "breakPlacement"
+    | "slotIncrementMinutes"
+    | "maxSessionDuration"
+    | "timezone"
   >;
 }): StartTime[] {
-  const { breakMinutes, slotIncrementMinutes, maxSessionDuration, timezone } =
-    event;
-  const breakMs = breakMinutes * MS_PER_MINUTE;
+  const { slotIncrementMinutes, maxSessionDuration, timezone } = event;
+  const { head, tail } = breakEdges(event);
   const locationSelected = roomIds.length > 0;
   const times = (start: string | null, end: string | null) => ({
     startTime: start ? new Date(start) : undefined,
@@ -78,18 +82,18 @@ export function startTimesFor({
   ];
   const maxDurationFrom = (slot: number) => {
     const nextStart = Math.min(
-      day.endBookings.getTime(),
       ...others
         .map((s) => s.startTime?.getTime() ?? Infinity)
-        .filter((start) => start >= slot + breakMs)
+        .filter((start) => start >= slot + head)
     );
+    const slotEnd = Math.min(day.endBookings.getTime(), nextStart + tail);
     return Math.max(
       0,
-      Math.min((nextStart - slot) / MS_PER_MINUTE, maxSessionDuration)
+      Math.min((slotEnd - slot) / MS_PER_MINUTE, maxSessionDuration)
     );
   };
   const label = (slot: number) =>
-    formatSlotLabel(new Date(slot + breakMs), day.start, timezone, timeFormat);
+    formatSlotLabel(new Date(slot + head), day.start, timezone, timeFormat);
 
   const startTimes: StartTime[] = [];
   for (
@@ -99,7 +103,7 @@ export function startTimesFor({
   ) {
     const available =
       !locationSelected ||
-      slotIsFree(others, new Date(t), slotIncrementMinutes, breakMinutes);
+      slotIsFree(others, new Date(t), slotIncrementMinutes, event);
     startTimes.push({
       label: label(t),
       time: t,
@@ -114,7 +118,7 @@ export function startTimesFor({
 
   const ownStart = own?.startTime ? new Date(own.startTime) : undefined;
   if (ownStart && staysInRooms && dateOnDay(ownStart, day)) {
-    const ownSlot = ownStart.getTime() - breakMs;
+    const ownSlot = ownStart.getTime() - head;
     const slot: StartTime = {
       label: label(ownSlot),
       time: ownSlot,

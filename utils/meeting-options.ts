@@ -134,7 +134,7 @@ export async function meetingOptionsFor(
           if (!run) continue;
           const span = { start: slot.start, end: run[run.length - 1].end };
           const start = slot.start.toISOString();
-          const label = slotTimeLabel(span, event.breakMinutes, event.timezone);
+          const label = slotTimeLabel(span, event, event.timezone);
           if (!run.every((s) => declaredStarts.has(s.start.toISOString()))) {
             slots.push({ start, label, state: "unavailable", clashes: [] });
             continue;
@@ -143,7 +143,7 @@ export async function meetingOptionsFor(
             eventId,
             start: span.start,
             end: span.end,
-            breakMinutes: event.breakMinutes,
+            slotBreak: event,
             detailFor: viewerId,
           });
           slots.push({

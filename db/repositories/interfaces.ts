@@ -160,10 +160,14 @@ export interface EventsRepository {
       | "identityMode"
       | "readAccess"
       | "proxyJoins"
+      | "breakPlacement"
     > &
       Partial<
         EventMeetingSettings &
-          Pick<Event, "identityMode" | "readAccess" | "proxyJoins">
+          Pick<
+            Event,
+            "identityMode" | "readAccess" | "proxyJoins" | "breakPlacement"
+          >
       >
   ): Promise<StoredEvent>;
   /**

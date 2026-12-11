@@ -624,7 +624,7 @@ function ProposalsTab({
       locations={eventRooms(locations.locations, id)}
       timezone={state.event.timezone}
       days={days}
-      breakMinutes={state.event.breakMinutes}
+      slotBreak={state.event}
       proposals={proposals.proposals}
       guests={guests.guests.filter((g) => g.eventIds.includes(id)).map(named)}
       params={params}
@@ -674,7 +674,7 @@ function SessionsTab({
       loadRsvps={(sessionId) => loadSessionRsvpGuests(api, sessionId)}
       timezone={state.event.timezone}
       days={days}
-      breakMinutes={state.event.breakMinutes}
+      slotBreak={state.event}
       params={params}
       onParams={onParams}
       calls={calls}

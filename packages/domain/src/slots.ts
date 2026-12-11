@@ -122,6 +122,56 @@ export function snapDurationToSlots(
  */
 export const DEFAULT_BREAK_MINUTES = 10;
 
+export const BREAK_PLACEMENTS = ["before", "after"] as const;
+export type BreakPlacement = (typeof BREAK_PLACEMENTS)[number];
+export const DEFAULT_BREAK_PLACEMENT: BreakPlacement = "before";
+
+export type SlotBreak = {
+  breakMinutes: number;
+  breakPlacement: BreakPlacement;
+};
+
+type Interval = { start: Date; end: Date };
+
+/** How much of a slot's start (`head`) and end (`tail`) its break takes, in ms. */
+export const breakEdges = ({ breakMinutes, breakPlacement }: SlotBreak) => {
+  const ms = breakMinutes * MS_PER_MINUTE;
+  return breakPlacement === "after"
+    ? { head: 0, tail: ms }
+    : { head: ms, tail: 0 };
+};
+
+/** Whether `session` is a slot of the grid from `dayStart` with `slotBreak` taken off. */
+export function hasSlotBreak(
+  session: Interval,
+  dayStart: Date,
+  incrementMinutes: number,
+  slotBreak: SlotBreak
+): boolean {
+  const { head, tail } = breakEdges(slotBreak);
+  return (
+    isSlotAligned(
+      new Date(session.start.getTime() - head),
+      dayStart,
+      incrementMinutes
+    ) &&
+    isSlotAligned(
+      new Date(session.end.getTime() + tail),
+      dayStart,
+      incrementMinutes
+    )
+  );
+}
+
+/** What a session or 1-on-1 booked into `slot` takes up: the slot minus its break. */
+export function bookedPart(slot: Interval, slotBreak: SlotBreak): Interval {
+  const { head, tail } = breakEdges(slotBreak);
+  return {
+    start: new Date(slot.start.getTime() + head),
+    end: new Date(slot.end.getTime() - tail),
+  };
+}
+
 /**
  * Effective working duration of a slot once its fixed break is removed.
  * The break is a single per-event value; clamps at 0 so absurd configs

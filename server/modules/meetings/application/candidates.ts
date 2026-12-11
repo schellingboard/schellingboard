@@ -166,7 +166,7 @@ export const listMeetingCandidates =
             eventId,
             start: slot.start,
             end: slot.end,
-            breakMinutes: event.breakMinutes,
+            slotBreak: event,
             detailFor: viewerId,
           }),
           viewerId
@@ -181,7 +181,7 @@ export const listMeetingCandidates =
       dayLabel: zoned(slot.start).toFormat("EEE d LLL"),
       slotStart: slot.start.toISOString(),
       timezone: event.timezone,
-      slotLabel: slotTimeLabel(slot, event.breakMinutes, event.timezone),
+      slotLabel: slotTimeLabel(slot, event, event.timezone),
       slotCount,
       lengths,
       meetingPoints: meetingPoints.map(({ id, name, description }) => ({

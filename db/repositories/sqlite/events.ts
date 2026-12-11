@@ -59,6 +59,7 @@ function rowToEvent(row: EventSelectRow): StoredEvent {
       : undefined,
     maxSessionDuration: row.maxSessionDuration,
     breakMinutes: row.breakMinutes,
+    breakPlacement: row.breakPlacement,
     slotIncrementMinutes: row.slotIncrementMinutes,
     timezone: row.timezone,
     rsvpCapacityHardLimit: row.rsvpCapacityHardLimit,
@@ -138,6 +139,7 @@ export class SqliteEventsRepository implements EventsRepository {
         schedulingPhaseEnd: data.schedulingPhaseEnd?.toISOString() ?? null,
         maxSessionDuration: data.maxSessionDuration,
         breakMinutes: data.breakMinutes,
+        ...(data.breakPlacement && { breakPlacement: data.breakPlacement }),
         slotIncrementMinutes: data.slotIncrementMinutes,
         timezone: data.timezone,
         rsvpCapacityHardLimit: data.rsvpCapacityHardLimit,
@@ -185,6 +187,8 @@ export class SqliteEventsRepository implements EventsRepository {
     if (patch.maxSessionDuration !== undefined)
       set.maxSessionDuration = patch.maxSessionDuration;
     if (patch.breakMinutes !== undefined) set.breakMinutes = patch.breakMinutes;
+    if (patch.breakPlacement !== undefined)
+      set.breakPlacement = patch.breakPlacement;
     if (patch.slotIncrementMinutes !== undefined)
       set.slotIncrementMinutes = patch.slotIncrementMinutes;
     if (patch.timezone !== undefined) set.timezone = patch.timezone;

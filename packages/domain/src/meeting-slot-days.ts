@@ -51,7 +51,7 @@ export function slotDaysFor(event: Event, days: Day[]): SlotDay[] {
       slots: meetingSlotsForDay(day, event.slotIncrementMinutes).map(
         (slot) => ({
           start: slot.start.toISOString(),
-          label: slotTimeLabel(slot, event.breakMinutes, event.timezone),
+          label: slotTimeLabel(slot, event, event.timezone),
         })
       ),
     }))

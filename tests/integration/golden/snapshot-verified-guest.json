@@ -11,6 +11,7 @@
     "timezone": "UTC",
     "maxSessionDuration": 120,
     "breakMinutes": 10,
+    "breakPlacement": "before",
     "slotIncrementMinutes": 30,
     "rsvpCapacityHardLimit": false,
     "icon": null,

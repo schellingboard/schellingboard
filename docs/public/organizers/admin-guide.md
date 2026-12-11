@@ -93,9 +93,13 @@ ignored), so a wrong setup is visible at once.
 - **Help for proposers** (Markdown) — the text behind the **Need ideas?** button on the proposals
   page and the new-proposal form. It starts as a default list of prompts; **Reset to default**
   brings it back.
-- **Max session duration**, **break before each session** (attendees' sessions start this long into
-  their slot; changing it affects only sessions booked afterwards), **schedule increment** (15/30/60
-  min grid granularity — can't be changed if it would misalign existing days).
+- **Max session duration**, **break between sessions** (changing it affects only sessions booked
+  afterwards), **schedule increment** (15/30/60 min grid granularity — can't be changed if it would
+  misalign existing days).
+- **Break placement** — _Before each session_ (the default): sessions start this long into their
+  slot, e.g. 10:10–11:00. _After each session_: they start on time and end early, e.g. 10:00–10:50.
+  It also moves 1-on-1s, and affects only sessions booked afterwards. When you change the break, the
+  form says how many sessions keep their times; change those by hand if needed.
 - **Identity** — _Verified_ (the default for new events): everyone taking part must prove who they
   are, with their personal join link, an emailed code or a password, and picking a name is not
   enough. _Open_: anyone can pick any name and act as that person. Existing events stay _Open_.
@@ -257,9 +261,9 @@ Admins can create/edit/delete sessions directly, outside the normal proposal →
   "Not scheduled" to leave a session off the schedule), **Capacity** (0 means no limit; a new
   session in one room takes the room's capacity until you type one), **Hosts**, **Locations** (**All
   locations** ticks every location, e.g. for a blocker).
-- **Break before** — when creating a session, the event's break is added to the start you enter, as
-  for attendees' sessions. Untick it for a session that should start right away, such as an opening
-  keynote.
+- **Break before** (or **Break after**, by the event's break placement) — when creating a session,
+  the event's break is added to the start you enter, or taken off the end, as for attendees'
+  sessions. Untick it for a session that should use its whole slot, such as an opening keynote.
 - **Blocker** — something attendees should see on the schedule but can't attend as a session, such
   as lunch. To just take a room out of use, see [Location unavailability](#location-unavailability).
 - **Closed** — an attendee-facing note that latecomers shouldn't join; it does _not_ restrict RSVPs.
