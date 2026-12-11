@@ -30,6 +30,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Calmer shared moments in dark mode**: their stripes on the schedule grid are fainter, so they no
   longer draw the eye away from the sessions.
 
+### Fixed
+
+- **Clearer schedule headers**: a divider separates room details and photos from the time slots,
+  including rooms without photos.
+
 ### Security
 
 - **Join links never give admin rights**
