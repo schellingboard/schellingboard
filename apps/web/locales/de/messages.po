@@ -332,6 +332,10 @@ msgstr "{joinerName} ist diesem Vorschlag als Co-Host beigetreten und kann ihn j
 msgid "{joinerName} joined your proposal: {title}"
 msgstr "{joinerName} ist deinem Vorschlag beigetreten: {title}"
 
+#: src/features/admin/event-config.tsx
+msgid "{keepingBreak, plural, one {# session keeps its times with the current break. Only sessions booked from now on use the new break.} other {# sessions keep their times with the current break. Only sessions booked from now on use the new break.}}"
+msgstr "{keepingBreak, plural, one {# Session behält ihre Zeiten mit der bisherigen Pause. Nur ab jetzt gebuchte Sessions nutzen die neue Pause.} other {# Sessions behalten ihre Zeiten mit der bisherigen Pause. Nur ab jetzt gebuchte Sessions nutzen die neue Pause.}}"
+
 #: src/features/comments/my-comments-screen.tsx
 msgid "{kind, select, session {Session} proposal {Proposal} profile {Profile} other {}}: {subjectTitle}"
 msgstr "{kind, select, session {Session} proposal {Vorschlag} profile {Profil} other {}}: {subjectTitle}"
@@ -654,6 +658,10 @@ msgstr "@Handle, Adresse oder URL"
 #: src/app/release-highlights.ts
 msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles open beside the page, which keeps its search, filters and scroll position."
 msgstr "**Ein Seitenpanel für Details**: Sessions, Vorschläge, 1:1-Gespräche und Profile öffnen sich neben der Seite, die Suche, Filter und Scrollposition behält."
+
+#: src/app/release-highlights.ts
+msgid "**Breaks before or after sessions**: organizers choose whether sessions start once the break is over or start on time and end early."
+msgstr "**Pausen vor oder nach Sessions**: Organisierende wählen, ob Sessions nach der Pause beginnen oder pünktlich beginnen und früher enden."
 
 #: src/app/release-highlights.ts
 msgid "**Choose your name on a phone**: the name list fills the screen, keeping matching names above the keyboard."
@@ -1171,6 +1179,10 @@ msgstr "vom Admin verwaltet"
 msgid "Admin-managed"
 msgstr "Vom Admin verwaltet"
 
+#: src/features/admin/event-config.tsx
+msgid "After each session"
+msgstr "Nach jeder Session"
+
 #: src/features/schedule/schedule-toolbar.tsx
 msgid "Agenda"
 msgstr "Agenda"
@@ -1528,6 +1540,14 @@ msgstr "Host werden"
 msgid "Become site admin"
 msgstr "Site-Admin werden"
 
+#: src/features/admin/event-config.tsx
+msgid "Before each session"
+msgstr "Vor jeder Session"
+
+#: src/features/admin/event-config.tsx
+msgid "Before: sessions start once the break is over. After: they start on time and end early."
+msgstr "Davor: Sessions beginnen nach der Pause. Danach: Sie beginnen pünktlich und enden früher."
+
 #: src/features/admin/stats-figures.tsx
 msgid "Below 15 sessions it is too few to say."
 msgstr "Unter 15 Sessions sind es zu wenige für eine Aussage."
@@ -1636,12 +1656,20 @@ msgid "Bottom quarter"
 msgstr "Unteres Viertel"
 
 #: src/features/admin/event-sessions.tsx
+msgid "Break after ({breakMinutes} min)"
+msgstr "Pause danach ({breakMinutes} Min.)"
+
+#: src/features/admin/event-sessions.tsx
 msgid "Break before ({breakMinutes} min)"
 msgstr "Pause davor ({breakMinutes} Min.)"
 
 #: src/features/admin/event-config.tsx
-msgid "Break before each session (min)"
-msgstr "Pause vor jeder Session (Min.)"
+msgid "Break between sessions (min)"
+msgstr "Pause zwischen Sessions (Min.)"
+
+#: src/features/admin/event-config.tsx
+msgid "Break placement"
+msgstr "Lage der Pause"
 
 #. Name of an event icon
 #: src/ui/event-icons.ts
@@ -2969,6 +2997,10 @@ msgstr "Endet {0}"
 #: src/ui/phase-bar.tsx
 msgid "Ends {0}."
 msgstr "Endet: {0}."
+
+#: src/features/admin/event-sessions.tsx
+msgid "Ends at {endsAt}"
+msgstr "Endet um {endsAt}"
 
 #: src/features/admin/event-config.tsx
 msgid "Enforce session capacity as a hard limit — reject RSVPs once a session is full (capacity 0 means unlimited)"

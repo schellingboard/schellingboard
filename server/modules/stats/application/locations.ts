@@ -1,4 +1,5 @@
 import type { StatsTable } from "@schellingboard/contracts/stats";
+import { breakEdges } from "@schellingboard/domain/slots";
 import { median } from "@schellingboard/domain/stats/binning";
 import type { EventFacts } from "@schellingboard/domain/stats/facts";
 import {
@@ -82,17 +83,16 @@ export function locationTables(
   const availableIn = (window: Interval, locationId: string) =>
     gapsWithin(window, unavailable.get(locationId) ?? []);
 
-  // A session booked from grid slot S starts at S + break, so a gap is usable
-  // when some slot S >= gapStart - break fits a whole increment before gapEnd.
+  // A gap is usable when a one-slot session, its break left out, fits in it.
   const increment = facts.slotIncrementMinutes * MINUTE;
-  const lead = facts.breakMinutes * MINUTE;
+  const { head, tail } = breakEdges(facts);
   const usable = (gap: Interval, window: Interval) => {
     const first = Math.max(
       window.start,
       window.start +
-        Math.ceil((gap.start - lead - window.start) / increment) * increment
+        Math.ceil((gap.start - head - window.start) / increment) * increment
     );
-    return first + increment <= gap.end;
+    return first + increment - tail <= gap.end;
   };
 
   const rows = kept.map((l) => {

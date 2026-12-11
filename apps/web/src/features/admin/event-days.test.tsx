@@ -191,11 +191,13 @@ describe("the days manager", { tags: ["015-US4"] }, () => {
           title: "Opening",
           startTime: "2030-05-01T08:00:00.000Z",
           endTime: "2030-05-01T09:00:00.000Z",
+          blocker: false,
         },
         {
           title: "Next week",
           startTime: "2030-05-08T08:00:00.000Z",
           endTime: "2030-05-08T09:00:00.000Z",
+          blocker: false,
         },
       ]
     );

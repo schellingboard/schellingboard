@@ -12,6 +12,8 @@ import {
 } from "@schellingboard/domain/event";
 import { isEventIconName } from "@schellingboard/domain/event-icons";
 import {
+  BREAK_PLACEMENTS,
+  type BreakPlacement,
   isSlotAligned,
   isValidSlotIncrement,
   SLOT_INCREMENT_OPTIONS,
@@ -51,6 +53,8 @@ export interface EventSettingsInput {
   timezone: string;
   maxSessionDuration: number;
   breakMinutes: number;
+  /** Left out, an edit keeps the stored placement. */
+  breakPlacement?: BreakPlacement;
   slotIncrementMinutes: number;
   rsvpCapacityHardLimit?: boolean;
   icon?: string | null;
@@ -109,6 +113,7 @@ type EventSettings = Pick<
   | "rsvpCapacityHardLimit"
   | "icon"
 > & {
+  breakPlacement?: BreakPlacement;
   identityMode?: IdentityMode;
   readAccess?: ReadAccess;
   proposalHelp?: string;
@@ -170,6 +175,17 @@ function parseSettings(
       "Break must be zero or a positive number"
     );
   }
+  const { breakPlacement } = input;
+  if (
+    breakPlacement !== undefined &&
+    !BREAK_PLACEMENTS.includes(breakPlacement)
+  ) {
+    return fieldInvalid(
+      "event.breakPlacementInvalid",
+      "breakPlacement",
+      `Break placement must be one of ${BREAK_PLACEMENTS.join(", ")}`
+    );
+  }
   if (!isValidSlotIncrement(slotIncrementMinutes)) {
     return fieldInvalid(
       "event.slotIncrementInvalid",
@@ -219,6 +235,7 @@ function parseSettings(
       timezone,
       maxSessionDuration,
       breakMinutes,
+      breakPlacement,
       slotIncrementMinutes,
       rsvpCapacityHardLimit,
       icon,

@@ -6,6 +6,7 @@ import {
   dayTimeToUtc,
   utcToZonedInput,
 } from "@schellingboard/domain/admin-datetime";
+import { breakEdges, type SlotBreak } from "@schellingboard/domain/slots";
 import { DateTime } from "luxon";
 
 import type { AdminSessionBody } from "../../commands/admin-events";
@@ -89,25 +90,26 @@ const instantOrNull = (
   timezone: string
 ) => (day && dayTimeToUtc(day, time, timezone)) || null;
 
-/** The start instant the form points at, moved by the break when asked; null without a day or time. */
-export function startInstant(
-  values: Pick<SessionFormValues, "dayKey" | "startTime">,
+const shifted = (instant: string | null, ms: number) =>
+  instant && ms
+    ? (DateTime.fromISO(instant).plus(ms).toUTC().toISO() ?? instant)
+    : instant;
+
+const NO_BREAK = { head: 0, tail: 0 };
+
+/** The start and end instants the form points at, without the break when one is given; null without a day or time. */
+export function sessionInstants(
+  values: Pick<SessionFormValues, "dayKey" | "startTime" | "endTime">,
   days: DayOption[],
   timezone: string,
-  breakShiftMinutes = 0
-): string | null {
-  const start = instantOrNull(
-    days.find((d) => d.key === values.dayKey),
-    values.startTime,
-    timezone
-  );
-  if (!start || !breakShiftMinutes) return start;
-  return (
-    DateTime.fromISO(start)
-      .plus({ minutes: breakShiftMinutes })
-      .toUTC()
-      .toISO() ?? start
-  );
+  slotBreak?: SlotBreak
+): { start: string | null; end: string | null } {
+  const day = days.find((d) => d.key === values.dayKey);
+  const { head, tail } = slotBreak ? breakEdges(slotBreak) : NO_BREAK;
+  return {
+    start: shifted(instantOrNull(day, values.startTime, timezone), head),
+    end: shifted(instantOrNull(day, values.endTime, timezone), -tail),
+  };
 }
 
 /** The request body, or the field errors that stop it. An empty capacity means 0. */
@@ -115,7 +117,7 @@ export function sessionBody(
   values: SessionFormValues,
   days: DayOption[],
   timezone: string,
-  breakShiftMinutes = 0
+  slotBreak?: SlotBreak
 ): { body?: AdminSessionBody; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   const day = days.find((d) => d.key === values.dayKey);
@@ -125,14 +127,14 @@ export function sessionBody(
   if (!Number.isInteger(capacity) || capacity < 0)
     errors.capacity = t`Capacity must be a non-negative whole number`;
   if (Object.keys(errors).length > 0) return { errors };
-  const startTime = startInstant(values, days, timezone, breakShiftMinutes);
+  const { start, end } = sessionInstants(values, days, timezone, slotBreak);
   return {
     errors,
     body: {
       title: values.title,
       description: values.description,
-      startTime,
-      endTime: instantOrNull(day, values.endTime, timezone),
+      startTime: start,
+      endTime: end,
       capacity,
       adminManaged: values.adminManaged,
       blocker: values.blocker,

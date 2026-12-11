@@ -25,6 +25,7 @@ export function toEventView(e: Event): z.input<typeof eventViewSchema> {
     timezone: e.timezone,
     maxSessionDuration: e.maxSessionDuration,
     breakMinutes: e.breakMinutes,
+    breakPlacement: e.breakPlacement,
     slotIncrementMinutes: e.slotIncrementMinutes,
     rsvpCapacityHardLimit: e.rsvpCapacityHardLimit,
     icon: e.icon ?? null,

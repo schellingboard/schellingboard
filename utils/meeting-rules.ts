@@ -1,6 +1,6 @@
 import type { Event } from "@schellingboard/domain/event";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
 import { inSchedPhase } from "@schellingboard/domain/phase";
+import { bookedPart, type SlotBreak } from "@schellingboard/domain/slots";
 import { DateTime } from "luxon";
 
 import type { MeetingView } from "@/utils/meeting-views";
@@ -36,15 +36,18 @@ export function canCancel(
  */
 export function blockTimeLabel(
   meetings: Pick<MeetingView, "slotStart" | "slotEnd">[],
-  breakMinutes: number,
+  slotBreak: SlotBreak,
   timezone: string
 ): string {
   const clock = (date: Date) =>
     DateTime.fromJSDate(date).setZone(timezone).toFormat("HH:mm");
   const starts = meetings.map((m) => m.slotStart).sort();
   const ends = meetings.map((m) => m.slotEnd).sort();
-  const start = shownSlotStart(new Date(starts[0]), breakMinutes);
-  return `${clock(start)} – ${clock(new Date(ends[ends.length - 1]))}`;
+  const shown = bookedPart(
+    { start: new Date(starts[0]), end: new Date(ends[ends.length - 1]) },
+    slotBreak
+  );
+  return `${clock(shown.start)} – ${clock(shown.end)}`;
 }
 
 /**

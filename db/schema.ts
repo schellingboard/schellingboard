@@ -4,6 +4,7 @@ import type {
   ProfileContact,
   ProfilePrompt,
 } from "@schellingboard/domain/guest";
+import type { BreakPlacement } from "@schellingboard/domain/slots";
 import { sql } from "drizzle-orm";
 import {
   type AnySQLiteColumn,
@@ -222,6 +223,10 @@ export const events = sqliteTable(
     schedulingPhaseEnd: text("scheduling_phase_end"),
     maxSessionDuration: integer("max_session_duration").notNull().default(120),
     breakMinutes: integer("break_minutes").notNull().default(10),
+    breakPlacement: text("break_placement")
+      .$type<BreakPlacement>()
+      .notNull()
+      .default("before"),
     slotIncrementMinutes: integer("slot_increment_minutes")
       .notNull()
       .default(30),

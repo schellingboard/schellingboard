@@ -1,3 +1,5 @@
+import type { BreakPlacement } from "./slots";
+
 export const IDENTITY_MODES = ["open", "verified"] as const;
 export type IdentityMode = (typeof IDENTITY_MODES)[number];
 
@@ -34,6 +36,7 @@ export type Event = {
   schedulingPhaseEnd?: Date;
   maxSessionDuration: number;
   breakMinutes: number;
+  breakPlacement: BreakPlacement;
   slotIncrementMinutes: number;
   timezone: string;
   /** When true, a session's capacity (> 0) rejects further RSVPs once reached. */

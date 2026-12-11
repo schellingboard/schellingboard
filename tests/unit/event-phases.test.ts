@@ -23,6 +23,7 @@ function makeEvent(overrides: Partial<Event>): Event {
     proposalHelp: "",
     maxSessionDuration: 120,
     breakMinutes: 10,
+    breakPlacement: "before",
     slotIncrementMinutes: 30,
     timezone: "UTC",
     rsvpCapacityHardLimit: false,

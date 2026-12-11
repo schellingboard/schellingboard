@@ -1,8 +1,10 @@
 import {
   DEFAULT_BREAK_MINUTES,
+  DEFAULT_BREAK_PLACEMENT,
   DEFAULT_SLOT_INCREMENT_MINUTES,
+  type SlotBreak,
 } from "@schellingboard/domain/slots";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
 
 import type { MeetingBookingCalls } from "../../commands/meeting-request";
 import type { AttendeeCountApi } from "../../queries/attendee-count";
@@ -73,19 +75,25 @@ export function ScheduleProvider({
 export function useSchedule(): ScheduleContextValue & {
   timezone: string;
   slotIncrement: number;
-  breakMinutes: number;
+  slotBreak: SlotBreak;
   slotHeight: number;
 } {
   const value = useContext(ScheduleContext);
   const slotHeight = useContext(SlotHeightContext);
-  if (!value) throw new Error("useSchedule needs a ScheduleProvider");
-  const { event } = value.data;
+  const event = value?.data.event;
+  const breakMinutes = event?.breakMinutes ?? DEFAULT_BREAK_MINUTES;
+  const breakPlacement = event?.breakPlacement ?? DEFAULT_BREAK_PLACEMENT;
+  const slotBreak = useMemo(
+    () => ({ breakMinutes, breakPlacement }),
+    [breakMinutes, breakPlacement]
+  );
+  if (!value || !event) throw new Error("useSchedule needs a ScheduleProvider");
   return {
     ...value,
     slotHeight,
     timezone: event.timezone,
     slotIncrement: event.slotIncrementMinutes ?? DEFAULT_SLOT_INCREMENT_MINUTES,
-    breakMinutes: event.breakMinutes ?? DEFAULT_BREAK_MINUTES,
+    slotBreak,
   };
 }
 

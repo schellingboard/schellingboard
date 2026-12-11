@@ -617,6 +617,11 @@ export const features = {
         actor: "organizer",
         priority: "P2",
       },
+      US10: {
+        title: "Organizer chooses whether breaks come before or after sessions",
+        actor: "organizer",
+        priority: "P3",
+      },
     },
   },
   "016": {

@@ -100,11 +100,34 @@ describe("the admin session form model", { tags: ["018-US2"] }, () => {
       },
       [day],
       TZ,
-      10
+      { breakMinutes: 10, breakPlacement: "before" }
     );
 
     expect(body?.startTime).toBe("2030-05-01T08:10:00.000Z");
+    expect(body?.endTime).toBe("2030-05-01T09:00:00.000Z");
   });
+
+  it(
+    "ends before the break when breaks come after",
+    { tags: ["015-US10"] },
+    () => {
+      const { body } = sessionBody(
+        {
+          ...EMPTY_SESSION,
+          dayKey: "d1",
+          startTime: "10:00",
+          endTime: "11:00",
+          capacity: "0",
+        },
+        [day],
+        TZ,
+        { breakMinutes: 10, breakPlacement: "after" }
+      );
+
+      expect(body?.startTime).toBe("2030-05-01T08:00:00.000Z");
+      expect(body?.endTime).toBe("2030-05-01T08:50:00.000Z");
+    }
+  );
 
   it("sends no times for an unscheduled session", () => {
     const { body } = sessionBody({ ...EMPTY_SESSION, capacity: "3" }, [], TZ);

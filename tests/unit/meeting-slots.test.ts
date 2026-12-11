@@ -80,19 +80,36 @@ describe("meetingSlotsForDay", () => {
   });
 });
 
-// A 1-on-1 is shown like a session in the same slot: starting after the break
-// at the head of the slot, ending with it.
+// A 1-on-1 is shown like a session in the same slot: without the slot's break.
 describe("slotTimeLabel", () => {
   const slot = {
     start: new Date("2026-09-11T08:00:00.000Z"),
     end: new Date("2026-09-11T08:30:00.000Z"),
   };
 
+  const breakOf = (
+    breakMinutes: number,
+    breakPlacement: "before" | "after"
+  ) => ({
+    breakMinutes,
+    breakPlacement,
+  });
+
   it("starts after the break, in the event's zone", () => {
-    expect(slotTimeLabel(slot, 10, "Europe/Berlin")).toBe("10:10 – 10:30");
+    expect(slotTimeLabel(slot, breakOf(10, "before"), "Europe/Berlin")).toBe(
+      "10:10 – 10:30"
+    );
+  });
+
+  it("ends before the break when breaks come after", () => {
+    expect(slotTimeLabel(slot, breakOf(10, "after"), "Europe/Berlin")).toBe(
+      "10:00 – 10:20"
+    );
   });
 
   it("is the bare slot when the event has no break", () => {
-    expect(slotTimeLabel(slot, 0, "Europe/Berlin")).toBe("10:00 – 10:30");
+    expect(slotTimeLabel(slot, breakOf(0, "before"), "Europe/Berlin")).toBe(
+      "10:00 – 10:30"
+    );
   });
 });

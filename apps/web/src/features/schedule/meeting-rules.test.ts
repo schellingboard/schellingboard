@@ -97,13 +97,14 @@ describe("slotSummaryLine", () => {
 // What a block of several is named by, when the block is all the reader sees.
 describe("blockTimeLabel", () => {
   const BERLIN = "Europe/Berlin";
+  const BEFORE = { breakMinutes: 10, breakPlacement: "before" } as const;
   const slot = (start: string, end: string) => ({
     slotStart: `2026-10-01T${start}:00.000Z`,
     slotEnd: `2026-10-01T${end}:00.000Z`,
   });
 
   it("reads as the meeting's own time when it is alone", () => {
-    expect(blockTimeLabel([slot("08:00", "08:30")], 10, BERLIN)).toBe(
+    expect(blockTimeLabel([slot("08:00", "08:30")], BEFORE, BERLIN)).toBe(
       "10:10 – 10:30"
     );
   });
@@ -113,10 +114,22 @@ describe("blockTimeLabel", () => {
   it("covers the earliest start and the latest end", () => {
     const uneven = [slot("08:00", "09:00"), slot("08:30", "09:30")];
 
-    expect(blockTimeLabel(uneven, 10, BERLIN)).toBe("10:10 – 11:30");
-    expect(blockTimeLabel([...uneven].reverse(), 10, BERLIN)).toBe(
+    expect(blockTimeLabel(uneven, BEFORE, BERLIN)).toBe("10:10 – 11:30");
+    expect(blockTimeLabel([...uneven].reverse(), BEFORE, BERLIN)).toBe(
       "10:10 – 11:30"
     );
+  });
+
+  it("ends before the break when breaks come after", () => {
+    const uneven = [slot("08:00", "09:00"), slot("08:30", "09:30")];
+
+    expect(
+      blockTimeLabel(
+        uneven,
+        { breakMinutes: 10, breakPlacement: "after" },
+        BERLIN
+      )
+    ).toBe("10:00 – 11:20");
   });
 });
 

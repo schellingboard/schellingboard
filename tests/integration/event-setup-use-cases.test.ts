@@ -420,6 +420,52 @@ describe("event use cases", () => {
   );
 
   it(
+    "puts breaks before sessions unless the organizer moves them after",
+    { tags: ["015-US10"] },
+    async () => {
+      const created = value(await events().createEvent(ADMIN, settings));
+      expect(created.breakPlacement).toBe("before");
+
+      const after = value(
+        await events().updateEvent(
+          ADMIN,
+          {
+            ...settings,
+            id: created.id,
+            expectedVersion: created.version,
+            breakPlacement: "after",
+          },
+          NOW
+        )
+      );
+      expect(after.breakPlacement).toBe("after");
+
+      const kept = value(
+        await events().updateEvent(
+          ADMIN,
+          { ...settings, id: after.id, expectedVersion: after.version },
+          NOW
+        )
+      );
+      expect(kept.breakPlacement).toBe("after");
+
+      const refused = await events().updateEvent(
+        ADMIN,
+        {
+          ...settings,
+          id: kept.id,
+          expectedVersion: kept.version,
+          breakPlacement: "during" as "after",
+        },
+        NOW
+      );
+      expect(
+        refused.ok ? [] : refused.error.errors?.map((e) => e.path)
+      ).toEqual(["breakPlacement"]);
+    }
+  );
+
+  it(
     "sets, checks and clears the phase dates",
     { tags: ["015-US3"] },
     async () => {

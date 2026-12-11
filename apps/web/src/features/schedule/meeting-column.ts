@@ -1,4 +1,4 @@
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
+import { bookedPart, type SlotBreak } from "@schellingboard/domain/slots";
 import { getNumSlots } from "@schellingboard/domain/slots";
 
 import { gridBlockPx } from "./grid-layout";
@@ -96,7 +96,7 @@ export function meetingColumnRows({
   availability,
   day,
   slotIncrement,
-  breakMinutes,
+  slotBreak,
   slotHeight,
 }: {
   /** The viewer's meetings for this day, already filtered to what it shows. */
@@ -105,7 +105,7 @@ export function meetingColumnRows({
   availability: string[];
   day: { start: Date; end: Date };
   slotIncrement: number;
-  breakMinutes: number;
+  slotBreak: SlotBreak;
   slotHeight?: number;
 }): MeetingColumnRow[] {
   const slotMs = slotIncrement * 60 * 1000;
@@ -168,10 +168,14 @@ export function meetingColumnRows({
     const block = byRow.get(row);
     if (block) {
       const span = block.end - block.row;
+      const shown = bookedPart(
+        { start: rowStart, end: new Date(rowStart.getTime() + span * slotMs) },
+        slotBreak
+      );
       const position = gridBlockPx(
         day.start,
-        shownSlotStart(rowStart, breakMinutes),
-        new Date(rowStart.getTime() + span * slotMs),
+        shown.start,
+        shown.end,
         slotIncrement,
         slotHeight
       );

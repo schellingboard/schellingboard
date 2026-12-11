@@ -28,6 +28,7 @@ const event = (extra: Partial<AdminEvent> = {}) =>
     timezone: "Europe/Berlin",
     maxSessionDuration: 60,
     breakMinutes: 10,
+    breakPlacement: "before",
     slotIncrementMinutes: 30,
     rsvpCapacityHardLimit: false,
     icon: null,
@@ -54,7 +55,13 @@ const versionConflict = () =>
 
 const setup = (
   handler: (call: FakeCall) => Response = () => Response.json(event()),
-  ev = event()
+  ev = event(),
+  {
+    days = [],
+    sessions = [],
+  }: Partial<
+    Pick<Parameters<typeof EventConfigTab>[0], "days" | "sessions">
+  > = {}
 ) => {
   const { api, calls } = fakeApi(handler);
   const onChanged = vi.fn();
@@ -63,10 +70,10 @@ const setup = (
     <NoticeProvider>
       <EventConfigTab
         event={ev}
-        days={[]}
+        days={days}
         moments={[]}
         points={[]}
-        sessions={[]}
+        sessions={sessions}
         onPointsChanged={vi.fn()}
         calls={adminEventCalls(api)}
         onChanged={onChanged}
@@ -148,8 +155,8 @@ describe("the event details form", { tags: ["015-US2"] }, () => {
 
     await user.clear(screen.getByLabelText(/^Name/));
     await user.type(screen.getByLabelText(/^Name/), "Con 2");
-    await user.clear(screen.getByLabelText(/^Break before each session/));
-    await user.type(screen.getByLabelText(/^Break before each session/), "5");
+    await user.clear(screen.getByLabelText(/^Break between sessions/));
+    await user.type(screen.getByLabelText(/^Break between sessions/), "5");
     await user.selectOptions(
       screen.getByLabelText("Schedule increment (min)"),
       "15"
@@ -167,6 +174,7 @@ describe("the event details form", { tags: ["015-US2"] }, () => {
       timezone: "Europe/Berlin",
       maxSessionDuration: 60,
       breakMinutes: 5,
+      breakPlacement: "before",
       slotIncrementMinutes: 15,
       rsvpCapacityHardLimit: false,
       icon: null,
@@ -174,6 +182,110 @@ describe("the event details form", { tags: ["015-US2"] }, () => {
     });
     expect(await screen.findByText("Saved!")).toBeTruthy();
   });
+
+  it(
+    "moves the breaks after the sessions",
+    { tags: ["015-US10"] },
+    async () => {
+      const user = userEvent.setup();
+      const { calls } = setup();
+
+      await user.selectOptions(
+        screen.getByLabelText("Break placement"),
+        "after"
+      );
+      await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+      await waitFor(() => expect(calls).toHaveLength(1));
+      expect(calls[0].body).toMatchObject({ breakPlacement: "after" });
+    }
+  );
+
+  it(
+    "warns that sessions booked with the old break keep their times",
+    { tags: ["015-US10"] },
+    async () => {
+      const user = userEvent.setup();
+      const day = {
+        id: "d1",
+        eventId: "e1",
+        version: 1,
+        start: "2030-06-01T08:00:00.000Z",
+        end: "2030-06-01T16:00:00.000Z",
+        startBookings: "2030-06-01T08:00:00.000Z",
+        endBookings: "2030-06-01T16:00:00.000Z",
+      };
+      const session = (
+        startTime: string,
+        endTime: string,
+        blocker = false
+      ) => ({
+        title: "S",
+        startTime,
+        endTime,
+        blocker,
+      });
+      setup(undefined, event(), {
+        days: [day],
+        sessions: [
+          session("2030-06-01T08:10:00.000Z", "2030-06-01T09:00:00.000Z"),
+          session("2030-06-01T09:10:00.000Z", "2030-06-01T09:30:00.000Z"),
+          session("2030-06-01T08:10:00.000Z", "2030-06-01T09:00:00.000Z", true),
+          session("2030-06-01T10:00:00.000Z", "2030-06-01T11:00:00.000Z"),
+        ],
+      });
+      expect(screen.queryByText(/keep their times/)).toBeNull();
+
+      await user.selectOptions(
+        screen.getByLabelText("Break placement"),
+        "after"
+      );
+      expect(screen.getByText(/2 sessions keep their times/)).toBeTruthy();
+
+      await user.selectOptions(
+        screen.getByLabelText("Break placement"),
+        "before"
+      );
+      await user.clear(screen.getByLabelText(/Break between sessions/));
+      await user.type(screen.getByLabelText(/Break between sessions/), "5");
+      expect(screen.getByText(/2 sessions keep their times/)).toBeTruthy();
+    }
+  );
+
+  it(
+    "does not warn when the break does not change where sessions fall",
+    { tags: ["015-US10"] },
+    async () => {
+      const user = userEvent.setup();
+      setup(undefined, event({ breakMinutes: 0 }), {
+        days: [
+          {
+            id: "d1",
+            eventId: "e1",
+            version: 1,
+            start: "2030-06-01T08:00:00.000Z",
+            end: "2030-06-01T16:00:00.000Z",
+            startBookings: "2030-06-01T08:00:00.000Z",
+            endBookings: "2030-06-01T16:00:00.000Z",
+          },
+        ],
+        sessions: [
+          {
+            title: "S",
+            startTime: "2030-06-01T08:00:00.000Z",
+            endTime: "2030-06-01T09:00:00.000Z",
+            blocker: false,
+          },
+        ],
+      });
+
+      await user.selectOptions(
+        screen.getByLabelText("Break placement"),
+        "after"
+      );
+      expect(screen.queryByText(/keep(s)? (their|its) time/)).toBeNull();
+    }
+  );
 
   it(
     "starts from the default help text, saves a changed one, and resets it",

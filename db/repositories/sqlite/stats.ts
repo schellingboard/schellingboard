@@ -38,6 +38,7 @@ export class SqliteStatsRepository implements StatsRepository {
         slug: schema.events.slug,
         timezone: schema.events.timezone,
         breakMinutes: schema.events.breakMinutes,
+        breakPlacement: schema.events.breakPlacement,
         slotIncrementMinutes: schema.events.slotIncrementMinutes,
         meetingsEnabled: schema.events.meetingsEnabled,
       })
@@ -48,6 +49,7 @@ export class SqliteStatsRepository implements StatsRepository {
     const {
       timezone,
       breakMinutes,
+      breakPlacement,
       slotIncrementMinutes,
       meetingsEnabled,
       ...eventIdentity
@@ -526,6 +528,7 @@ export class SqliteStatsRepository implements StatsRepository {
       event: eventIdentity,
       timezone,
       breakMinutes,
+      breakPlacement,
       slotIncrementMinutes,
       meetingsEnabled,
       days,

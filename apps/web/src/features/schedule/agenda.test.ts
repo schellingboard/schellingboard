@@ -70,7 +70,10 @@ const group = (input: {
     sessions: input.sessions ?? [],
     meetings: input.meetings ?? [],
     locations: rooms,
-    breakMinutes: input.breakMinutes ?? 10,
+    slotBreak: {
+      breakMinutes: input.breakMinutes ?? 10,
+      breakPlacement: "before",
+    },
   });
 
 describe("agendaGroups", () => {

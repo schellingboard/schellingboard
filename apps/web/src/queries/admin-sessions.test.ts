@@ -88,6 +88,8 @@ describe("the scheduled sessions", { tags: ["015-US4"] }, () => {
         { ...base, title: "Early", startTime: "a", endTime: "b" },
         { ...base, title: "Later", startTime: null, endTime: null },
       ])
-    ).toEqual([{ title: "Early", startTime: "a", endTime: "b" }]);
+    ).toEqual([
+      { title: "Early", startTime: "a", endTime: "b", blocker: false },
+    ]);
   });
 });

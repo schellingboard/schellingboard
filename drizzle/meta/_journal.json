@@ -512,6 +512,13 @@
       "when": 1795766418518,
       "tag": "0072_drop_password_set_at",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1796993003635,
+      "tag": "0073_event_break_placement",
+      "breakpoints": true
     }
   ]
 }

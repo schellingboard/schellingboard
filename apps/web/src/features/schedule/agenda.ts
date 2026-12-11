@@ -1,7 +1,7 @@
 import type { SharedMoment } from "@schellingboard/domain/event";
 import type { Location } from "@schellingboard/domain/location";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
 import type { Session } from "@schellingboard/domain/session";
+import { bookedPart, type SlotBreak } from "@schellingboard/domain/slots";
 
 import type { MeetingView } from "./meeting-view";
 
@@ -22,9 +22,9 @@ export function agendaGroups(input: {
   meetings: MeetingView[];
   moments: SharedMoment[];
   locations: Location[];
-  breakMinutes: number;
+  slotBreak: SlotBreak;
 }): AgendaGroup[] {
-  const { sessions, meetings, moments, locations, breakMinutes } = input;
+  const { sessions, meetings, moments, locations, slotBreak } = input;
   const rank = new Map(locations.map((loc) => [loc.id, loc.sortIndex]));
   const roomRank = (session: Session) => {
     const ranks = session.locations.flatMap((l) => rank.get(l.id) ?? []);
@@ -69,7 +69,13 @@ export function agendaGroups(input: {
   }
   for (const meeting of meetings) {
     groupAt(
-      shownSlotStart(new Date(meeting.slotStart), breakMinutes).getTime()
+      bookedPart(
+        {
+          start: new Date(meeting.slotStart),
+          end: new Date(meeting.slotEnd),
+        },
+        slotBreak
+      ).start.getTime()
     ).meetings.push(meeting);
   }
   for (const moment of moments)

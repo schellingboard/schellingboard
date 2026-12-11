@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `break_placement` text DEFAULT 'before' NOT NULL;

@@ -20,7 +20,7 @@ export function LocationCol({
   /** Now-line offset from the top of the slot grid; null hides it. */
   nowOffsetPx?: number | null;
 }) {
-  const { data, slotIncrement, breakMinutes, slotHeight } = useSchedule();
+  const { data, slotIncrement, slotBreak, slotHeight } = useSchedule();
   const items = locationColumn({
     sessions,
     unavailable: data.unavailability.filter(
@@ -28,7 +28,7 @@ export function LocationCol({
     ),
     day,
     incrementMinutes: slotIncrement,
-    breakMinutes,
+    slotBreak,
     slotHeight,
   });
   const numSlots = getNumSlots(day.start, day.end, slotIncrement);

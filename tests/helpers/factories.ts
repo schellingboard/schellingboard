@@ -32,6 +32,7 @@ export async function createEvent(opts?: {
   slotIncrementMinutes?: number;
   rsvpCapacityHardLimit?: boolean;
   identityMode?: "open" | "verified";
+  breakPlacement?: "before" | "after";
   proxyJoins?: boolean;
 }): Promise<Event> {
   const { events } = getRepositories();
@@ -81,6 +82,7 @@ export async function createEvent(opts?: {
     schedulingPhaseEnd: opts?.schedulingPhaseEnd ?? schedulingPhaseEnd,
     maxSessionDuration: 120,
     breakMinutes: 10,
+    breakPlacement: opts?.breakPlacement ?? "before",
     slotIncrementMinutes: opts?.slotIncrementMinutes ?? 30,
     timezone: "UTC",
     rsvpCapacityHardLimit: opts?.rsvpCapacityHardLimit ?? false,

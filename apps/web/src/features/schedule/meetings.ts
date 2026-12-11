@@ -18,7 +18,7 @@ export function meetingViewsFrom(
 ): MeetingView[] {
   const me = snapshot.me;
   if (!me) return [];
-  const { timezone, breakMinutes } = snapshot.event;
+  const { timezone } = snapshot.event;
   const names = new Map(me.meetingGuests.map((g) => [g.id, g.name]));
   return me.meetings
     .map((meeting): MeetingView => {
@@ -39,7 +39,7 @@ export function meetingViewsFrom(
         dayLabel: dayHeading(meeting.slotStart, timezone),
         timeLabel: slotTimeLabel(
           { start, end: new Date(meeting.slotEnd) },
-          breakMinutes,
+          snapshot.event,
           timezone,
           timeFormat
         ),

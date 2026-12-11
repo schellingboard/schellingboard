@@ -9,6 +9,7 @@ import {
   type SessionInterval,
   type SessionPlacementCode,
 } from "@schellingboard/domain/session-booking";
+import { bookedPart, type SlotBreak } from "@schellingboard/domain/slots";
 
 import { actingGuest } from "@/server/kernel/acting-guest";
 import type { Actor } from "@/server/kernel/actor";
@@ -57,14 +58,14 @@ export function placementFailure(code: SessionPlacementCode): Failure {
   return code === "session.clash" ? conflict(code) : invalid(code);
 }
 
-// The session starts once the slot's leading break is over.
 export function placed(
   booking: SessionBooking,
   day: Day,
-  breakMinutes: number,
+  slotBreak: SlotBreak,
   locationIds: string[]
 ): { slot: SessionInterval; session: SessionCreateInput } {
   const slot = buildSessionInterval(booking.startTime, booking.durationMinutes);
+  const booked = bookedPart(slot, slotBreak);
   return {
     slot,
     session: {
@@ -73,8 +74,8 @@ export function placed(
       closed: booking.closed,
       hostIds: booking.hostIds,
       locationIds,
-      startTime: new Date(slot.start.getTime() + breakMinutes * 60 * 1000),
-      endTime: slot.end,
+      startTime: booked.start,
+      endTime: booked.end,
       capacity: 0,
       adminManaged: false,
       blocker: false,

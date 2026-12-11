@@ -2,8 +2,8 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import type { SharedMoment } from "@schellingboard/domain/event";
 import type { Location } from "@schellingboard/domain/location";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
 import type { Session } from "@schellingboard/domain/session";
+import { bookedPart } from "@schellingboard/domain/slots";
 import {
   formatOptionalTime,
   formatSlotLabel,
@@ -59,7 +59,7 @@ export function DayAgenda({
   /** Where the time headings stick: below whatever is pinned above them. */
   stickyTop: number;
 }) {
-  const { data, timezone, slotIncrement, breakMinutes } = useSchedule();
+  const { data, timezone, slotIncrement, slotBreak } = useSchedule();
   const { now } = data;
   const timeFormat = useTimeFormat();
   const groups = useMemo(
@@ -69,7 +69,7 @@ export function DayAgenda({
         meetings,
         moments,
         locations,
-        breakMinutes,
+        slotBreak,
       }).map((group) => ({
         ...group,
         label: formatSlotLabel(group.start, day.start, timezone, timeFormat),
@@ -80,7 +80,7 @@ export function DayAgenda({
       meetings,
       moments,
       locations,
-      breakMinutes,
+      slotBreak,
       timezone,
       timeFormat,
     ]
@@ -381,10 +381,12 @@ function MeetingRow({
   meeting: MeetingView;
   timezone: string;
 }) {
-  const { data, links, breakMinutes } = useSchedule();
+  const { data, links, slotBreak } = useSchedule();
   const timeFormat = useTimeFormat();
-  const start = shownSlotStart(new Date(meeting.slotStart), breakMinutes);
-  const end = new Date(meeting.slotEnd);
+  const { start, end } = bookedPart(
+    { start: new Date(meeting.slotStart), end: new Date(meeting.slotEnd) },
+    slotBreak
+  );
   const { otherName } = meeting;
   const endsAt = formatOptionalTime(end, timezone, timeFormat);
   const until = t`until ${endsAt}`;

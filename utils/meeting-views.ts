@@ -60,7 +60,7 @@ export async function meetingViewsFor(
       eventId,
       start: meeting.slotStart,
       end: meeting.slotEnd,
-      breakMinutes: event.breakMinutes,
+      slotBreak: event,
       detailFor: viewerId,
       // An accepted meeting counts as busy, so without this every one of them
       // would report itself as its own clash.
@@ -81,7 +81,7 @@ export async function meetingViewsFor(
       dayLabel: zoned(meeting.slotStart).toFormat("EEE d LLL"),
       timeLabel: slotTimeLabel(
         { start: meeting.slotStart, end: meeting.slotEnd },
-        event.breakMinutes,
+        event,
         event.timezone
       ),
       meetingPoint: meeting.meetingPoint,

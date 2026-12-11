@@ -40,14 +40,15 @@ function meeting(minutesIn: number, patch?: Partial<MeetingView>): MeetingView {
 const rows = (
   meetings: MeetingView[],
   availability: string[],
-  breakMinutes = 0
+  breakMinutes = 0,
+  breakPlacement: "before" | "after" = "before"
 ): ReturnType<typeof meetingColumnRows> =>
   meetingColumnRows({
     meetings,
     availability,
     day: DAY,
     slotIncrement: SLOT,
-    breakMinutes,
+    slotBreak: { breakMinutes, breakPlacement },
   });
 
 const px = (minutes: number) => Math.round((minutes / SLOT) * SLOT_HEIGHT_PX);
@@ -62,7 +63,7 @@ describe("meetingColumnRows", () => {
         availability: [],
         day: DAY,
         slotIncrement: SLOT,
-        breakMinutes: 10,
+        slotBreak: { breakMinutes: 10, breakPlacement: "before" },
         slotHeight: 88,
       });
       expect(result[0]).toMatchObject({ topPx: 0, heightPx: 88 });
@@ -82,6 +83,21 @@ describe("meetingColumnRows", () => {
 
     expect(booked).toMatchObject({ topPx: px(40), heightPx: px(60) - px(40) });
   });
+
+  it(
+    "draws a meeting to the start of the break when breaks come after",
+    { tags: ["015-US10"] },
+    () => {
+      const [booked] = rows([meeting(30)], [], 10, "after").filter(
+        (r) => r.kind === "meetings"
+      );
+
+      expect(booked).toMatchObject({
+        topPx: px(30),
+        heightPx: px(50) - px(30),
+      });
+    }
+  );
 
   it("gives an empty slot its whole height", () => {
     const [free] = rows([meeting(30)], [], 10);
@@ -209,7 +225,7 @@ describe("meetingColumnRows", () => {
         end: new Date(DAY.start.getTime() + 3 * 3600e3),
       },
       slotIncrement: 60,
-      breakMinutes: 0,
+      slotBreak: { breakMinutes: 0, breakPlacement: "before" },
     });
 
     expect(hourly.filter((r) => r.kind === "meetings")).toEqual([
@@ -232,7 +248,7 @@ describe("meetingColumnRows", () => {
         end: new Date(DAY.start.getTime() + 130 * 60e3),
       },
       slotIncrement: SLOT,
-      breakMinutes: 0,
+      slotBreak: { breakMinutes: 0, breakPlacement: "before" },
     });
 
     expect(ragged.filter((r) => r.kind === "meetings")).toEqual([
@@ -249,7 +265,7 @@ describe("meetingColumnRows", () => {
       availability: [],
       day: { start: DAY.start, end: new Date(DAY.start.getTime() + 90 * 60e3) },
       slotIncrement: SLOT,
-      breakMinutes: 0,
+      slotBreak: { breakMinutes: 0, breakPlacement: "before" },
     });
 
     expect(overhang.filter((r) => r.kind === "meetings")).toEqual([

@@ -206,6 +206,31 @@ describe("session form: add session", () => {
     expect(session.endTime!.toISOString()).toBe(slotStart(day, 120));
   });
 
+  it(
+    "starts the session with its slot and ends it before the break when breaks come after",
+    { tags: ["015-US10"] },
+    async () => {
+      const event = await createEvent({
+        phase: "scheduling",
+        breakPlacement: "after",
+      });
+      const guest = await createGuest({ eventId: event.id });
+      const location = await createLocation({ eventId: event.id });
+      const day = await createDay(event.id);
+
+      const res = await POST(
+        makeReq(buildPayload(guest, location, day, { duration: 60 }))
+      );
+      expect(res.ok).toBe(true);
+
+      const [session] = await getRepositories().sessions.listByEvent(event.id);
+      expect(session.startTime!.toISOString()).toBe(slotStart(day, 60));
+      expect(session.endTime!.toISOString()).toBe(
+        slotStart(day, 120 - event.breakMinutes)
+      );
+    }
+  );
+
   it("books a slot whose break an organizer's session runs into", async () => {
     const event = await createEvent({ phase: "scheduling" });
     const guest = await createGuest({ eventId: event.id });

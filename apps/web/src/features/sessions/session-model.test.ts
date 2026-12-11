@@ -55,6 +55,27 @@ describe("startTimesFor", { tags: ["008-US1"] }, () => {
     expect(rows["10:10"].maxDuration).toBe(60);
   });
 
+  it(
+    "offers slots on the grid and runs them up to the next session when breaks come after",
+    { tags: ["015-US10"] },
+    () => {
+      const rows = times(
+        startTimesFor({
+          ...base,
+          event: { ...snapshot.event, breakPlacement: "after" },
+          sessions: [session({ startTime: iso(11), endTime: iso(11, 50) })],
+          own: undefined,
+          roomIds: ["r"],
+        })
+      );
+
+      expect(rows["09:00"].available).toBe(true);
+      expect(rows["11:00"].available).toBe(false);
+      expect(rows["10:30"].available).toBe(true);
+      expect(rows["10:00"].maxDuration).toBe(70);
+    }
+  );
+
   it("ignores the session being edited and sessions in other rooms", () => {
     const rows = times(
       startTimesFor({

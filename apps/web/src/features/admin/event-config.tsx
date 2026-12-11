@@ -1,5 +1,5 @@
 import { i18n } from "@lingui/core";
-import { msg, t } from "@lingui/core/macro";
+import { msg, plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
   utcToZonedInput,
@@ -7,7 +7,14 @@ import {
 } from "@schellingboard/domain/admin-datetime";
 import type { IdentityMode } from "@schellingboard/domain/event";
 import { isEventIconName } from "@schellingboard/domain/event-icons";
-import { SLOT_INCREMENT_OPTIONS } from "@schellingboard/domain/slots";
+import {
+  BREAK_PLACEMENTS,
+  breakEdges,
+  type BreakPlacement,
+  hasSlotBreak,
+  SLOT_INCREMENT_OPTIONS,
+  type SlotBreak,
+} from "@schellingboard/domain/slots";
 import { useMemo, useState } from "react";
 
 import type { AdminEventCalls } from "../../commands/admin-events";
@@ -73,6 +80,7 @@ const detailsOf = (event: AdminEvent) => ({
   timezone: event.timezone,
   maxSessionDuration: String(event.maxSessionDuration),
   breakMinutes: String(event.breakMinutes),
+  breakPlacement: event.breakPlacement,
   slotIncrementMinutes: String(event.slotIncrementMinutes),
   rsvpCapacityHardLimit: event.rsvpCapacityHardLimit,
   identityMode: event.identityMode,
@@ -82,12 +90,46 @@ const detailsOf = (event: AdminEvent) => ({
 
 type Details = ReturnType<typeof detailsOf>;
 
+const sameEdges = (a: SlotBreak, b: SlotBreak) => {
+  const [x, y] = [breakEdges(a), breakEdges(b)];
+  return x.head === y.head && x.tail === y.tail;
+};
+
+function sessionsKeepingBreak(
+  event: AdminEvent,
+  days: AdminEventDay[],
+  sessions: ScheduledSession[],
+  next: SlotBreak
+): number {
+  if (!Number.isInteger(next.breakMinutes) || sameEdges(event, next)) return 0;
+  return sessions.filter((s) => {
+    if (s.blocker) return false;
+    const start = new Date(s.startTime);
+    const day = days.find(
+      (d) => new Date(d.start) <= start && start < new Date(d.end)
+    );
+    return (
+      !!day &&
+      hasSlotBreak(
+        { start, end: new Date(s.endTime) },
+        new Date(day.start),
+        event.slotIncrementMinutes,
+        event
+      )
+    );
+  }).length;
+}
+
 function DetailsForm({
   event,
+  days,
+  sessions,
   calls,
   onChanged,
 }: {
   event: AdminEvent;
+  days: AdminEventDay[];
+  sessions: ScheduledSession[];
   calls: AdminEventCalls;
   onChanged: () => void;
 }) {
@@ -117,6 +159,7 @@ function DetailsForm({
       "timezone",
       "maxSessionDuration",
       "breakMinutes",
+      "breakPlacement",
       "slotIncrementMinutes",
       "icon",
       "identityMode",
@@ -131,6 +174,10 @@ function DetailsForm({
       setForm((prev) => ({ ...prev, [key]: value }));
     };
   const { fields } = section;
+  const keepingBreak = sessionsKeepingBreak(event, days, sessions, {
+    breakMinutes: Number(form.breakMinutes),
+    breakPlacement: form.breakPlacement,
+  });
 
   return (
     <form
@@ -202,7 +249,7 @@ function DetailsForm({
           error={fields.maxSessionDuration}
         />
         <TextField
-          label={t`Break before each session (min)`}
+          label={t`Break between sessions (min)`}
           name="breakMinutes"
           type="number"
           min={0}
@@ -211,6 +258,21 @@ function DetailsForm({
           value={form.breakMinutes}
           onChange={setField("breakMinutes")}
           error={fields.breakMinutes}
+        />
+        <SelectField
+          label={t`Break placement`}
+          name="breakPlacement"
+          value={form.breakPlacement}
+          onChange={(v) => setField("breakPlacement")(v as BreakPlacement)}
+          options={BREAK_PLACEMENTS.map((value) => ({
+            value,
+            label:
+              value === "after"
+                ? t`After each session`
+                : t`Before each session`,
+          }))}
+          hint={t`Before: sessions start once the break is over. After: they start on time and end early.`}
+          error={fields.breakPlacement}
         />
         <SelectField
           label={t`Schedule increment (min)`}
@@ -224,6 +286,15 @@ function DetailsForm({
           error={fields.slotIncrementMinutes}
         />
       </div>
+      {keepingBreak > 0 && (
+        <p role="status" className="text-sm text-warning-fg">
+          {plural(keepingBreak, {
+            one: "# session keeps its times with the current break. Only sessions booked from now on use the new break.",
+            other:
+              "# sessions keep their times with the current break. Only sessions booked from now on use the new break.",
+          })}
+        </p>
+      )}
       <SelectField
         label={t`Identity`}
         name="identityMode"
@@ -440,7 +511,13 @@ export function EventConfigTab({
   return (
     <div className="space-y-6">
       <div className="max-w-3xl space-y-8">
-        <DetailsForm event={event} calls={calls} onChanged={onChanged} />
+        <DetailsForm
+          event={event}
+          days={days}
+          sessions={sessions}
+          calls={calls}
+          onChanged={onChanged}
+        />
         <DangerZone event={event} calls={calls} onDeleted={onDeleted} />
       </div>
       <hr className="border-line-subtle" />

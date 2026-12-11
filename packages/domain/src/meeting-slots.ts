@@ -10,6 +10,7 @@
 
 import { DateTime } from "luxon";
 
+import { bookedPart, type SlotBreak } from "./slots";
 import { TIME_FORMAT } from "./time";
 
 export type MeetingSlot = { start: Date; end: Date };
@@ -39,24 +40,16 @@ export function meetingSlotsForDay(
   return slots;
 }
 
-/**
- * When a slot is shown to start: after the break at its head, where a session
- * booked into the same slot starts, so the two line up on the schedule.
- * Booking, clashes and expiry keep using the slot itself.
- */
-export function shownSlotStart(slotStart: Date, breakMinutes: number): Date {
-  return new Date(slotStart.getTime() + breakMinutes * MS_PER_MINUTE);
-}
-
 export function slotTimeLabel(
   slot: MeetingSlot,
-  breakMinutes: number,
+  slotBreak: SlotBreak,
   timezone: string,
   format = TIME_FORMAT
 ): string {
   const clock = (date: Date) =>
     DateTime.fromJSDate(date).setZone(timezone).toFormat(format);
-  return `${clock(shownSlotStart(slot.start, breakMinutes))} – ${clock(slot.end)}`;
+  const shown = bookedPart(slot, slotBreak);
+  return `${clock(shown.start)} – ${clock(shown.end)}`;
 }
 
 /**

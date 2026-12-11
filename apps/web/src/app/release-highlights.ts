@@ -5,6 +5,7 @@ import { msg } from "@lingui/core/macro";
 export const releaseHighlights: Record<string, MessageDescriptor[]> = {
   Unreleased: [
     msg`**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings.`,
+    msg`**Breaks before or after sessions**: organizers choose whether sessions start once the break is over or start on time and end early.`,
   ],
   "5.4.0": [
     msg`**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily.`,

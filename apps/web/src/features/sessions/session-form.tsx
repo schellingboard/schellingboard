@@ -12,6 +12,8 @@ import {
 } from "@schellingboard/domain/session-booking";
 import { overlappingMoment } from "@schellingboard/domain/shared-moment";
 import {
+  bookedPart,
+  breakEdges,
   durationMinusBreak,
   gridEndingDurations,
   snapDurationToSlots,
@@ -144,12 +146,12 @@ function Fields({
   const editing = !!session;
 
   const days = useMemo(() => snapshot.days.map(dayFrom), [snapshot.days]);
-  const breakMs = breakMinutes * 60 * 1000;
+  const { head, tail } = breakEdges(event);
   const ownStart = session?.startTime ? new Date(session.startTime) : undefined;
   const ownEnd = session?.endTime ? new Date(session.endTime) : undefined;
-  // The form works in slots, and a session starts once its slot's break is
-  // over, so a breakless session sits in a slot off the grid.
-  const ownSlot = ownStart ? ownStart.getTime() - breakMs : undefined;
+  // The form works in slots, which hold the break, so a breakless session
+  // sits in a slot off the grid.
+  const ownSlot = ownStart ? ownStart.getTime() - head : undefined;
   const lockedStart =
     ownSlot !== undefined && sessionHasStarted({ startTime: ownStart }, now)
       ? ownSlot
@@ -180,7 +182,7 @@ function Fields({
   const initSlot = paramDateTime?.getTime() ?? ownSlot;
   const sessionDuration =
     ownSlot !== undefined && ownEnd
-      ? Math.round((ownEnd.getTime() - ownSlot) / 1000 / 60)
+      ? Math.round((ownEnd.getTime() + tail - ownSlot) / 1000 / 60)
       : null;
 
   const [proposal, setProposal] = useState(initialProposal);
@@ -351,26 +353,25 @@ function Fields({
     chosenStart === undefined
       ? null
       : buildSessionInterval(new Date(chosenStart), effectiveDuration);
-  const runsFrom = interval && new Date(interval.start.getTime() + breakMs);
-  const moment =
-    runsFrom && interval
-      ? overlappingMoment(
-          snapshot.moments.map((m) => ({
-            ...m,
-            start: new Date(m.start),
-            end: new Date(m.end),
-          })),
-          runsFrom,
-          interval.end
-        )
-      : undefined;
+  const runs = interval && bookedPart(interval, event);
+  const moment = runs
+    ? overlappingMoment(
+        snapshot.moments.map((m) => ({
+          ...m,
+          start: new Date(m.start),
+          end: new Date(m.end),
+        })),
+        runs.start,
+        runs.end
+      )
+    : undefined;
   const { clashes, checking: checkingClashes } = useHostClashes(
     actions.hostClashes,
     {
       eventId: event.id,
       guestIds: hostIds,
-      start: runsFrom?.getTime(),
-      end: interval?.end.getTime(),
+      start: runs?.start.getTime(),
+      end: runs?.end.getTime(),
       excludeSessionId: session?.id,
     }
   );
@@ -449,8 +450,8 @@ function Fields({
   const moves =
     !!session &&
     !!interval &&
-    (runsFrom!.getTime() !== ownStart?.getTime() ||
-      interval.end.getTime() !== ownEnd?.getTime() ||
+    (runs!.start.getTime() !== ownStart?.getTime() ||
+      runs!.end.getTime() !== ownEnd?.getTime() ||
       !sameRooms);
 
   const saveNow = async () => {
@@ -489,11 +490,11 @@ function Fields({
 
   const roomName = room?.name ?? "";
   const roomCapacity = room?.capacity ?? 0;
-  const start = runsFrom
-    ? (formatSlotLabel(runsFrom, day.start, timezone, timeFormat) ?? "")
+  const start = runs
+    ? (formatSlotLabel(runs.start, day.start, timezone, timeFormat) ?? "")
     : "";
-  const end = interval
-    ? (formatSlotLabel(interval.end, day.start, timezone, timeFormat) ?? "")
+  const end = runs
+    ? (formatSlotLabel(runs.end, day.start, timezone, timeFormat) ?? "")
     : "";
   const momentTitle = moment?.title ?? "";
   const momentStart = moment
@@ -676,7 +677,7 @@ function Fields({
             </p>
             <p className="text-fg-muted">
               {formatSlotLabel(
-                new Date(lockedStart + breakMs),
+                new Date(lockedStart + head),
                 day.start,
                 timezone,
                 timeFormat
@@ -727,7 +728,7 @@ function Fields({
           </div>
           <FieldError message={fields.durationMinutes} />
         </fieldset>
-        {runsFrom && interval && (
+        {runs && (
           <p className="text-sm text-fg-muted">
             {t`Your session runs ${start} – ${end}.`}
           </p>

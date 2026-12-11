@@ -1,10 +1,9 @@
 import type { Comment, CommentRef } from "@schellingboard/domain/comment";
 import type { EmailSettings } from "@schellingboard/domain/guest";
 import type { Meeting } from "@schellingboard/domain/meeting";
-import { shownSlotStart } from "@schellingboard/domain/meeting-slots";
 import type { NoticeMessage } from "@schellingboard/domain/notification";
 import type { Session } from "@schellingboard/domain/session";
-import { DateTime } from "luxon";
+import { bookedPart } from "@schellingboard/domain/slots";
 
 import { getRepositories } from "@/db/container";
 import type { CommentSubject } from "@/emails/comment";
@@ -807,12 +806,12 @@ async function meetingContext(
 ): Promise<{ when: EmailTime; path: string } | undefined> {
   const event = await getRepositories().events.findById(meeting.eventId);
   if (!event) return undefined;
-  const start = DateTime.fromJSDate(
-    shownSlotStart(meeting.slotStart, event.breakMinutes)
-  ).setZone(event.timezone);
-  const end = DateTime.fromJSDate(meeting.slotEnd).setZone(event.timezone);
+  const shown = bookedPart(
+    { start: meeting.slotStart, end: meeting.slotEnd },
+    event
+  );
   return {
-    when: emailTime(start.toJSDate(), end.toJSDate(), event.timezone),
+    when: emailTime(shown.start, shown.end, event.timezone),
     path: `/${event.slug}/meetings/${meeting.id}`,
   };
 }

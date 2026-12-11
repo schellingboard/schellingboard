@@ -1,6 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { utcToZonedInput } from "@schellingboard/domain/admin-datetime";
+import type { SlotBreak } from "@schellingboard/domain/slots";
 import { DateTime } from "luxon";
 import { type FormEvent, useState } from "react";
 
@@ -36,7 +37,7 @@ import {
   sessionBody,
   type SessionFormValues,
   sessionFormValues,
-  startInstant,
+  sessionInstants,
 } from "./admin-session-model";
 import { ConfirmByTyping } from "./confirm-by-typing";
 import { RoomCheckboxes } from "./room-checkboxes";
@@ -48,12 +49,17 @@ export type EventLocation = { id: string; name: string; capacity: number };
 const joinNames = (items: { name: string }[]) =>
   items.length > 0 ? items.map((i) => i.name).join(", ") : "—";
 
+const breakLabel = ({ breakMinutes, breakPlacement }: SlotBreak) =>
+  breakPlacement === "after"
+    ? t`Break after (${breakMinutes} min)`
+    : t`Break before (${breakMinutes} min)`;
+
 export function SessionForm({
   initial,
   label,
   timezone,
   days,
-  breakMinutes,
+  slotBreak,
   durationMinutes,
   hosts,
   locations,
@@ -67,8 +73,8 @@ export function SessionForm({
   label: string;
   timezone: string;
   days: DayOption[];
-  /** Offers to start a new session after the event's break. */
-  breakMinutes?: number;
+  /** Offers to leave the event's break out of a new session. */
+  slotBreak?: SlotBreak;
   /** The end follows the start by this long until it is typed. */
   durationMinutes?: number | null;
   hosts: Person[];
@@ -84,7 +90,7 @@ export function SessionForm({
 }) {
   const { ref, jump } = useJumpWithin<HTMLFormElement>();
   const [form, setForm] = useState(initial);
-  const [breakBefore, setBreakBefore] = useState(true);
+  const [withBreak, setWithBreak] = useState(true);
   const [checking, setChecking] = useState(false);
   const [endTyped, setEndTyped] = useState(false);
   const setField = <K extends keyof SessionFormValues>(
@@ -96,11 +102,10 @@ export function SessionForm({
   const capacity =
     form.capacity ?? String(rooms.length === 1 ? rooms[0].capacity : 0);
   const day = days.find((d) => d.key === form.dayKey);
-  const shift =
-    breakMinutes && breakBefore && !form.blocker && day ? breakMinutes : 0;
-  const start = startInstant(form, days, timezone, shift);
+  const offersBreak = !!slotBreak?.breakMinutes && !form.blocker;
+  const appliedBreak = offersBreak && withBreak && day ? slotBreak : undefined;
   // A proposal's duration includes the break, as when attendees book it.
-  const slotStart = startInstant(form, days, timezone);
+  const slotStart = sessionInstants(form, days, timezone).start;
   const endTime =
     !endTyped && durationMinutes && slotStart
       ? DateTime.fromISO(slotStart)
@@ -112,11 +117,20 @@ export function SessionForm({
     { ...form, capacity, endTime },
     days,
     timezone,
-    shift
+    appliedBreak
   );
-  const startTime = start
-    ? DateTime.fromISO(start).setZone(timezone).toFormat("HH:mm")
-    : "";
+  const runs = sessionInstants(
+    { ...form, endTime },
+    days,
+    timezone,
+    appliedBreak
+  );
+  const clock = (instant: string | null) =>
+    instant
+      ? DateTime.fromISO(instant).setZone(timezone).toFormat("HH:mm")
+      : "";
+  const startTime = clock(runs.start);
+  const endsAt = clock(runs.end);
 
   const mutation = useFormMutation({
     call: (key) => call(parsed.body as AdminSessionBody, key),
@@ -215,18 +229,24 @@ export function SessionForm({
           error={errors.endTime}
         />
       </div>
-      {!!breakMinutes && !form.blocker && (
+      {offersBreak && slotBreak && (
         <div className="space-y-1">
           <CheckboxField
-            label={t`Break before (${breakMinutes} min)`}
-            checked={breakBefore}
-            onChange={setBreakBefore}
+            label={breakLabel(slotBreak)}
+            checked={withBreak}
+            onChange={setWithBreak}
           />
-          {start && (
-            <p className="text-sm text-fg-subtle">
-              <Trans>Starts at {startTime}</Trans>
-            </p>
-          )}
+          {slotBreak.breakPlacement === "after"
+            ? runs.end && (
+                <p className="text-sm text-fg-subtle">
+                  <Trans>Ends at {endsAt}</Trans>
+                </p>
+              )
+            : runs.start && (
+                <p className="text-sm text-fg-subtle">
+                  <Trans>Starts at {startTime}</Trans>
+                </p>
+              )}
         </div>
       )}
       <TextField
@@ -600,10 +620,10 @@ function SessionItem({
 
 function AddSession({
   ctx,
-  breakMinutes,
+  slotBreak,
 }: {
   ctx: Context;
-  breakMinutes: number;
+  slotBreak: SlotBreak;
 }) {
   const [open, setOpen] = useState(false);
   if (!open)
@@ -622,7 +642,7 @@ function AddSession({
         label={t`New session`}
         timezone={ctx.timezone}
         days={ctx.days}
-        breakMinutes={breakMinutes}
+        slotBreak={slotBreak}
         hosts={ctx.guests}
         locations={ctx.locations}
         submitLabel={t`Create`}
@@ -639,13 +659,13 @@ function AddSession({
 
 export function EventSessionsManager({
   sessions,
-  breakMinutes,
+  slotBreak,
   params,
   onParams,
   ...ctx
 }: Context & {
   sessions: AdminSession[];
-  breakMinutes: number;
+  slotBreak: SlotBreak;
   params: URLSearchParams;
   onParams: OnParams;
 }) {
@@ -665,7 +685,7 @@ export function EventSessionsManager({
       <p className="text-sm text-fg-subtle">
         <Trans>All times are in the event timezone ({timezone}).</Trans>
       </p>
-      <AddSession ctx={ctx} breakMinutes={breakMinutes} />
+      <AddSession ctx={ctx} slotBreak={slotBreak} />
       <DataTable
         rows={visible}
         rowKey={(s) => s.id}

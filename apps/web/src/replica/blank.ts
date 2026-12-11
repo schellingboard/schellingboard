@@ -18,6 +18,7 @@ export function blankSnapshot(now: string): Snapshot {
       timezone: "UTC",
       maxSessionDuration: 0,
       breakMinutes: 0,
+      breakPlacement: "before",
       slotIncrementMinutes: 0,
       rsvpCapacityHardLimit: false,
       icon: null,
