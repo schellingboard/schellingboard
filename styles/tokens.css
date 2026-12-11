@@ -79,6 +79,8 @@
   --warning: #f59e0b;
   --warning-fg: #b45309;
   --warning-tint: #fffbeb;
+  /* Opacity of a shared moment's stripes over the schedule grid. */
+  --moment-stripe-alpha: 22%;
 
   --success-fg: #15803d;
 
@@ -163,6 +165,7 @@
 
     --warning-fg: #fbbf24;
     --warning-tint: #3a2a08;
+    --moment-stripe-alpha: 10%;
 
     --success-fg: #4ade80;
 

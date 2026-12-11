@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   without a password. Ask an admin for a password link to recover one.
 - **Verified events ask you to log in instead of listing names**: the header shows Log in, and a
   first action such as Add Proposal opens the login page, then returns you to the same page.
+- **Calmer shared moments in dark mode**: their stripes on the schedule grid are fainter, so they no
+  longer draw the eye away from the sessions.
 
 ### Security
 
