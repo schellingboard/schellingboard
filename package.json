@@ -28,7 +28,7 @@
     "drizzle-orm": "^0.45.4",
     "fflate": "0.8.4",
     "fuse.js": "^7.5.0",
-    "hono": "^4.13.23",
+    "hono": "^5.0.0",
     "js-cookie": "^3.0.8",
     "lodash": "^4.18.1",
     "luxon": "^3.7.2",
@@ -80,7 +80,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5"
   }
 }
