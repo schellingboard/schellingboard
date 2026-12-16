@@ -1,0 +1,118 @@
+{
+  "locale": "en",
+  "voices": {
+    "gemini": "Charon",
+    "google": "en-US-Chirp3-HD-Charon",
+    "elevenlabs": "21m00Tcm4TlvDq8ikWAM"
+  },
+  "lines": [
+    {
+      "id": "hook-1",
+      "text": "Two friends want to meet in a big city tomorrow. They forgot to say where, or when. And both phones are dead."
+    },
+    {
+      "id": "hook-2",
+      "text": "So each of them guesses: noon, under the big clock at the station. And somehow… it works!"
+    },
+    {
+      "id": "hook-3",
+      "text": "That's called a Schelling point: the spot people pick without talking to each other. Charming! But not how you want to run an event."
+    },
+    {
+      "id": "problem-1",
+      "text": "Picture an unconference. Everyone brings ideas, the wall fills up with sticky notes… and then two great talks clash, one room overflows, and the next one sits empty."
+    },
+    {
+      "id": "intro-1",
+      "text": "Meet SchellingBoard. Instead of hoping everyone guesses right, it helps your attendees agree, in three phases."
+    },
+    {
+      "id": "intro-2",
+      "text": "Use all three, or skip proposals and voting and go straight to the schedule. You choose."
+    },
+    {
+      "id": "propose-1",
+      "text": "Phase one: proposals. Anyone can suggest a session. A title, a few lines, done. Stuck? The “Need ideas?” button has prompts to get you going."
+    },
+    {
+      "id": "propose-2",
+      "text": "You don't even have to host it yourself. Leave the host empty, and someone who knows the topic can step up. Or ask for a co-host."
+    },
+    {
+      "id": "propose-3",
+      "text": "Every proposal has its own comments, to ask questions or merge two similar ideas."
+    },
+    {
+      "id": "vote-1",
+      "text": "Phase two: voting. Quick Voting shows one proposal at a time. Pick Interested, Maybe or Skip, and the next one appears."
+    },
+    {
+      "id": "vote-2",
+      "text": "The counts stay hidden until voting closes, so early votes can't sway later ones. And nobody ever sees who voted for what."
+    },
+    {
+      "id": "schedule-1",
+      "text": "Phase three: scheduling. Proposals become real sessions on a shared grid: rooms across, time down. Hosts get a rough estimate of how many people will come, so a crowd-pleaser can pick a bigger room."
+    },
+    {
+      "id": "schedule-2",
+      "text": "Attendees RSVP, and the schedule updates live, for everyone."
+    },
+    {
+      "id": "schedule-3",
+      "text": "“My schedule” shows just your sessions, a little warning flags anything that clashes, and shared moments, like lunch, stretch across every room."
+    },
+    {
+      "id": "meet-1",
+      "text": "Want to chat with someone in person? Mark when you're free, and book a 1-on-1 right from the grid.",
+      "say": "Want to chat with someone in person? Mark when you're free, and book a one-on-one right from the grid."
+    },
+    {
+      "id": "venue-1",
+      "text": "At the venue, it all works on your phone, and the schedule stays readable even when the Wi-Fi gives up. Kiosk mode turns any big screen into a live board, with a red line marking right now."
+    },
+    {
+      "id": "org-1",
+      "text": "Organizers get one tidy admin area for phases, rooms, guests and statistics. And one install can host many events."
+    },
+    {
+      "id": "outro-more",
+      "text": "That's just the highlights. There's much more in the docs."
+    },
+    {
+      "id": "outro-1",
+      "text": "SchellingBoard is free and open source. Host it yourself in minutes, or try the demo at demo.schellingboard.org.",
+      "say": "SchellingBoard is free and open source. Host it yourself in minutes, or try the demo at demo dot schellingboard dot org."
+    },
+    {
+      "id": "outro-2",
+      "text": "Less guessing, more great sessions. See you on the board!"
+    }
+  ],
+  "youtube": {
+    "description": [
+      "SchellingBoard is free, open-source software for unconferences: attendees propose sessions, vote on them and build the schedule together.",
+      "Try the demo: https://demo.schellingboard.org",
+      "",
+      "Website: https://schellingboard.org",
+      "Docs: https://docs.schellingboard.org",
+      "Self-hosting: https://docs.schellingboard.org/self-hosting/deployment/",
+      "Source code: https://github.com/schellingboard/schellingboard",
+      "",
+      "Chapters:",
+      "{chapters}",
+      "",
+      "Music:",
+      "{music}"
+    ],
+    "chapters": {
+      "hook": "What's a Schelling point?",
+      "intro": "Meet SchellingBoard",
+      "propose": "Phase 1: Proposals",
+      "vote": "Phase 2: Voting",
+      "schedule": "Phase 3: Scheduling",
+      "meet": "1-on-1s and the venue",
+      "org": "For organizers"
+    }
+  }
+}

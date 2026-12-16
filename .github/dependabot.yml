@@ -23,6 +23,25 @@ updates:
         patterns:
           - "*"
 
+  # The explainer video (video/), a package of its own outside the workspaces.
+  - package-ecosystem: "bun"
+    directory: "/video"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 5
+    assignees:
+      - "omarkohl"
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+      include: "scope"
+    cooldown:
+      default-days: 7
+    groups:
+      all-dependencies:
+        patterns:
+          - "*"
+
   # Enable version updates for the mailpit image in docker-compose.dev.yml.
   # Workflow `services:` images are out of Dependabot's reach
   # (dependabot-core#5819), which is why CI starts mailpit from the compose file.

@@ -49,6 +49,8 @@ export default tseslint.config(
       ".flake-hunt/**",
       ".e2e-docker/**",
       ".claude/worktrees/**",
+      // Its own package with its own dependencies; `tsc -p video` checks it.
+      "video/**",
     ],
   },
   ...tseslint.configs.recommendedTypeChecked,

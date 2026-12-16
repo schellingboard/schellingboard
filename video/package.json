@@ -1,0 +1,25 @@
+{
+  "name": "schellingboard-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "luxon": "3.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/luxon": "3.7.6",
+    "@types/node": "^26",
+    "@types/react": "^19",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

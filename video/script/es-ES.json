@@ -1,0 +1,118 @@
+{
+  "locale": "es-ES",
+  "voices": {
+    "gemini": "Charon",
+    "google": "es-ES-Chirp3-HD-Aoede",
+    "elevenlabs": "21m00Tcm4TlvDq8ikWAM"
+  },
+  "lines": [
+    {
+      "id": "hook-1",
+      "text": "Dos amigos quieren quedar mañana en una gran ciudad. Se les olvidó decir dónde y cuándo. Y los dos móviles están sin batería."
+    },
+    {
+      "id": "hook-2",
+      "text": "Así que cada uno intenta adivinar: a mediodía, bajo el gran reloj de la estación. Y, no se sabe cómo… ¡funciona!"
+    },
+    {
+      "id": "hook-3",
+      "text": "A eso se le llama punto de Schelling: el lugar que la gente elige sin hablarlo. ¡Encantador! Pero no es forma de organizar un evento."
+    },
+    {
+      "id": "problem-1",
+      "text": "Imagina una unconference. Todo el mundo trae ideas, la pared se llena de pósits… y entonces dos charlas geniales coinciden, una sala se desborda y la de al lado se queda vacía."
+    },
+    {
+      "id": "intro-1",
+      "text": "Te presentamos SchellingBoard. En lugar de esperar que todos adivinen, ayuda a tus asistentes a ponerse de acuerdo, en tres fases."
+    },
+    {
+      "id": "intro-2",
+      "text": "Usa las tres, o sáltate las propuestas y la votación y ve directo al programa. Tú decides."
+    },
+    {
+      "id": "propose-1",
+      "text": "Fase uno: propuestas. Cualquiera puede proponer una sesión. Un título, unas líneas, y listo. ¿Te has atascado? El botón «¿Necesitas ideas?» te da sugerencias para arrancar."
+    },
+    {
+      "id": "propose-2",
+      "text": "Ni siquiera tienes que impartirla tú. Deja vacío el anfitrión y alguien que domine el tema puede ofrecerse. O busca un coanfitrión."
+    },
+    {
+      "id": "propose-3",
+      "text": "Cada propuesta tiene sus propios comentarios, para hacer preguntas o juntar dos ideas parecidas."
+    },
+    {
+      "id": "vote-1",
+      "text": "Fase dos: votación. La Votación rápida muestra una propuesta cada vez. Elige Me interesa, Quizás u Omitir, y aparece la siguiente."
+    },
+    {
+      "id": "vote-2",
+      "text": "Los recuentos se mantienen ocultos hasta que cierra la votación, así los primeros votos no influyen en los siguientes. Y nadie ve nunca quién votó qué."
+    },
+    {
+      "id": "schedule-1",
+      "text": "Fase tres: el programa. Las propuestas se convierten en sesiones reales en una cuadrícula compartida: salas en columnas, el tiempo hacia abajo. Los anfitriones ven una estimación aproximada de cuánta gente vendrá, así una sesión popular puede elegir una sala más grande."
+    },
+    {
+      "id": "schedule-2",
+      "text": "Los asistentes confirman su asistencia y el programa se actualiza en directo, para todos."
+    },
+    {
+      "id": "schedule-3",
+      "text": "«Mi programa» muestra solo tus sesiones, un pequeño aviso señala los solapamientos, y los momentos compartidos, como la comida, se extienden por todas las salas."
+    },
+    {
+      "id": "meet-1",
+      "text": "¿Quieres hablar con alguien en persona? Marca cuándo estás libre y reserva un 1 a 1 directamente desde la cuadrícula.",
+      "say": "¿Quieres hablar con alguien en persona? Marca cuándo estás libre y reserva un uno a uno directamente desde la cuadrícula."
+    },
+    {
+      "id": "venue-1",
+      "text": "En el evento, todo funciona en el móvil, y el programa se puede consultar aunque falle el wifi. El modo quiosco convierte cualquier pantalla grande en un tablero en directo, con una línea roja que marca el ahora."
+    },
+    {
+      "id": "org-1",
+      "text": "Los organizadores tienen un panel de administración ordenado para fases, salas, invitados y estadísticas. Y una sola instalación puede albergar muchos eventos."
+    },
+    {
+      "id": "outro-more",
+      "text": "Y esto es solo lo más destacado. En la documentación hay mucho más."
+    },
+    {
+      "id": "outro-1",
+      "text": "SchellingBoard es gratuito y de código abierto. Instálalo tú mismo en minutos o prueba la demo en demo.schellingboard.org.",
+      "say": "SchellingBoard es gratuito y de código abierto. Instálalo tú mismo en minutos o prueba la demo en demo punto schellingboard punto org."
+    },
+    {
+      "id": "outro-2",
+      "text": "Menos adivinar, más sesiones geniales. ¡Nos vemos en el tablero!"
+    }
+  ],
+  "youtube": {
+    "description": [
+      "SchellingBoard es software gratuito y de código abierto para unconferences: los asistentes proponen sesiones, las votan y crean el programa juntos.",
+      "Prueba la demo: https://demo.schellingboard.org",
+      "",
+      "Web: https://schellingboard.org",
+      "Documentación: https://docs.schellingboard.org",
+      "Instálalo tú mismo: https://docs.schellingboard.org/self-hosting/deployment/",
+      "Código fuente: https://github.com/schellingboard/schellingboard",
+      "",
+      "Capítulos:",
+      "{chapters}",
+      "",
+      "Música:",
+      "{music}"
+    ],
+    "chapters": {
+      "hook": "¿Qué es un punto de Schelling?",
+      "intro": "Te presentamos SchellingBoard",
+      "propose": "Fase 1: Propuestas",
+      "vote": "Fase 2: Votación",
+      "schedule": "Fase 3: Programa",
+      "meet": "Reuniones 1 a 1 y en el evento",
+      "org": "Para organizadores"
+    }
+  }
+}

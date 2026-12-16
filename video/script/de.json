@@ -1,0 +1,118 @@
+{
+  "locale": "de",
+  "voices": {
+    "gemini": "Aoede",
+    "google": "de-DE-Chirp3-HD-Aoede",
+    "elevenlabs": "21m00Tcm4TlvDq8ikWAM"
+  },
+  "lines": [
+    {
+      "id": "hook-1",
+      "text": "Zwei Freunde wollen sich morgen in einer großen Stadt treffen. Sie haben vergessen, wo und wann. Und beide Handys sind leer."
+    },
+    {
+      "id": "hook-2",
+      "text": "Also rät jeder: zwölf Uhr mittags, unter der großen Uhr am Bahnhof. Und irgendwie … klappt es!"
+    },
+    {
+      "id": "hook-3",
+      "text": "Das nennt man einen Schelling-Punkt: den Ort, den Menschen wählen, ohne sich abzusprechen. Charmant! Aber so willst du keine Veranstaltung organisieren."
+    },
+    {
+      "id": "problem-1",
+      "text": "Stell dir eine Unconference vor. Alle bringen Ideen mit, die Wand füllt sich mit Klebezetteln … und dann laufen zwei tolle Vorträge gleichzeitig, ein Raum platzt aus allen Nähten, und der nächste bleibt leer."
+    },
+    {
+      "id": "intro-1",
+      "text": "Das ist SchellingBoard. Statt zu hoffen, dass alle richtig raten, hilft es deinen Teilnehmenden, sich zu einigen – in drei Phasen."
+    },
+    {
+      "id": "intro-2",
+      "text": "Nutze alle drei, oder überspring Vorschläge und Abstimmung und geh direkt zum Programm. Du entscheidest."
+    },
+    {
+      "id": "propose-1",
+      "text": "Phase eins: Vorschläge. Alle können eine Session vorschlagen. Ein Titel, ein paar Zeilen, fertig. Keine Idee? Der Knopf „Brauchst du Ideen?“ gibt dir Anregungen für den Anfang."
+    },
+    {
+      "id": "propose-2",
+      "text": "Du musst sie nicht mal selbst leiten. Lass den Host leer, und jemand, der sich mit dem Thema auskennt, kann einspringen. Oder such dir einen Co-Host."
+    },
+    {
+      "id": "propose-3",
+      "text": "Jeder Vorschlag hat eigene Kommentare, um Fragen zu stellen oder zwei ähnliche Ideen zusammenzulegen."
+    },
+    {
+      "id": "vote-1",
+      "text": "Phase zwei: Abstimmung. Quick Voting zeigt einen Vorschlag nach dem anderen. Wähl Interessiert, Vielleicht oder Überspringen, und schon kommt der nächste."
+    },
+    {
+      "id": "vote-2",
+      "text": "Die Zahlen bleiben verborgen, bis die Abstimmung endet, damit frühe Stimmen spätere nicht beeinflussen. Und niemand sieht je, wer wofür gestimmt hat."
+    },
+    {
+      "id": "schedule-1",
+      "text": "Phase drei: das Programm. Aus Vorschlägen werden echte Sessions in einem gemeinsamen Raster: Räume nebeneinander, die Zeit nach unten. Hosts sehen eine grobe Schätzung, wie viele kommen – so bekommt ein Publikumsliebling einen größeren Raum."
+    },
+    {
+      "id": "schedule-2",
+      "text": "Teilnehmende sagen zu, und das Programm aktualisiert sich live, für alle."
+    },
+    {
+      "id": "schedule-3",
+      "text": "„Mein Programm“ zeigt nur deine Sessions, ein kleines Warnzeichen markiert Überschneidungen, und gemeinsame Momente wie das Mittagessen ziehen sich über alle Räume."
+    },
+    {
+      "id": "meet-1",
+      "text": "Du willst jemanden persönlich sprechen? Markier, wann du Zeit hast, und buch ein 1:1-Gespräch direkt im Raster.",
+      "say": "Du willst jemanden persönlich sprechen? Markier, wann du Zeit hast, und buch ein Eins-zu-eins-Gespräch direkt im Raster."
+    },
+    {
+      "id": "venue-1",
+      "text": "Vor Ort läuft alles auf dem Handy, und das Programm bleibt lesbar, selbst wenn das WLAN aufgibt. Der Kiosk-Modus macht jeden großen Bildschirm zur Live-Tafel, mit einer roten Linie für genau jetzt."
+    },
+    {
+      "id": "org-1",
+      "text": "Fürs Orga-Team gibt es einen aufgeräumten Admin-Bereich für Phasen, Räume, Gäste und Statistiken. Und eine Installation kann viele Veranstaltungen hosten."
+    },
+    {
+      "id": "outro-more",
+      "text": "Und das waren nur die Highlights. In der Doku findest du noch viel mehr."
+    },
+    {
+      "id": "outro-1",
+      "text": "SchellingBoard ist kostenlos und Open Source. Hoste es in wenigen Minuten selbst, oder probier die Demo aus: demo.schellingboard.org.",
+      "say": "SchellingBoard ist kostenlos und Open Source. Hoste es in wenigen Minuten selbst, oder probier die Demo aus: demo punkt schellingboard punkt org."
+    },
+    {
+      "id": "outro-2",
+      "text": "Weniger raten, mehr tolle Sessions. Wir sehen uns am Board!"
+    }
+  ],
+  "youtube": {
+    "description": [
+      "SchellingBoard ist kostenlose Open-Source-Software für Unconferences: Teilnehmende schlagen Sessions vor, stimmen darüber ab und stellen gemeinsam das Programm auf.",
+      "Probier die Demo aus: https://demo.schellingboard.org",
+      "",
+      "Website: https://schellingboard.org",
+      "Doku: https://docs.schellingboard.org",
+      "Selbst hosten: https://docs.schellingboard.org/self-hosting/deployment/",
+      "Quellcode: https://github.com/schellingboard/schellingboard",
+      "",
+      "Kapitel:",
+      "{chapters}",
+      "",
+      "Musik:",
+      "{music}"
+    ],
+    "chapters": {
+      "hook": "Was ist ein Schelling-Punkt?",
+      "intro": "Das ist SchellingBoard",
+      "propose": "Phase 1: Vorschläge",
+      "vote": "Phase 2: Abstimmung",
+      "schedule": "Phase 3: Programm",
+      "meet": "1:1-Gespräche und vor Ort",
+      "org": "Für das Orga-Team"
+    }
+  }
+}
