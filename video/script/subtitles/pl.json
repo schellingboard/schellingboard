@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "hook-1": "Dwoje przyjaciół chce się jutro spotkać w dużym mieście. Zapomnieli ustalić, gdzie i kiedy. A oba telefony są rozładowane.",
+    "hook-2": "Więc każde z nich zgaduje: w południe, pod dużym zegarem na dworcu. I jakimś cudem… to działa!",
+    "hook-3": "To się nazywa punkt Schellinga: miejsce, które ludzie wybierają bez porozumiewania się. Urocze! Ale nie tak chcesz prowadzić wydarzenie.",
+    "problem-1": "Wyobraź sobie unkonferencję. Każdy przynosi pomysły, ściana zapełnia się karteczkami… a potem dwa świetne wystąpienia odbywają się w tym samym czasie, jedna sala pęka w szwach, a kolejna stoi pusta.",
+    "intro-1": "Poznaj SchellingBoard. Zamiast liczyć, że wszyscy dobrze zgadną, pomaga uczestnikom dojść do porozumienia, w trzech fazach.",
+    "intro-2": "Użyj wszystkich trzech albo pomiń propozycje i głosowanie i przejdź od razu do harmonogramu. Ty decydujesz.",
+    "propose-1": "Faza pierwsza: propozycje. Każdy może zaproponować sesję. Tytuł, kilka linijek, gotowe. Brak pomysłów? Przycisk „Need ideas?” podsunie inspiracje na start.",
+    "propose-2": "Nie musisz nawet prowadzić jej osobiście. Zostaw pole prowadzącego puste, a zgłosi się ktoś, kto zna temat. Albo poszukaj współprowadzącego.",
+    "propose-3": "Każda propozycja ma własne komentarze, żeby zadawać pytania albo połączyć dwa podobne pomysły.",
+    "vote-1": "Faza druga: głosowanie. „Quick Voting” pokazuje jedną propozycję naraz. Wybierz „Interested”, „Maybe” lub „Skip”, a pojawi się następna.",
+    "vote-2": "Wyniki pozostają ukryte do końca głosowania, więc wczesne głosy nie wpływają na późniejsze. I nikt nigdy nie widzi, kto na co głosował.",
+    "schedule-1": "Faza trzecia: planowanie. Propozycje stają się prawdziwymi sesjami na wspólnej siatce: sale w poziomie, czas w pionie. Prowadzący dostają przybliżoną liczbę chętnych, więc sesja, która przyciąga tłumy, może wybrać większą salę.",
+    "schedule-2": "Uczestnicy zapisują się, a harmonogram aktualizuje się na żywo, dla wszystkich.",
+    "schedule-3": "„My schedule” pokazuje tylko twoje sesje, małe ostrzeżenie oznacza kolizje, a wspólne momenty, jak lunch, rozciągają się na wszystkie sale.",
+    "meet-1": "Chcesz porozmawiać z kimś osobiście? Zaznacz, kiedy masz czas, i zarezerwuj spotkanie 1-on-1 prosto z siatki.",
+    "venue-1": "Na miejscu wszystko działa na telefonie, a harmonogram pozostaje czytelny, nawet gdy Wi-Fi zawodzi. Tryb kiosku zamienia każdy duży ekran w tablicę na żywo, z czerwoną linią oznaczającą bieżącą chwilę.",
+    "org-1": "Organizatorzy dostają jeden uporządkowany panel administracyjny do faz, sal, gości i statystyk. A jedna instalacja może obsługiwać wiele wydarzeń.",
+    "outro-more": "To tylko najważniejsze funkcje. W dokumentacji znajdziesz znacznie więcej.",
+    "outro-1": "SchellingBoard jest darmowy i open source. Uruchom go u siebie w kilka minut albo wypróbuj demo na demo.schellingboard.org.",
+    "outro-2": "Mniej zgadywania, więcej świetnych sesji. Do zobaczenia na tablicy!"
+  }
+}

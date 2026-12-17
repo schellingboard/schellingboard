@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "hook-1": "Twee vrienden willen morgen afspreken in een grote stad. Ze zijn vergeten te zeggen waar, of wanneer. En hun telefoons zijn allebei leeg.",
+    "hook-2": "Dus raden ze allebei: twaalf uur, onder de grote klok op het station. En op de een of andere manier… werkt het!",
+    "hook-3": "Dat heet een Schellingpunt: de plek die mensen kiezen zonder te overleggen. Charmant! Maar zo wil je geen evenement organiseren.",
+    "problem-1": "Stel je een unconference voor. Iedereen brengt ideeën mee, de muur hangt vol post-its… en dan vallen twee mooie talks tegelijk, puilt de ene zaal uit en blijft de volgende leeg.",
+    "intro-1": "Maak kennis met SchellingBoard. In plaats van te hopen dat iedereen goed gokt, helpt het je deelnemers het eens te worden, in drie fasen.",
+    "intro-2": "Gebruik ze alle drie, of sla voorstellen en stemmen over en ga direct naar het programma. Jij kiest.",
+    "propose-1": "Fase één: voorstellen. Iedereen kan een sessie voorstellen. Een titel, een paar regels, klaar. Vastgelopen? De knop “Need ideas?” geeft je ideeën om te beginnen.",
+    "propose-2": "Je hoeft hem niet eens zelf te leiden. Laat de host leeg, dan kan iemand die het onderwerp kent zich melden. Of vraag om een co-host.",
+    "propose-3": "Elk voorstel heeft eigen reacties, om vragen te stellen of twee vergelijkbare ideeën samen te voegen.",
+    "vote-1": "Fase twee: stemmen. “Quick Voting” toont één voorstel tegelijk. Kies “Interested”, “Maybe” of “Skip”, en het volgende verschijnt.",
+    "vote-2": "De aantallen blijven verborgen tot het stemmen sluit, zodat vroege stemmen latere niet beïnvloeden. En niemand ziet ooit wie waarop heeft gestemd.",
+    "schedule-1": "Fase drie: plannen. Voorstellen worden echte sessies op een gedeeld rooster: zalen naast elkaar, de tijd van boven naar beneden. Hosts krijgen een ruwe schatting van hoeveel mensen er komen, zodat een publiekstrekker een grotere zaal kan kiezen.",
+    "schedule-2": "Deelnemers melden zich aan, en het programma wordt live bijgewerkt, voor iedereen.",
+    "schedule-3": "“My schedule” toont alleen jouw sessies, een kleine waarschuwing markeert overlappingen, en gedeelde momenten, zoals de lunch, lopen door alle zalen.",
+    "meet-1": "Wil je iemand persoonlijk spreken? Geef aan wanneer je vrij bent, en boek een 1-on-1 direct vanuit het rooster.",
+    "venue-1": "Ter plekke werkt alles op je telefoon, en het programma blijft leesbaar, zelfs als de wifi het opgeeft. De kioskmodus maakt van elk groot scherm een live bord, met een rode lijn bij het huidige moment.",
+    "org-1": "Organisatoren krijgen één overzichtelijke beheeromgeving voor fasen, zalen, gasten en statistieken. En één installatie kan veel evenementen hosten.",
+    "outro-more": "Dat waren alleen de hoogtepunten. In de documentatie staat nog veel meer.",
+    "outro-1": "SchellingBoard is gratis en open source. Host het zelf binnen enkele minuten, of probeer de demo op demo.schellingboard.org.",
+    "outro-2": "Minder gokken, meer mooie sessies. Tot op het board!"
+  }
+}
