@@ -1,6 +1,7 @@
-import { Composition, staticFile } from "remotion";
+import { Composition, staticFile, Still } from "remotion";
 
 import { Explainer } from "./Explainer";
+import { Thumbnail } from "./Thumbnail";
 import { FPS, LOCALES } from "./timeline";
 import type { ExplainerProps } from "./types";
 
@@ -32,6 +33,16 @@ export function Root() {
             const props = (await res.json()) as ExplainerProps;
             return { props, durationInFrames: props.timeline.frames };
           }}
+        />
+      ))}
+      {LOCALES.map((locale) => (
+        <Still
+          key={`thumb-${locale}`}
+          id={`Thumbnail-${locale}`}
+          component={Thumbnail}
+          width={1280}
+          height={720}
+          defaultProps={{ locale }}
         />
       ))}
     </>

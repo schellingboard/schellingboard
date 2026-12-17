@@ -82,3 +82,6 @@ Upload one video per language, each with its own `.srt` as a subtitle track in t
 `out/<locale>-description.txt` as its description: the links, chapters from the timeline and the
 music credit. Its text and chapter titles are `youtube` in the script; a chapter starts with the
 scene it is keyed by. Put the end screen in the last 10 seconds, which hold the end card.
+
+The thumbnail is a still from the same screens:
+`bun x remotion still Thumbnail-en out/en-thumbnail.png`.
