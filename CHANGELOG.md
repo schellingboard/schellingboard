@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Roomier events page and footer on phones**: the list of all events no longer touches the screen
+  edges, its dates stay on one line, and the footer has more space.
+
 ### Fixed
 
 - **Scrollbar in Chrome**: an empty bar no longer runs down the right edge of the schedule and other
