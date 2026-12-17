@@ -25,6 +25,7 @@ cp -R docs/screenshots "$OUT/screenshots"
 # docs/logo/ is shared with the documentation site and the app the same way
 # the screenshots are — one copy, referenced from all three.
 cp -R docs/logo "$OUT/logo"
+cp scripts/goatcounter.js "$OUT/goatcounter.js"
 
 # The capture checklist is for contributors, not for visitors.
 rm -f "$OUT/screenshots/README.md"

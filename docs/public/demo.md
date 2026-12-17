@@ -61,3 +61,9 @@ notice, it shrinks to one line; select **Show info** to see all of it again.
 Until then, other visitors can change or delete what you create, including sample attendees.
 
 To keep your data, [run your own copy](self-hosting/deployment.md).
+
+## Visitor counting
+
+The demo counts visits with [GoatCounter](https://www.goatcounter.com/help/privacy), without
+cookies. It records that someone opened the demo, which site they came from, and general facts such
+as browser and country, but not what they do there. A copy you run yourself has no such counter.
