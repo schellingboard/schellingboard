@@ -35,6 +35,10 @@ export const SHOWN_RELEASES = 3;
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: "5.5.1",
+    date: "2026-12-17",
+  },
+  {
     version: "5.5.0",
     date: "2026-12-17",
   },
