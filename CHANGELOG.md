@@ -11,6 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-17
+
+### Changed
+
+- **Roomier events page and footer on phones**: the list of all events no longer touches the screen
+  edges, its dates stay on one line, and the footer has more space.
+
+### Fixed
+
+- **Scrollbar in Chrome**: an empty bar no longer runs down the right edge of the schedule and other
+  short pages, and the scrollbar no longer covers the schedule's "Live" status or footer links.
+
 ## [5.5.0] - 2026-12-17
 
 ### Added
@@ -1606,7 +1618,8 @@ of [rachelweinberg12/scheduling-app](https://github.com/rachelweinberg12/schedul
 ([full log](https://github.com/rachelweinberg12/scheduling-app/commits/babcd6275a853f1911cd48bbdaf4f2b1725c3d47/)).
 It was never properly released since it was deployed directly from the Git repository.
 
-[Unreleased]: https://github.com/schellingboard/schellingboard/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/schellingboard/schellingboard/compare/v5.5.1...HEAD
+[5.5.1]: https://github.com/schellingboard/schellingboard/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/schellingboard/schellingboard/compare/v5.4.0...v5.5.0
 [5.4.0]: https://github.com/schellingboard/schellingboard/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/schellingboard/schellingboard/compare/v5.2.0...v5.3.0

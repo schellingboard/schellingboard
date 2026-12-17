@@ -17,6 +17,7 @@ on:
       - "docmd.dev.config.mjs"
       - "scripts/build-dev-docs.sh"
       - "scripts/likec4-embed.js"
+      - "scripts/goatcounter.js"
       - "scripts/docmd-git-history.js"
       - ".github/workflows/developers.yml"
   workflow_dispatch:

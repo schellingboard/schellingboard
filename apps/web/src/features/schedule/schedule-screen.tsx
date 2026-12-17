@@ -42,6 +42,7 @@ import { ScheduleFilters } from "./schedule-filters";
 import { ScheduleToolbar, scheduleView } from "./schedule-toolbar";
 import { matchesInReadingOrder } from "./search";
 import { useDragToPan } from "./use-drag-to-pan";
+import { useScrollerWidth } from "./use-scroller-width";
 import { useStatusHeight } from "./use-status-height";
 
 const NO_FILTERS: ScheduleFilterState = { mine: null };
@@ -190,6 +191,7 @@ export function ScheduleScreen({
   );
   const count = countMatches(entries, match);
   const { statusRef, statusHeight } = useStatusHeight();
+  useScrollerWidth(scrollerRef, view);
 
   const kiosk = useKioskMode(params);
   const nowIsOnSchedule = data.days.some(

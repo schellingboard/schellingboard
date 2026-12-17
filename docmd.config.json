@@ -32,7 +32,7 @@
     },
     "footer": {
       "style": "minimal",
-      "content": "SchellingBoard — MIT licensed. [Source on GitHub](https://github.com/schellingboard/schellingboard) · [Developer docs](https://developers.schellingboard.org).",
+      "content": "SchellingBoard — MIT licensed. [Source on GitHub](https://github.com/schellingboard/schellingboard) · [Developer docs](https://developers.schellingboard.org). Visits are counted with [GoatCounter](https://www.goatcounter.com/help/privacy), without cookies.",
       "branding": true
     }
   },
@@ -41,6 +41,7 @@
     "appearance": "system",
     "codeHighlight": true
   },
+  "customJs": ["assets/js/goatcounter.js"],
   "minify": true,
   "autoTitleFromH1": true,
   "copyCode": true,

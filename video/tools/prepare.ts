@@ -1,6 +1,7 @@
 // Gathers what one language's video needs into public/props/<locale>.json, and
 // writes its subtitles (out/<locale>.srt, .vtt) and YouTube description
-// (out/<locale>-description.txt).
+// (out/<locale>-description.txt). The English video also gets subtitles in
+// every other language (out/en.<language>.srt), timed to its narration.
 //
 //   bun tools/prepare.ts en                          # the script's first voice
 //   bun tools/prepare.ts de --voice elevenlabs-<id>  # another recording
@@ -14,6 +15,7 @@ import {
   buildTimeline,
   estimateDurations,
   FPS,
+  LOCALES,
   SCENES,
   type Script,
   type Timeline,
@@ -22,6 +24,10 @@ import type { ExplainerProps, ShotMeta } from "../src/types";
 import { readDurations, readScript, repoRoot, videoRoot } from "./paths";
 
 const MAX_CUE_CHARS = 84;
+const MAX_ROW_CHARS = 42;
+// Viewers of the other languages have their own video; only this one, which
+// everyone else finds, carries subtitles in every language.
+const SUBTITLE_HUB = "en";
 // YouTube ignores the chapter list when one is shorter than this.
 const MIN_CHAPTER_SECONDS = 10;
 
@@ -30,28 +36,70 @@ const TRACKS = JSON.parse(
   fs.readFileSync(path.join(videoRoot, "music.json"), "utf8")
 ) as Track[];
 
+// Han, kana and CJK punctuation: a row may break between any two of them, as
+// such text has no spaces. Hangul has spaces, so it only counts as wide.
+const CJ = "⺀-〿ぁ-㏿㐀-䶿一-鿿豈-﫿︰-﹏＀-｠";
+const WIDE = new RegExp(`[${CJ}ᄀ-ᅟ가-힣￠-￦]`);
+const CJ_COMMA = /[、，。！？；：]\s*$/;
+const UNITS = new RegExp(
+  `[「『（“]*[${CJ}][」』）”、，。！？；：…]*\\s*|[^\\s${CJ}]+\\s*|\\s+`,
+  "g"
+);
+
+/** Display width: a CJK or Hangul character takes two columns. */
+const width = (s: string) =>
+  [...s].reduce((n, c) => n + (WIDE.test(c) ? 2 : 1), 0);
+
+/** Splits a piece too long for one cue into parts of about equal width, after a comma where one is near. */
+function balanced(piece: string): string[] {
+  const units = piece.match(UNITS) ?? [piece];
+  const parts = Math.ceil(width(piece) / MAX_CUE_CHARS);
+  const target = width(piece) / parts;
+  const out: string[] = [];
+  let start = 0;
+  while (out.length < parts - 1) {
+    let best = -1;
+    let bestScore = Infinity;
+    let current = "";
+    for (let i = start; i < units.length - 1; i++) {
+      current += units[i];
+      const w = width(current.trim());
+      if (w > MAX_CUE_CHARS) break;
+      const score =
+        Math.abs(w - target) - (/[,、，]\s*$/.test(current) ? target / 3 : 0);
+      if (score < bestScore) {
+        best = i + 1;
+        bestScore = score;
+      }
+    }
+    if (best < 0) break;
+    out.push(units.slice(start, best).join(""));
+    start = best;
+  }
+  out.push(units.slice(start).join(""));
+  return out;
+}
+
 /** Splits a line into cues of at most two subtitle rows, at sentence or clause ends. */
 function cues(text: string): string[] {
-  const pieces = text.match(/[^.!?…;:]+[.!?…;:]*["”“»]?\s*/g) ?? [text];
+  const pieces: string[] = [];
+  for (const piece of text.match(
+    /[^.!?…;:。！？；：]+[.!?…;:。！？；：]*["”“»」』]?\s*/g
+  ) ?? [text]) {
+    // demo.schellingboard.org or 1:1: no space after the stop, so no sentence end
+    if (/[.:]$/.test(pieces[pieces.length - 1] ?? ""))
+      pieces[pieces.length - 1] += piece;
+    else pieces.push(piece);
+  }
   const out: string[] = [];
   for (const piece of pieces) {
     const last = out[out.length - 1];
     const fits =
-      (last + piece).length <=
-      (piece.length < 24 ? MAX_CUE_CHARS + 20 : MAX_CUE_CHARS);
-    if (last && fits) out[out.length - 1] = `${last.trimEnd()} ${piece}`;
-    else if (piece.length <= MAX_CUE_CHARS) out.push(piece);
-    else {
-      const words = piece.split(" ");
-      let current = "";
-      for (const word of words) {
-        if ((current + " " + word).trim().length > MAX_CUE_CHARS) {
-          out.push(current);
-          current = word;
-        } else current = (current + " " + word).trim();
-      }
-      out.push(current);
-    }
+      width(last + piece) <=
+      (width(piece) < 24 ? MAX_CUE_CHARS + 20 : MAX_CUE_CHARS);
+    if (last && fits) out[out.length - 1] = last + piece;
+    else if (width(piece) <= MAX_CUE_CHARS) out.push(piece);
+    else out.push(...balanced(piece));
   }
   return out.map((c) => c.trim()).filter(Boolean);
 }
@@ -64,29 +112,53 @@ const stamp = (frame: number, sep: string) => {
   )}${sep}${pad(ms % 1000, 3)}`;
 };
 
-/** Breaks a cue into two balanced rows. */
+/**
+ * Breaks a cue into two balanced rows. CJK text has no spaces, so it breaks
+ * after punctuation, or stays on one slightly wider row rather than split a word.
+ */
 const rows = (cue: string) => {
-  if (cue.length <= 42) return cue;
-  const mid = cue.length / 2;
+  const total = width(cue);
+  if (total <= MAX_ROW_CHARS) return cue;
+  const units = cue.match(UNITS) ?? [cue];
   let best = -1;
-  for (let i = 0; i < cue.length; i++)
-    if (
-      cue[i] === " " &&
-      (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))
-    )
+  let bestGap = Infinity;
+  let comma = -1;
+  let commaWidest = Infinity;
+  let before = "";
+  for (let i = 1; i < units.length; i++) {
+    before += units[i - 1];
+    const left = width(before.trimEnd());
+    const right = width(units.slice(i).join("").trim());
+    if (Math.abs(left - total / 2) < bestGap) {
       best = i;
-  return best < 0 ? cue : `${cue.slice(0, best)}\n${cue.slice(best + 1)}`;
+      bestGap = Math.abs(left - total / 2);
+    }
+    const widest = Math.max(left, right);
+    if (
+      CJ_COMMA.test(before) &&
+      widest <= MAX_ROW_CHARS + 14 &&
+      Math.min(left, right) >= total / 4 &&
+      widest < commaWidest
+    ) {
+      comma = i;
+      commaWidest = widest;
+    }
+  }
+  const midWord = best > 0 && !/\s$/.test(units[best - 1]);
+  if (comma < 0 && midWord && total <= MAX_ROW_CHARS + 14) return cue;
+  const at = comma > 0 ? comma : best;
+  if (at < 0) return cue;
+  return `${units.slice(0, at).join("").trimEnd()}\n${units.slice(at).join("").trimStart()}`;
 };
 
-function subtitles(script: Script, timeline: Timeline) {
+function subtitles(texts: Record<string, string>, timeline: Timeline) {
   const entries: { start: number; end: number; text: string }[] = [];
   for (const line of timeline.lines) {
-    const text = script.lines.find((l) => l.id === line.id)!.text;
-    const parts = cues(text);
-    const total = parts.reduce((n, p) => n + p.length, 0);
+    const parts = cues(texts[line.id]);
+    const total = parts.reduce((n, p) => n + width(p), 0);
     let at = line.start;
     for (const part of parts) {
-      const length = ((line.end - line.start) * part.length) / total;
+      const length = ((line.end - line.start) * width(part)) / total;
       entries.push({
         start: Math.round(at),
         end: Math.round(at + length),
@@ -165,6 +237,31 @@ function readShots(locale: string): Record<string, ShotMeta> {
   return shots;
 }
 
+/**
+ * Every other language's text for the hub video's lines: the narrated scripts,
+ * then the subtitle-only ones in script/subtitles/<YouTube language code>.json.
+ */
+function translations(hub: Script): Record<string, Record<string, string>> {
+  const all: Record<string, Record<string, string>> = {};
+  for (const locale of LOCALES.filter((l) => l !== hub.locale))
+    all[locale] = Object.fromEntries(
+      readScript(locale).lines.map((l) => [l.id, l.text])
+    );
+  const dir = path.join(videoRoot, "script/subtitles");
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")))
+    all[path.basename(file, ".json")] = (
+      JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as {
+        lines: Record<string, string>;
+      }
+    ).lines;
+  for (const [language, texts] of Object.entries(all)) {
+    const missing = hub.lines.filter((l) => !texts[l.id]).map((l) => l.id);
+    if (missing.length)
+      throw new Error(`${language} subtitles lack ${missing.join(", ")}`);
+  }
+  return all;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const script = readScript(args[0]);
@@ -212,9 +309,18 @@ function main() {
   );
   const out = path.join(videoRoot, "out");
   fs.mkdirSync(out, { recursive: true });
-  const { srt, vtt } = subtitles(script, timeline);
+  const { srt, vtt } = subtitles(
+    Object.fromEntries(script.lines.map((l) => [l.id, l.text])),
+    timeline
+  );
   fs.writeFileSync(path.join(out, `${script.locale}.srt`), srt);
   fs.writeFileSync(path.join(out, `${script.locale}.vtt`), vtt);
+  if (script.locale === SUBTITLE_HUB)
+    for (const [language, texts] of Object.entries(translations(script)))
+      fs.writeFileSync(
+        path.join(out, `${script.locale}.${language}.srt`),
+        subtitles(texts, timeline).srt
+      );
   fs.writeFileSync(
     path.join(out, `${script.locale}-description.txt`),
     description(script, timeline, track) + "\n"

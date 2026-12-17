@@ -61,10 +61,10 @@ export function Footer({
   return (
     <footer
       data-site-footer={inline ? undefined : ""}
-      className={`${inline ? "" : "mt-auto "}border-t border-line-subtle bg-surface-sunken py-2`}
+      className={`${inline ? "" : "mt-auto "}border-t border-line-subtle bg-surface-sunken py-4 md:py-2`}
     >
       <div
-        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 text-xs text-fg-subtle md:grid md:grid-cols-[1fr_auto_1fr] ${inline ? "sticky left-0 max-w-[100dvw]" : ""}`}
+        className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-3 px-4 text-xs text-fg-subtle md:grid md:grid-cols-[1fr_auto_1fr] md:gap-x-2 md:px-3 ${inline ? "sticky left-0 max-w-[var(--scroller-width,100dvw)]" : ""}`}
       >
         <div className="md:justify-self-start">
           <Tooltip content={t`What's new`}>
@@ -93,7 +93,7 @@ export function Footer({
           <LanguageSelect api={api} />
           <ThemeSelect />
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-1 md:justify-self-end">
+        <div className="flex w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 md:w-auto md:justify-end md:gap-1 md:justify-self-end">
           <span className="hidden sm:block">{t`Powered by`}</span>
           <a
             href="https://schellingboard.org"

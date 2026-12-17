@@ -4,10 +4,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useScrollLock } from "./use-scroll-lock";
 
 const overflow = () => document.documentElement.style.overflow;
+const gutter = () => document.documentElement.style.scrollbarGutter;
+const scrollbar = (width: number) =>
+  Object.defineProperty(document.documentElement, "clientWidth", {
+    configurable: true,
+    get: () => window.innerWidth - width,
+  });
 
 describe("useScrollLock", () => {
   afterEach(() => {
     document.documentElement.style.overflow = "";
+    document.documentElement.style.scrollbarGutter = "";
+    delete (document.documentElement as { clientWidth?: number }).clientWidth;
   });
 
   it("stops the page scrolling while locked and restores it after", () => {
@@ -51,5 +59,20 @@ describe("useScrollLock", () => {
 
     rerender({ on: false });
     expect(overflow()).toBe("scroll");
+  });
+
+  it("keeps the room of a visible scrollbar so the page does not shift", () => {
+    scrollbar(15);
+    const { unmount } = renderHook(() => useScrollLock(true));
+    expect(gutter()).toBe("stable");
+
+    unmount();
+    expect(gutter()).toBe("");
+  });
+
+  it("reserves no room when the page has no scrollbar", () => {
+    scrollbar(0);
+    renderHook(() => useScrollLock(true));
+    expect(gutter()).toBe("");
   });
 });

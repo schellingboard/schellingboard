@@ -39,8 +39,9 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
      `tests/fixtures/upgrade/releases.json` entry. `make test` fails until the entry exists, and
      being inside the tag, patch releases branched off it get it too. See
      [Release-upgrade tests](testing.md#release-upgrade-tests).
-   - **Screenshots**: compare the changelog against `docs/screenshots/`. A changed screen, a new
-     feature with a UI, or a footer version shown in a shot means a recapture. Run
+   - **Screenshots**: compare the changelog against `docs/screenshots/`. Recapture a shot only when
+     something noteworthy in it changed: a new feature, a different layout, a control that moved or
+     was renamed. A new version in the footer or a small spacing change is not a reason. Run
      `make screenshots ARGS="name ..."` for the affected shots, or all after broad UI changes, and
      review the images. Add shots for new UI features to `scripts/screenshots/shots.ts`. See
      [`docs/screenshots/README.md`](https://github.com/schellingboard/schellingboard/blob/main/docs/screenshots/README.md).

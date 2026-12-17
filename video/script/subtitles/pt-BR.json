@@ -1,0 +1,24 @@
+{
+  "lines": {
+    "hook-1": "Dois amigos querem se encontrar amanhã numa cidade grande. Esqueceram de combinar onde, e quando. E os dois celulares estão sem bateria.",
+    "hook-2": "Então cada um chuta: meio-dia, embaixo do grande relógio da estação. E, de algum jeito… dá certo!",
+    "hook-3": "Isso se chama ponto de Schelling: o lugar que as pessoas escolhem sem conversar entre si. Que charme! Mas não é assim que você quer organizar um evento.",
+    "problem-1": "Imagine uma desconferência. Todo mundo traz ideias, a parede se enche de post-its… e aí duas palestras ótimas caem no mesmo horário, uma sala lota e a do lado fica vazia.",
+    "intro-1": "Conheça o SchellingBoard. Em vez de torcer para que todos acertem o palpite, ele ajuda seus participantes a chegar a um acordo, em três fases.",
+    "intro-2": "Use as três, ou pule as propostas e a votação e vá direto para a programação. Você escolhe.",
+    "propose-1": "Fase um: propostas. Qualquer pessoa pode sugerir uma sessão. Um título, algumas linhas, pronto. Sem ideias? O botão “Need ideas?” dá sugestões para começar.",
+    "propose-2": "Você nem precisa conduzir a sessão. Deixe o host em branco, e alguém que conhece o assunto pode assumir. Ou procure um co-host.",
+    "propose-3": "Cada proposta tem seus próprios comentários, para tirar dúvidas ou juntar duas ideias parecidas.",
+    "vote-1": "Fase dois: votação. O “Quick Voting” mostra uma proposta por vez. Escolha “Interested”, “Maybe” ou “Skip”, e a próxima aparece.",
+    "vote-2": "As contagens ficam escondidas até a votação fechar, assim os primeiros votos não influenciam os seguintes. E ninguém nunca vê quem votou em quê.",
+    "schedule-1": "Fase três: programação. As propostas viram sessões de verdade numa grade compartilhada: salas na horizontal, horários na vertical. Os hosts recebem uma estimativa de quantas pessoas vão aparecer, então uma sessão muito disputada pode escolher uma sala maior.",
+    "schedule-2": "Os participantes confirmam presença, e a programação se atualiza ao vivo, para todo mundo.",
+    "schedule-3": "“My schedule” mostra só as suas sessões, um pequeno aviso sinaliza conflitos de horário, e momentos compartilhados, como o almoço, se estendem por todas as salas.",
+    "meet-1": "Quer conversar com alguém pessoalmente? Marque quando você está livre e agende um 1-on-1 direto da grade.",
+    "venue-1": "No evento, tudo funciona no celular, e a programação continua legível mesmo quando o Wi-Fi cai. O modo quiosque transforma qualquer tela grande num painel ao vivo, com uma linha vermelha marcando o agora.",
+    "org-1": "Os organizadores têm uma área administrativa bem organizada para fases, salas, convidados e estatísticas. E uma única instalação pode hospedar vários eventos.",
+    "outro-more": "Esses são só os destaques. Tem muito mais na documentação.",
+    "outro-1": "O SchellingBoard é gratuito e de código aberto. Hospede você mesmo em minutos, ou experimente a demo em demo.schellingboard.org.",
+    "outro-2": "Menos palpite, mais sessões incríveis. Nos vemos no board!"
+  }
+}

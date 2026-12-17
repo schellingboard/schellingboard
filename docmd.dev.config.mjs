@@ -71,7 +71,7 @@ export default {
     footer: {
       style: "minimal",
       content:
-        "Developer documentation, built from `main` — [user documentation](https://docs.schellingboard.org) is published from release tags. [Source on GitHub](https://github.com/schellingboard/schellingboard).",
+        "Developer documentation, built from `main` — [user documentation](https://docs.schellingboard.org) is published from release tags. [Source on GitHub](https://github.com/schellingboard/schellingboard). Visits are counted with [GoatCounter](https://www.goatcounter.com/help/privacy), without cookies.",
       branding: true,
     },
   },
@@ -82,7 +82,7 @@ export default {
     // Not copied by docmd — the build script and `make docs-dev` place it.
     customCss: ["assets/css/docmd-overrides.css"],
   },
-  customJs: ["assets/js/likec4-embed.js"],
+  customJs: ["assets/js/likec4-embed.js", "assets/js/goatcounter.js"],
   minify: true,
   autoTitleFromH1: true,
   copyCode: true,

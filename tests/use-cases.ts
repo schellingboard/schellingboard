@@ -878,6 +878,11 @@ export const features = {
         actor: "attendee",
         priority: "P3",
       },
+      US3: {
+        title: "Maintainer sees how many people open the public demo",
+        actor: "developer",
+        priority: "P3",
+      },
     },
   },
   "025": {

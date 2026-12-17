@@ -93,7 +93,7 @@ export function ScheduleFilters({
   // the grid's sticky headers as it scrolls away.
   const width =
     layout === "grid"
-      ? "sticky left-0 has-[[aria-expanded=true]]:z-40 w-[100dvw] max-w-3xl"
+      ? "sticky left-0 has-[[aria-expanded=true]]:z-40 w-[var(--scroller-width,100dvw)] max-w-3xl"
       : "mx-auto max-w-3xl";
   return (
     <>

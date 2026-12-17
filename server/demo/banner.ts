@@ -3,6 +3,8 @@ import {
   SEED_SITE_ADMIN,
 } from "@/scripts/seed/data/guests";
 
+import { VISIT_SCRIPT } from "./visits";
+
 export const CONTACT = "abuse@schellingboard.org";
 const DOCS = "https://docs.schellingboard.org/demo/";
 const SOON_MS = 30 * 60 * 1000;
@@ -89,7 +91,8 @@ export const SCRIPT = `(function () {
     .catch(function () { out.textContent = "soon"; });
 })();`;
 
-export const BANNER = `<style>${STYLE}</style>${MARKUP}<script>${SCRIPT}</script>`;
+export const BANNER = `<style>${STYLE}</style>${MARKUP}<script>${SCRIPT}
+${VISIT_SCRIPT}</script>`;
 
 export function withBanner(html: string): string {
   const body = /<body[^>]*>/i.exec(html);

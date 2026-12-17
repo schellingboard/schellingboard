@@ -24,6 +24,9 @@ from importing it.
   the abuse contact. Closing shrinks it to one line (warning and countdown) and is remembered in
   `sessionStorage`, as most links load a new page; **Show info** expands it again. It sets the CSS
   variable `--top-inset` to its visible height; the app's fixed bars take their offset from it.
+- **Visits**: `server/demo/visits.ts` reports arrivals to GoatCounter, only on
+  `demo.schellingboard.org` and never the page or its query string. See
+  [Visitor counts](documentation.md#visitor-counts).
 
 ## Daily reset
 

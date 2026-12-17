@@ -35,32 +35,32 @@ export function EventListScreen({
     onParams
   );
   return (
-    <div ref={top} className="mx-auto max-w-2xl">
+    <div ref={top} className="mx-auto max-w-2xl px-4 pb-10 sm:px-0">
       <h1 className="text-4xl font-bold mt-5">{site.title}</h1>
       <div className="mt-3">
         <Markdown>{site.description}</Markdown>
       </div>
-      <div className="flex flex-col gap-8 sm:pl-5 mt-10">
+      <div className="flex flex-col gap-10 sm:gap-8 sm:pl-5 mt-10">
         {visible.map(({ summary: event, event: domain }) => (
           <div key={event.id}>
             <h2 className="flex items-center gap-2 sm:text-2xl text-xl font-bold">
               <EventIcon name={event.icon} className="h-6 w-6 shrink-0" />
               {event.name}
             </h2>
-            <div className="flex text-fg-subtle text-xs mt-1 gap-5 font-medium">
+            <div className="flex flex-wrap text-fg-subtle text-xs mt-2 sm:mt-1 gap-x-5 gap-y-1.5 font-medium">
               {formatEventDates(domain) && (
                 <span className="flex gap-1 items-center">
-                  <CalendarIcon className="h-3 w-3 stroke-2" />
+                  <CalendarIcon className="h-3 w-3 shrink-0 stroke-2" />
                   <span>{formatEventDates(domain)}</span>
                 </span>
               )}
               {event.website && (
                 <a
-                  className="flex gap-1 items-center hover:underline"
+                  className="flex min-w-0 gap-1 items-center hover:underline"
                   href={event.website}
                 >
-                  <LinkIcon className="h-3 w-3 stroke-2" />
-                  <span>{event.website}</span>
+                  <LinkIcon className="h-3 w-3 shrink-0 stroke-2" />
+                  <span className="min-w-0 wrap-anywhere">{event.website}</span>
                 </a>
               )}
             </div>

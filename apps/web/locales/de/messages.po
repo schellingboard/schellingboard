@@ -660,16 +660,16 @@ msgid "**Breaks before or after sessions**: organizers choose whether sessions s
 msgstr "**Pausen vor oder nach Sessions**: Organisierende wählen, ob Sessions nach der Pause beginnen oder pünktlich beginnen und früher enden."
 
 #: src/app/release-highlights.ts
-msgid "**Choose your name on a phone**: the name list fills the screen, keeping matching names above the keyboard."
-msgstr "**Wähle deinen Namen auf dem Handy**: Die Namensliste füllt den Bildschirm, damit passende Namen über der Tastatur sichtbar bleiben."
-
-#: src/app/release-highlights.ts
-msgid "**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first."
-msgstr "**Wähle deinen Namen, wenn du ihn brauchst**: Beim Vorschlagen, Abstimmen und Beitreten als Co-Host öffnet sich jetzt direkt die Namensauswahl."
+msgid "**Cleaner schedule in Chrome**: no empty bar down the right edge, and the scrollbar no longer covers the schedule's \"Live\" status."
+msgstr "**Aufgeräumter Zeitplan in Chrome**: kein leerer Streifen mehr am rechten Rand, und die Bildlaufleiste verdeckt den Status „Live“ im Zeitplan nicht mehr."
 
 #: src/app/release-highlights.ts
 msgid "**Password links**: admins send or copy a link that sets a user's password, also without email and for new site admins."
 msgstr "**Passwort-Links**: Admins senden oder kopieren einen Link, der das Passwort einer Person festlegt, auch ohne E-Mail und für neue Site-Admins."
+
+#: src/app/release-highlights.ts
+msgid "**Roomier events page on phones**: the list of events and the footer have more space, and event dates stay on one line."
+msgstr "**Mehr Platz auf der Veranstaltungsseite am Handy**: Die Liste der Veranstaltungen und die Fußzeile haben mehr Abstand, und Datumsangaben bleiben in einer Zeile."
 
 #: src/app/release-highlights.ts
 msgid "**Schedule slot height**: short schedules expand automatically, or choose Small, Medium or Large in Settings."
@@ -678,10 +678,6 @@ msgstr "**Höhe der Zeitfenster**: kurze Zeitpläne dehnen sich automatisch, ode
 #: src/app/release-highlights.ts
 msgid "**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings."
 msgstr "**Anmeldung mit deinem SSO-Proxy**: Personen werden über ihre E-Mail-Adresse angemeldet, ohne Namensauswahl; Site-Admins schalten es in den Admin-Einstellungen ein."
-
-#: src/app/release-highlights.ts
-msgid "**Try the public demo**: explore SchellingBoard with sample events at demo.schellingboard.org; the data resets daily."
-msgstr "**Probiere die öffentliche Demo aus**: Entdecke SchellingBoard mit Beispielveranstaltungen auf demo.schellingboard.org; die Daten werden täglich zurückgesetzt."
 
 #: src/features/proposals/quick-voting-screen.tsx
 msgid "← Proposals"

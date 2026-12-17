@@ -16,6 +16,7 @@ on:
       - "www/**"
       - "docs/screenshots/**"
       - "scripts/build-www.sh"
+      - "scripts/goatcounter.js"
       - ".github/workflows/www.yml"
   workflow_dispatch:
 

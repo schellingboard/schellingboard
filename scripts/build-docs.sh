@@ -169,6 +169,9 @@ for i in "${!version_ids[@]}"; do
   rm -f "$dest/README.md" # the usage guide is for contributors
 done
 
+# Every version loads the root copy, so old releases are counted too.
+cp scripts/goatcounter.js site/assets/js/goatcounter.js
+
 # GitHub Pages serves the custom domain from this file. Taken from the config's
 # `url` so the domain is stated exactly once.
 bun -e '

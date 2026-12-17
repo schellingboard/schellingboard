@@ -82,3 +82,12 @@ Upload one video per language, each with its own `.srt` as a subtitle track in t
 `out/<locale>-description.txt` as its description: the links, chapters from the timeline and the
 music credit. Its text and chapter titles are `youtube` in the script; a chapter starts with the
 scene it is keyed by. Put the end screen in the last 10 seconds, which hold the end card.
+
+The English video also gets every other language as a subtitle track, timed to its narration:
+`out/en.<language>.srt`, from the other scripts and from `script/subtitles/<language>.json`, which
+hold subtitle-only languages keyed by YouTube's language code. Those name the English labels on
+screen ("Need ideas?") as they appear. The other videos carry only their own language: their viewers
+chose it.
+
+The thumbnail is a still from the same screens:
+`bun x remotion still Thumbnail-en out/en-thumbnail.png`.

@@ -71,7 +71,7 @@ export function ScheduleToolbar({
     // The outer div spans the (possibly horizontally overflowing) grid width;
     // the inner one sticks the controls to the visible area, as the fold bars do.
     <div className="w-full border-b border-line-subtle bg-surface">
-      <div className="sticky left-0 max-w-[100dvw]">
+      <div className="sticky left-0 max-w-[var(--scroller-width,100dvw)]">
         <PhaseBar
           event={event}
           now={now}
@@ -79,7 +79,7 @@ export function ScheduleToolbar({
           timeFormat={useTimeFormat()}
         />
       </div>
-      <div className="sticky left-0 flex max-w-[100dvw] flex-wrap items-center gap-x-4 gap-y-1 px-2 py-1.5 sm:px-3">
+      <div className="sticky left-0 flex max-w-[var(--scroller-width,100dvw)] flex-wrap items-center gap-x-4 gap-y-1 px-2 py-1.5 sm:px-3">
         <EventPagesNav
           current={SCHEDULE_PAGE}
           proposalsHref={proposalsHref}
