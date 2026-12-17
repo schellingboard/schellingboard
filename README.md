@@ -11,6 +11,18 @@
 A web app for managing event scheduling — attendees can propose sessions, vote on them, and view the
 final schedule. Built with Next.js and SQLite.
 
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg">
+    <img
+      src="docs/screenshots/explainer-video.webp"
+      alt="Watch the SchellingBoard introduction on YouTube"
+      width="560"
+    />
+  </a>
+  <br />
+  <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg">▶ Watch the three-minute introduction</a>
+</p>
+
 The name is a tongue-in-cheek reference to
 [**Schelling points**](<https://en.wikipedia.org/wiki/Focal_point_(game_theory)>) — focal points
 that people naturally converge on _without_ explicit coordination. SchellingBoard is the ironic
