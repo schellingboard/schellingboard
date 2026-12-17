@@ -672,6 +672,14 @@ msgid "**Choose your name when you need it**: proposing, voting and joining as c
 msgstr "**Choose your name when you need it**: proposing, voting and joining as co-host now open the name picker instead of asking you to select a user first."
 
 #: src/app/release-highlights.ts
+msgid "**Password links**: admins send or copy a link that sets a user's password, also without email and for new site admins."
+msgstr "**Password links**: admins send or copy a link that sets a user's password, also without email and for new site admins."
+
+#: src/app/release-highlights.ts
+msgid "**Schedule slot height**: short schedules expand automatically, or choose Small, Medium or Large in Settings."
+msgstr "**Schedule slot height**: short schedules expand automatically, or choose Small, Medium or Large in Settings."
+
+#: src/app/release-highlights.ts
 msgid "**SchellingBoard in German, Spanish and Portuguese**: choose Deutsch, Español or Português in Settings or the footer, and the app, emails and notifications follow, on every device you use."
 msgstr "**SchellingBoard in German, Spanish and Portuguese**: choose Deutsch, Español or Português in Settings or the footer, and the app, emails and notifications follow, on every device you use."
 
