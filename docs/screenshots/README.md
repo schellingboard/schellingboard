@@ -99,3 +99,10 @@ What each shot shows. Recapture them all when the UI changes materially.
 - `mobile-schedule.webp` — Scheduling grid rendered on a phone screen
 - `mobile-session-details.webp` — Mobile session detail popup of the closed session "Workshop:
   Hands-on Docker and Kubernetes", **with its closed-session warning**
+
+### Video thumbnail
+
+- `explainer-video.webp` — Cover of the embedded explainer video on both home pages, shown until the
+  visitor presses play. Not captured by `make screenshots`; convert it from the render described in
+  `video/README.md`:
+  `cwebp -q 82 video/out/en-thumbnail.png -o docs/screenshots/explainer-video.webp`

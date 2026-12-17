@@ -52,9 +52,25 @@
         padding: 2.5rem 1.5rem 4rem;
       }
 
+      .video,
       .screenshot {
         margin: 0 auto 3rem;
         text-align: center;
+      }
+
+      .description + .screenshot {
+        margin-top: 3rem;
+      }
+
+      .video iframe {
+        display: block;
+        width: 100%;
+        max-width: 780px;
+        aspect-ratio: 16 / 9;
+        margin: 0 auto;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       }
 
       .screenshot img {
@@ -65,6 +81,7 @@
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       }
 
+      .video p,
       .screenshot p {
         margin-top: 0.7rem;
         font-size: 0.9rem;
@@ -239,12 +256,36 @@
     </header>
 
     <main>
-      <div class="screenshot">
-        <img
-          src="screenshots/schedule-grid.webp"
-          alt="SchellingBoard scheduling grid"
-        />
-        <p><a href="screenshots.html">See all screenshots &rarr;</a></p>
+      <div class="video">
+        <!-- YouTube loads only when the visitor presses play: the link inside
+             srcdoc navigates the iframe itself. -->
+        <iframe
+          title="SchellingBoard explained in three minutes"
+          loading="lazy"
+          allow="
+            autoplay https://www.youtube-nocookie.com;
+            encrypted-media https://www.youtube-nocookie.com;
+            fullscreen https://www.youtube-nocookie.com;
+            picture-in-picture https://www.youtube-nocookie.com;
+          "
+          allowfullscreen
+          srcdoc="<style>
+            body { margin: 0; }
+            a { position: absolute; inset: 0; }
+            img { width: 100%; height: 100%; object-fit: cover; }
+            svg { position: absolute; inset: 0; margin: auto; width: 84px; max-width: 20%; }
+          </style>
+          <a href='https://www.youtube-nocookie.com/embed/Pzl6A3nb2kg?autoplay=1&amp;rel=0' aria-label='Play video'>
+            <img src='screenshots/explainer-video.webp' alt=''>
+            <svg viewBox='0 0 84 84' aria-hidden='true'><circle cx='42' cy='42' r='40' fill='#e05a5a' stroke='#fff' stroke-width='4'/><path d='M34 26v32l26-16z' fill='#fff'/></svg>
+          </a>"
+        ></iframe>
+        <p>
+          SchellingBoard in three minutes &middot;
+          <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg"
+            >Watch on YouTube</a
+          >
+        </p>
       </div>
 
       <section class="description">
@@ -265,6 +306,14 @@
           structured proposals and voting.
         </p>
       </section>
+
+      <div class="screenshot">
+        <img
+          src="screenshots/schedule-grid.webp"
+          alt="SchellingBoard scheduling grid"
+        />
+        <p><a href="screenshots.html">See all screenshots &rarr;</a></p>
+      </div>
 
       <section class="docs">
         <h2>Documentation</h2>
