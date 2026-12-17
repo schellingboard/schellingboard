@@ -656,10 +656,6 @@ msgid "@handle, address, or URL"
 msgstr "@utilizador, endereço ou URL"
 
 #: src/app/release-highlights.ts
-msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles open beside the page, which keeps its search, filters and scroll position."
-msgstr "**Um painel lateral para os detalhes**: as sessões, propostas, 1 a 1 e perfis abrem ao lado da página, que mantém a pesquisa, os filtros e a posição de deslocamento."
-
-#: src/app/release-highlights.ts
 msgid "**Breaks before or after sessions**: organizers choose whether sessions start once the break is over or start on time and end early."
 msgstr "**Pausas antes ou depois das sessões**: os organizadores escolhem se as sessões começam depois da pausa ou começam à hora e terminam mais cedo."
 
@@ -678,14 +674,6 @@ msgstr "**Ligações de palavra-passe**: os administradores enviam ou copiam uma
 #: src/app/release-highlights.ts
 msgid "**Schedule slot height**: short schedules expand automatically, or choose Small, Medium or Large in Settings."
 msgstr "**Altura dos intervalos**: os horários curtos expandem-se automaticamente, ou escolha Pequena, Média ou Grande nas Definições."
-
-#: src/app/release-highlights.ts
-msgid "**SchellingBoard in German, Spanish and Portuguese**: choose Deutsch, Español or Português in Settings or the footer, and the app, emails and notifications follow, on every device you use."
-msgstr "**SchellingBoard em alemão, espanhol e português**: escolhe Deutsch, Español ou Português nas Definições ou no rodapé, e a aplicação, os emails e as notificações acompanham, em todos os dispositivos que usas."
-
-#: src/app/release-highlights.ts
-msgid "**Shared moments**: organizers mark lunch or a keynote as a striped band across every room, so hosts see when most people are away, and can still book there."
-msgstr "**Momentos partilhados**: os organizadores marcam o almoço ou uma conferência de abertura como uma faixa às riscas que atravessa todas as salas, para que os anfitriões vejam quando a maioria está ausente, e ainda assim podem marcar aí."
 
 #: src/app/release-highlights.ts
 msgid "**Sign in with your SSO proxy**: people are signed in by their email, with no name picker, and site admins turn it on in the admin settings."

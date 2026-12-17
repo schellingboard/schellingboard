@@ -656,10 +656,6 @@ msgid "@handle, address, or URL"
 msgstr ""
 
 #: src/app/release-highlights.ts
-msgid "**A side panel for details**: sessions, proposals, 1-on-1s and profiles open beside the page, which keeps its search, filters and scroll position."
-msgstr ""
-
-#: src/app/release-highlights.ts
 msgid "**Breaks before or after sessions**: organizers choose whether sessions start once the break is over or start on time and end early."
 msgstr ""
 
@@ -677,14 +673,6 @@ msgstr ""
 
 #: src/app/release-highlights.ts
 msgid "**Schedule slot height**: short schedules expand automatically, or choose Small, Medium or Large in Settings."
-msgstr ""
-
-#: src/app/release-highlights.ts
-msgid "**SchellingBoard in German, Spanish and Portuguese**: choose Deutsch, Español or Português in Settings or the footer, and the app, emails and notifications follow, on every device you use."
-msgstr ""
-
-#: src/app/release-highlights.ts
-msgid "**Shared moments**: organizers mark lunch or a keynote as a striped band across every room, so hosts see when most people are away, and can still book there."
 msgstr ""
 
 #: src/app/release-highlights.ts
