@@ -64,7 +64,7 @@ export function Footer({
       className={`${inline ? "" : "mt-auto "}border-t border-line-subtle bg-surface-sunken py-2`}
     >
       <div
-        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 text-xs text-fg-subtle md:grid md:grid-cols-[1fr_auto_1fr] ${inline ? "sticky left-0 max-w-[100dvw]" : ""}`}
+        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 text-xs text-fg-subtle md:grid md:grid-cols-[1fr_auto_1fr] ${inline ? "sticky left-0 max-w-[var(--scroller-width,100dvw)]" : ""}`}
       >
         <div className="md:justify-self-start">
           <Tooltip content={t`What's new`}>
