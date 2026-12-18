@@ -416,10 +416,9 @@
       <section class="self-host">
         <h2>Self-host in minutes</h2>
         <p>
-          SchellingBoard runs on Node.js / Bun with an SQLite database — no
-          external services required. Clone the repo, set
-          <code>DATABASE_URL</code>, run migrations, and start the server. See
-          the
+          SchellingBoard runs as one Docker container with an SQLite database —
+          no external services required. Start it with a single
+          <code>docker run</code>; database changes apply on start. See the
           <a href="https://docs.schellingboard.org/self-hosting/deployment/"
             >deployment guide</a
           >
