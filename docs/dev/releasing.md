@@ -18,6 +18,7 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
 - [ ] Tag pushed (point of no return)
 - [ ] Release workflow green
 - [ ] Changelog and in-app notes reopened
+- [ ] Docker Hub description updated, if `docs/dockerhub.md` changed
 
 ## Steps
 
@@ -71,6 +72,12 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
    `packages/domain/src/release-notes.ts`, add a new first entry with `version: "Unreleased"` and no
    `date`, and add an empty `Unreleased` list to `releaseHighlights`. Drop highlights of releases
    the modal no longer shows.
+
+5. **Update the Docker Hub description**, if
+   [`docs/dockerhub.md`](https://github.com/schellingboard/schellingboard/blob/main/docs/dockerhub.md)
+   changed since the last release. Paste it into the overview on
+   [Docker Hub](https://hub.docker.com/r/schellingboard/schellingboard). The short description is
+   "Let your attendees build the program: propose, vote and schedule unconference sessions."
 
 ## What the release workflow does
 

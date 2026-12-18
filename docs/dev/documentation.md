@@ -13,6 +13,10 @@ second, and nobody should land on the wrong one. Keeping the developer docs unve
 docs versioned follows from the same split — user docs must describe the release someone is running,
 while developer docs must describe the branch they are working on.
 
+The overview on [Docker Hub](https://hub.docker.com/r/schellingboard/schellingboard) comes from
+[`docs/dockerhub.md`](https://github.com/schellingboard/schellingboard/blob/main/docs/dockerhub.md),
+pasted in by hand at release time (see [Releasing](releasing.md)).
+
 ## Visitor counts
 
 The three sites and the [public demo](demo.md) report to one GoatCounter site,
