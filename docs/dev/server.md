@@ -188,9 +188,8 @@ sender, which is how the runner's optimistic prediction knows its command has ar
 `make arch` enforces the layout (see [Architecture rules](architecture-rules.md)): the kernel
 reaches no module, HTTP code or framework, even indirectly; `application/` imports no HTTP,
 framework or `db/` code beyond the container's types, and never calls the container; a module is
-imported only through its `module.ts`, by other modules, tests and `app/` alike; `app/` reaches
-`server/` only through `module.ts`, `composition.ts`, the kernel and `http/app.ts`; `server/` never
-imports `app/`; `packages/api-client` imports only `openapi-fetch`.
+imported only through its `module.ts`, by other modules and tests alike; `server/feed/` loads no
+`db/` code; nothing imports `apps/web`; `packages/api-client` imports only `openapi-fetch`.
 
 ## Testing
 

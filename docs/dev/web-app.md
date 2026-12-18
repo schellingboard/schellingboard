@@ -143,7 +143,7 @@ opening). A viewer change closes the feed and opens the event again.
 
 Unit tests sit next to the code (`*.test.ts(x)`) and run in the `web` Vitest project under happy-dom
 as part of `make test`. Components are tested with `@testing-library/react` and `user-event`
-(cleanup is registered in `src/test-setup.ts`), through roles and names, never styling. Screens are
+(cleanup is registered in `src/test-setup.tsx`), through roles and names, never styling. Screens are
 covered by the E2E suite; there is no browser component runner.
 
 ## Opening a panel and closing it
