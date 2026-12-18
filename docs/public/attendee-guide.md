@@ -102,6 +102,11 @@ reply.
 During the **voting** phase, react to each proposal with ❤️ Interested, ⭐ Maybe, or 👋 Skip. Click
 your choice again to remove it.
 
+- ❤️ **Interested** — you would likely attend.
+- ⭐ **Maybe** — you might attend, depending on what else runs at the same time.
+- 👋 **Skip** — you would not attend. It is not a downvote, but it tells hosts to expect fewer
+  people.
+
 The fastest way is **"Go to Quick Voting!"** on the proposals page: one proposal at a time, with its
 comments, skipping the ones you've already voted on, counting down how many are left. Tap a
 proposal's title to open it in full, for example to comment; closing it brings you back to where you
