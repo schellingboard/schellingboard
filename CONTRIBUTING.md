@@ -2,7 +2,7 @@
 
 SchellingBoard is a self-hosted scheduling app for participant-driven events: attendees propose
 sessions, vote on them, and the accepted ones are scheduled onto a grid of rooms and time slots. It
-is Next.js, TypeScript and SQLite, run with Bun.
+is TypeScript (a Hono server and a React app) on SQLite, run with Bun.
 
 **The developer documentation is at
 [developers.schellingboard.org](https://developers.schellingboard.org)** — how to set up and run the
