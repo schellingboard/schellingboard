@@ -55,8 +55,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Label changes appear without reloading**
   ([#629](https://github.com/schellingboard/schellingboard/issues/629)): badges and filters follow
   an organizer's edits live.
-- **Profile comments belong to one event**: they are written and read inside an event. Existing
-  comments move to the event their author and subject share.
+- **People are seen per event**: the directory, profiles and profile comments live inside each
+  event, for its own people. Hosts must be members of the event.
 
 ### Fixed
 

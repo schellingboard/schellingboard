@@ -473,7 +473,8 @@ The directory lists everyone at the event, 50 to a page (change it under the lis
 first couple of lines of their bio, or their first answered conversation starter if they haven't
 written one — so you can read who is coming without opening anything. With a mouse, hovering over a
 person's name anywhere else (hosts, attendees, comments) shows the same photo and short summary in a
-small card.
+small card. The directory and profiles are only for the event's own people (in an _Open_ event, for
+anyone), and they show each person only through this event.
 
 ![Searchable attendee directory with avatars, bios, and Session host badges](../screenshots/attendees.webp)
 
@@ -486,8 +487,8 @@ small card.
   to people holding any picked label, and searching a label's name finds them too.
 - **Filters combine**: someone must pass every active filter. **Session host**, **Has profile**
   (anyone who filled in a bio, pronouns, location, languages, photo, an answered conversation
-  starter or a contact detail), and **Open to 1-on-1s** (anyone with slots still to come, at any
-  event on the site). The last one only appears while at least one event is open for 1-on-1s.
+  starter or a contact detail), and **Open to 1-on-1s** (anyone with slots still to come at this
+  event). The last one only appears while this event is open for 1-on-1s.
 - **Sort by → Recently updated** is the quick way to see who has filled theirs in since you last
   looked. Each row shows when the profile last changed; empty profiles show no date and come last.
   While searching, results stay ordered by match instead, so the sort choice is unavailable.

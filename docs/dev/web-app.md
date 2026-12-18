@@ -20,8 +20,9 @@ TanStack Router, styled with Tailwind and the colour tokens in `styles/tokens.cs
   has params or scheduling has started, else to `/{slug}/proposals`; `app/event-landing.tsx`),
   `/{slug}/schedule` (the schedule), `/{slug}/proposals/**` (list, quick voting, new, edit;
   `/{slug}/proposals/:id` opens the proposal panel), the session forms, `/{slug}/meetings`,
-  `/guests/**`, `/settings` (with its Account security section; `/account-security` redirects to
-  `/settings#security`), `/notifications`, `/auth/login`, `/auth/reset`, `/login` (the site
+  `/{slug}/people/**`, `/guests/**` (old addresses: into an event's people page; `/guests/edit` is
+  the profile form), `/settings` (with its Account security section; `/account-security` redirects
+  to `/settings#security`), `/notifications`, `/auth/login`, `/auth/reset`, `/login` (the site
   password, open to visitors without the cookie; `POST /api/v1/auth/site`) (`app/account-pages.tsx`)
   and `/admin/**` (`app/admin-pages.tsx`). Anything else is "Page not found".
 

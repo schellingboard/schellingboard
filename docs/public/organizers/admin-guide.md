@@ -85,8 +85,8 @@ ignored), so a wrong setup is visible at once.
 
 - **Name** (required) — the URL slug is derived from the name once, at creation, and never changes
   afterwards even if you rename the event later. This keeps existing links/bookmarks working.
-  `admin`, `api`, `comments`, `e`, `guests`, `join`, `legacy`, `login`, `media`, `notifications`
-  and `settings` can't be used as event names.
+  `admin`, `api`, `comments`, `e`, `guests`, `join`, `legacy`, `login`, `media`, `notifications` and
+  `settings` can't be used as event names.
 - **Description** (Markdown), **Website**, **Timezone** (required, type to search — all dates/times
   for this event are edited in this zone), **Icon** (shown beside the event's name in the menu and
   on the home page; hover an icon to see its name).
@@ -190,6 +190,8 @@ quick; saving an edit sets the guest's events to those ticked.
 - **A guest must be assigned to an event before they can vote, RSVP, or add a proposal/session in
   it** — being in the global list isn't enough. This is enforced server-side.
 - There are no roles — every assigned guest has identical capabilities.
+- **A host is always a member.** The host lists offer only the event's guests, and removing a guest
+  who still hosts a session or proposal there is refused.
 - **CSV import**: header row needs `name` and `email` columns (any order, delimiter auto-detected:
   comma, semicolon, or tab). The whole file is rejected if any row is invalid (line numbers given).
   An empty email makes a user without one. Existing users (matched by email, or by exact name when
