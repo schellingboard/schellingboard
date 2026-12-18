@@ -14,13 +14,14 @@ final schedule. Built with Next.js and SQLite.
 <p align="center">
   <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg">
     <img
-      src="docs/screenshots/explainer-video.webp"
+      src="docs/screenshots/explainer-video-play.webp"
       alt="Watch the SchellingBoard introduction on YouTube"
       width="560"
     />
   </a>
   <br />
-  <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg">▶ Watch the three-minute introduction</a>
+  SchellingBoard in three minutes &middot;
+  <a href="https://www.youtube.com/watch?v=Pzl6A3nb2kg">Watch on YouTube</a>
 </p>
 
 The name is a tongue-in-cheek reference to

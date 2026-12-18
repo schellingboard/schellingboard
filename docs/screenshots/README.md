@@ -106,3 +106,6 @@ What each shot shows. Recapture them all when the UI changes materially.
   visitor presses play. Not captured by `make screenshots`; convert it from the render described in
   `video/README.md`:
   `cwebp -q 82 video/out/en-thumbnail.png -o docs/screenshots/explainer-video.webp`
+- `explainer-video-play.webp` — The same cover with the play button drawn on, for the repository
+  README, where GitHub cannot overlay one. Rebuild it with the button from `www/index.html`, 140 px
+  wide and centered.
