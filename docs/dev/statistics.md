@@ -20,7 +20,7 @@ most have a chart. The same page serves a past event after an upgrade.
 | sessions             | start/end; no creation time   | origin derived ([ADR 0019](adr/0019-statistics.md#session-origin)) |
 | rsvps                | no                            | no RSVP timeline, no cancellations                                 |
 | attendee count       | —                             | host-reported, nullable (NULL = not reported)                      |
-| comments, likes      | `created_time`                | profile comments have no event: scope by profile's membership      |
+| comments, likes      | `created_time`                | profile comments carry their event                                 |
 | meetings             | `created_at`, `responded_at`  | `responded_at` = last status change; expired derived               |
 | meeting availability | slot                          | who offered how much                                               |
 | notifications        | `created_at`, `read_at`       | read rate per type; guests can delete them                         |
@@ -158,8 +158,7 @@ deleted. Comments per day. Comments per author (histogram). The most discussed p
 sessions are a column in their tables, not a separate list. Comments by an excluded host and
 comments on filtered sessions or proposals leave; a deleted comment keeps no author, so only its
 target filters it. Deleted counts only tombstones: a deleted comment without replies is removed from
-the database. Profile comments have no event, so on a multi-event site they count in every event the
-member belongs to. Section absent when the event has no comments.
+the database. Section absent when the event has no comments.
 
 ### 9. Notifications
 

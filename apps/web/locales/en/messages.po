@@ -5150,10 +5150,6 @@ msgstr "Profile"
 msgid "Profile avatar of {name}"
 msgstr "Profile avatar of {name}"
 
-#: src/features/admin/stats-figures.tsx
-msgid "Profile comments have no event: on a site with several events they count in every event the member belongs to."
-msgstr "Profile comments have no event: on a site with several events they count in every event the member belongs to."
-
 #: src/features/admin/stats-text.ts
 msgid "Profile fields filled in per member"
 msgstr "Profile fields filled in per member"

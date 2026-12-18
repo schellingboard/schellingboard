@@ -344,8 +344,7 @@ nothing is saved.
 - **Response times for 1-on-1s are partial.** A later cancel overwrites the time of the answer, so
   only requests still accepted or declined are timed. A pending request counts as expired once its
   slot has started.
-- **Comments on a profile have no event.** On a site with several events they count in every event
-  the member belongs to. In-app notifications likewise count all events of the members, and a
+- **Notifications have no event.** In-app notifications count all events of the members, and a
   notification someone deleted unread is not counted, so the read share is a lower bound.
 
 ### Privacy

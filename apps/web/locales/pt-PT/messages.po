@@ -5150,10 +5150,6 @@ msgstr "Perfil"
 msgid "Profile avatar of {name}"
 msgstr "Avatar de perfil de {name}"
 
-#: src/features/admin/stats-figures.tsx
-msgid "Profile comments have no event: on a site with several events they count in every event the member belongs to."
-msgstr "Os comentários de perfil não têm evento: num site com vários eventos contam em cada evento a que o membro pertence."
-
 #: src/features/admin/stats-text.ts
 msgid "Profile fields filled in per member"
 msgstr "Campos do perfil preenchidos por membro"

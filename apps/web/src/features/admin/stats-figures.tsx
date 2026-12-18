@@ -1003,7 +1003,6 @@ export const FIGURES: Figure[] = [
     table: "comments-targets",
     help: [
       msg`Comments on proposals, sessions and profiles. Deleted counts comments kept as a placeholder because they had replies.`,
-      msg`Profile comments have no event: on a site with several events they count in every event the member belongs to.`,
     ],
   },
   {

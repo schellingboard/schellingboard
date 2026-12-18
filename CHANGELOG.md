@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Statistics help on profile comments**: it said they count in every event of a person; since
+  5.5.0 they count only in the event they were written in.
+
 ## [5.5.1] - 2026-12-17
 
 ### Changed
