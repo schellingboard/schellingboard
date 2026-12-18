@@ -45,9 +45,8 @@ build enforces today are in [Architecture rules](architecture-rules.md).
    AUTH_SECRET=<generated via openssl rand -base64 32>
    ```
 
-   See [Environment variables](#environment-variables) below for all options. Note: `AUTH_SECRET` is
-   required only when `SITE_PASSWORD` is set or guests protect their name (it signs their session
-   cookies). Omitting this file uses sensible defaults.
+   See [Environment variables](#environment-variables) below for all options. Without `AUTH_SECRET`,
+   nobody can sign in, the seeded site admin included.
 
 3. (Optional) Seed the database with test data:
 
@@ -115,9 +114,9 @@ See
 [Configuration](https://docs.schellingboard.org/self-hosting/configuration/#environment-variables)
 for the full list and descriptions.
 
-For local development, `DATABASE_URL` is the only required variable — unlike Docker, no default is
-provided (e.g. `file:./data.db`). `AUTH_SECRET` is additionally required when `SITE_PASSWORD` is set
-or guests protect their name (it signs their session cookies); generate one with:
+For local development, `DATABASE_URL` defaults to `file:./data.db`. `AUTH_SECRET` signs every
+sign-in cookie (site password, site admins, verified events, join links, protected names), so set it
+before signing in; generate one with:
 
 ```bash
 openssl rand -base64 32
