@@ -85,7 +85,8 @@ ignored), so a wrong setup is visible at once.
 
 - **Name** (required) — the URL slug is derived from the name once, at creation, and never changes
   afterwards even if you rename the event later. This keeps existing links/bookmarks working.
-  `admin`, `api`, `login`, and `media` can't be used as event names.
+  `admin`, `api`, `comments`, `e`, `guests`, `join`, `legacy`, `login`, `media`, `notifications`
+  and `settings` can't be used as event names.
 - **Description** (Markdown), **Website**, **Timezone** (required, type to search — all dates/times
   for this event are edited in this zone), **Icon** (shown beside the event's name in the menu and
   on the home page; hover an icon to see its name).
