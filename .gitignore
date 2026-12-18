@@ -119,3 +119,6 @@ load-tmp/
 /video/node_modules/
 /video/public/
 /video/out/
+
+# docmd build cache
+.docmd/
