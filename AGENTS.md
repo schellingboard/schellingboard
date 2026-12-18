@@ -111,12 +111,12 @@ conventions — see [docs/dev/github-issues.md](docs/dev/github-issues.md) for t
 
 ### jj paths with special characters
 
-Paths like `app/legacy/(site)/[eventSlug]/...` break jj's default parsing: `()` are fileset grouping
+Paths like `routes/(site)/[eventSlug]/...` break jj's default parsing: `()` are fileset grouping
 operators, and `[eventSlug]` is read as a glob character class (matches nothing). Fix: use `file:`
 (exact match) and quote it:
 
 ```
-jj commit -m "message" -- 'file:"app/legacy/(site)/[eventSlug]/session-block.tsx"'
+jj commit -m "message" -- 'file:"routes/(site)/[eventSlug]/page.tsx"'
 ```
 
 ### Squashing
@@ -164,7 +164,7 @@ jj squash --from <commit> --to @ -m "message" -- <path>
   run it by hand after touching the `Dockerfile`, the standalone build, or anything path-, upload-
   or migration-related — well before a release. The container runs in UTC, so it catches dates
   formatted in the ambient time zone; format in the event's zone
-- **Integration** (Vitest, real DB): high coverage of business logic via repositories/server actions
+- **Integration** (Vitest, real DB): high coverage of business logic via repositories and use cases
 - **Release upgrade** (Vitest, part of `make test`): migrates a released version's seeded database
   forward and exercises CRUD on it. Add a fixture only when releasing
   (`make dump-release-db VERSION=vX.Y.Z`), never by hand
@@ -224,7 +224,7 @@ from code you are already changing is welcome; a sweeping cleanup of untouched f
 
 #### Examples from this codebase
 
-Bad — `app/legacy/(site)/context.tsx` narrates itself; every one of these should be deleted:
+Bad — from a since-removed file that narrated itself; every one of these should be deleted:
 
 ```ts
 // update RSVPs optimistically      <- the function is named updateRsvp
@@ -235,22 +235,21 @@ Bad — `app/legacy/(site)/context.tsx` narrates itself; every one of these shou
 // Update existing vote / Add new vote if none exists
 ```
 
-Good — each says something the code cannot (`app/api/rsvps/route.ts`,
-`server/modules/proposals/application/votes.ts`, `app/components/avatar.tsx`):
+Good — each says something the code cannot (`server/http/create-app.ts`,
+`server/modules/proposals/application/votes.ts`, `server/kernel/rate-limit.ts`):
 
 ```ts
-// Without an explicit no-store, browsers heuristically cache this response
-// and show stale votes after a reload.
-const NO_STORE = { headers: { "cache-control": "no-store" } };
+// Without an explicit no-store, browsers heuristically cache reads and show
+// stale data after a reload.
+app.use("*", async (c, next) => {
 
 // Atomic upsert: concurrent requests for the same (guest, proposal)
 // cannot produce duplicate votes.
-await repos.votes.upsert({ proposalId, guestId, choice });
+await tx.votes.upsert({ proposalId, guestId, choice });
 
-// Matches the box above (h-28 = 112px, ...). Stored avatars are up to 1024px, so
-// declaring the displayed size is what keeps next/image's 2x srcset entry at a
-// thumbnail-sized rendition instead of a 640px one.
-const renderedSize = { lg: 112, md: 64, sm: 48 }[size];
+// The E2E suite's browsers all come from one address, so they share one
+// bucket; its env file raises the burst instead of the code knowing about tests.
+export const apiLimit = (): BucketLimit => ({
 ```
 
 ## Autonomous runs
