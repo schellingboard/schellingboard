@@ -20,7 +20,7 @@ function getAuthSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (!secret) {
     throw new Error(
-      "AUTH_SECRET environment variable must be set when SITE_PASSWORD is set or guests protect their name"
+      "AUTH_SECRET must be set to sign anyone in; generate one with `openssl rand -base64 32`"
     );
   }
   if (secret.length < MIN_AUTH_SECRET_LENGTH) {
