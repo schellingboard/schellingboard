@@ -11,9 +11,9 @@
     "@floating-ui/react": "^0.27.20",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
-    "@hono/node-server": "^2.1.12",
+    "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.4",
-    "@hookform/resolvers": "^7.0.16",
+    "@hookform/resolvers": "^7.0.20",
     "@lingui/core": "6.13.0",
     "@lingui/message-utils": "6.13.0",
     "@react-email/render": "^2.3.2",
@@ -80,7 +80,7 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^6",
-    "typescript-eslint": "^8.75.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5"
   },
   "overrides": {
