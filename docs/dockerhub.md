@@ -8,6 +8,10 @@ put them on a shared schedule.
 [Documentation](https://docs.schellingboard.org) ·
 [Source](https://github.com/schellingboard/schellingboard)
 
+[![Watch the SchellingBoard introduction on YouTube](https://raw.githubusercontent.com/schellingboard/schellingboard/main/docs/screenshots/explainer-video-play.webp)](https://www.youtube.com/watch?v=Pzl6A3nb2kg)
+
+SchellingBoard in three minutes · [Watch on YouTube](https://www.youtube.com/watch?v=Pzl6A3nb2kg)
+
 ![Scheduling grid](https://raw.githubusercontent.com/schellingboard/schellingboard/main/docs/screenshots/schedule-grid.webp)
 
 ## Quick start
