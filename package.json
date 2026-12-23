@@ -82,5 +82,8 @@
     "typescript": "^6",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5"
+  },
+  "overrides": {
+    "domutils": "^4.1.0"
   }
 }
