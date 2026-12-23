@@ -84,6 +84,8 @@ minor release, so `v3.2.1` republishes the `3.2` documentation.
 Triggered by a `v*.*.*` tag, in one job, so nothing is published until everything before it has
 passed:
 
+- **Audits the dependencies** (`make audit`). Pull requests only fail on advisories they add; a
+  daily workflow (`audit.yml`) and this step catch the ones published since.
 - **Builds the image** through `scripts/docker-build.sh` — the same script `make docker-build` runs
   — with `APP_VERSION` taken from the tag rather than from `scripts/app-version.js`, which asks `jj`
   or `git describe` and can't be trusted on a CI checkout.
