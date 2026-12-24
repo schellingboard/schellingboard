@@ -1,5 +1,5 @@
 import { ranks, spearman } from "@schellingboard/domain/stats/correlation";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 describe("spearman", { tags: ["021-US1"] }, () => {
@@ -33,7 +33,7 @@ describe("spearman", { tags: ["021-US1"] }, () => {
     expect(spearman(many, many).tooFew).toBe(false);
   });
 
-  it("property: stays within [-1, 1] and is symmetric", () => {
+  it("property: stays within [-1, 1] and is symmetric", async () => {
     const pairs = fc.array(
       fc.tuple(
         fc.integer({ min: -50, max: 50 }),
@@ -41,7 +41,7 @@ describe("spearman", { tags: ["021-US1"] }, () => {
       ),
       { minLength: 3, maxLength: 30 }
     );
-    fc.assert(
+    await fc.assert(
       fc.property(pairs, (list) => {
         const xs = list.map(([x]) => x);
         const ys = list.map(([, y]) => y);

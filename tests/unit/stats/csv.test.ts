@@ -1,5 +1,5 @@
 import { encodeCsv } from "@schellingboard/domain/stats/csv";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 const cols = [{ label: "Title" }, { label: "RSVPs" }];
@@ -41,9 +41,9 @@ describe("encodeCsv", { tags: ["021-US2"] }, () => {
     expect(encodeCsv([{ label: "=x" }], [])).toBe("\uFEFF'=x\r\n");
   });
 
-  it("property: a plain cell never starts with a formula character", () => {
+  it("property: a plain cell never starts with a formula character", async () => {
     const plain = fc.stringMatching(/^[a-z=+@-]{1,6}$/);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(plain, { minLength: 1, maxLength: 5 }), (cells) => {
         const rows = encodeCsv(
           [{ label: "H" }],

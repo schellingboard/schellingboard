@@ -7,7 +7,7 @@ import {
   isSlotAligned,
   SLOT_INCREMENT_OPTIONS,
 } from "@schellingboard/domain/slots";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { RUNS } from "./property";
@@ -24,7 +24,7 @@ const offset = (inc: number) =>
   );
 
 describe("day windows (properties)", () => {
-  it("accepts a booking exactly when it is inside the window and on the grid", () => {
+  it("accepts a booking exactly when it is inside the window and on the grid", async () => {
     const booking = increment.chain((inc) =>
       fc.record({
         inc: fc.constant(inc),
@@ -35,7 +35,7 @@ describe("day windows (properties)", () => {
         endMin: offset(inc),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         booking,
         ({ inc, base, openSlots, windowSlots, startMin, endMin }) => {
@@ -63,8 +63,8 @@ describe("day windows (properties)", () => {
     );
   });
 
-  it("judges only the endpoints asked about", () => {
-    fc.assert(
+  it("judges only the endpoints asked about", async () => {
+    await fc.assert(
       fc.property(
         increment,
         fc.integer({ min: 0, max: 4_000_000_000_000 }),
@@ -96,10 +96,10 @@ describe("day windows (properties)", () => {
     );
   });
 
-  it("overlap is symmetric and means the intervals share time", () => {
+  it("overlap is symmetric and means the intervals share time", async () => {
     const instant = fc.integer({ min: 0, max: 1000 });
     const length = fc.integer({ min: 1, max: 500 });
-    fc.assert(
+    await fc.assert(
       fc.property(instant, length, instant, length, (a, aLen, b, bLen) => {
         const [aS, aE, bS, bE] = [a, a + aLen, b, b + bLen].map(
           (n) => new Date(n)
