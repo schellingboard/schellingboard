@@ -1,4 +1,4 @@
-import type fc from "fast-check";
+import type * as fc from "fast-check";
 
 // Random on every run; a failure prints the seed and counterexample, and
 // FC_SEED replays it.

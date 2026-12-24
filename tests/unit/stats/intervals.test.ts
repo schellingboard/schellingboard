@@ -8,7 +8,7 @@ import {
   overlappingCounts,
   utilization,
 } from "@schellingboard/domain/stats/intervals";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 const iv = (start: number, end: number) => ({ start, end });
@@ -61,8 +61,8 @@ describe("intervals", { tags: ["021-US1"] }, () => {
     expect(backToBackPairs([iv(0, 60), iv(30, 40), iv(65, 100)], 10)).toBe(1);
   });
 
-  it("property: gaps, utilization, merge and concurrency match a unit-by-unit timeline", () => {
-    fc.assert(
+  it("property: gaps, utilization, merge and concurrency match a unit-by-unit timeline", async () => {
+    await fc.assert(
       fc.property(fc.array(intervalArb, { maxLength: 15 }), (list) => {
         const window = iv(100, 900);
         const busy = (t: number) => list.some((i) => t >= i.start && t < i.end);
@@ -96,8 +96,8 @@ describe("intervals", { tags: ["021-US1"] }, () => {
     );
   });
 
-  it("property: concurrency is 1 without overlaps and at most the overlap count plus one", () => {
-    fc.assert(
+  it("property: concurrency is 1 without overlaps and at most the overlap count plus one", async () => {
+    await fc.assert(
       fc.property(
         fc.array(intervalArb, { minLength: 1, maxLength: 12 }),
         (list) => {
@@ -110,8 +110,8 @@ describe("intervals", { tags: ["021-US1"] }, () => {
     );
   });
 
-  it("property: merged intervals are sorted and disjoint", () => {
-    fc.assert(
+  it("property: merged intervals are sorted and disjoint", async () => {
+    await fc.assert(
       fc.property(fc.array(intervalArb, { maxLength: 15 }), (list) => {
         const merged = mergeIntervals(list);
         merged
@@ -136,8 +136,8 @@ describe("meanConcurrency", { tags: ["021-US4"] }, () => {
     expect(meanConcurrency([])).toBeNull();
   });
 
-  it("lies between 1 and the peak", () => {
-    fc.assert(
+  it("lies between 1 and the peak", async () => {
+    await fc.assert(
       fc.property(fc.array(intervalArb, { minLength: 1 }), (list) => {
         const mean = meanConcurrency(list)!;
         expect(mean).toBeGreaterThanOrEqual(1 - 1e-9);

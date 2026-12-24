@@ -4,7 +4,7 @@ import {
   headsUpDueTime,
   headsUpEligible,
 } from "@schellingboard/domain/reminder-schedule";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { RUNS } from "./property";
@@ -17,8 +17,8 @@ const length = fc.integer({ min: 1, max: 6 * HOUR });
 const maybe = fc.option(instant, { nil: null });
 
 describe("reminder eligibility (properties)", () => {
-  it("never sends a heads-up before it is due or once the session is over", () => {
-    fc.assert(
+  it("never sends a heads-up before it is due or once the session is over", async () => {
+    await fc.assert(
       fc.property(
         instant,
         instant,
@@ -71,8 +71,8 @@ describe("reminder eligibility (properties)", () => {
     );
   });
 
-  it("a heads-up's answer does not change while the session runs its window", () => {
-    fc.assert(
+  it("a heads-up's answer does not change while the session runs its window", async () => {
+    await fc.assert(
       fc.property(
         instant,
         length,
@@ -104,8 +104,8 @@ describe("reminder eligibility (properties)", () => {
     );
   });
 
-  it("never asks for a count that is already recorded, and once due stays eligible", () => {
-    fc.assert(
+  it("never asks for a count that is already recorded, and once due stays eligible", async () => {
+    await fc.assert(
       fc.property(
         instant,
         instant,

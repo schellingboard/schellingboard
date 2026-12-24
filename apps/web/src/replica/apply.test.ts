@@ -2,7 +2,7 @@
 import type { FeedMessage } from "@schellingboard/contracts/feed";
 import { apply } from "@schellingboard/contracts/feed-apply";
 import { VoteChoice } from "@schellingboard/domain/vote";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { snapshot } from "./snapshot-fixture";
@@ -182,7 +182,7 @@ describe("apply", () => {
     expect(after).toEqual({ ...snapshot, seq: 8 });
   });
 
-  it("ends in the same state however often a feed is replayed", () => {
+  it("ends in the same state however often a feed is replayed", async () => {
     const message = fc.record({
       gap: fc.integer({ min: 1, max: 3 }),
       again: fc.boolean(),
@@ -195,7 +195,7 @@ describe("apply", () => {
           .map((id) => ({ kind: "deleted" as const, id }))
       ),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(message, { maxLength: 20 }),
         fc.nat(),

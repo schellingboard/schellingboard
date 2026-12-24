@@ -3,7 +3,7 @@ import {
   median,
   quantile,
 } from "@schellingboard/domain/stats/binning";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 describe("binning", { tags: ["021-US1"] }, () => {
@@ -26,8 +26,8 @@ describe("binning", { tags: ["021-US1"] }, () => {
     expect(median([])).toBeNull();
   });
 
-  it("property: every value inside the edges lands in exactly one bin", () => {
-    fc.assert(
+  it("property: every value inside the edges lands in exactly one bin", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.integer({ min: 0, max: 100 })), (values) => {
         const total = histogram(values, [0, 10, 50, 100]).reduce(
           (s, b) => s + b.count,

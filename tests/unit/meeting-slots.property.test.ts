@@ -3,7 +3,7 @@ import {
   meetingSlotsForDay,
 } from "@schellingboard/domain/meeting-slots";
 import { SLOT_INCREMENT_OPTIONS } from "@schellingboard/domain/slots";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { RUNS } from "./property";
@@ -21,8 +21,8 @@ const day = fc
   }));
 
 describe("meeting slots (properties)", () => {
-  it("are contiguous, whole, inside the day and as many as fit", () => {
-    fc.assert(
+  it("are contiguous, whole, inside the day and as many as fit", async () => {
+    await fc.assert(
       fc.property(day, increment, (d, inc) => {
         const slots = meetingSlotsForDay(d, inc);
         const step = inc * MINUTE;
@@ -39,8 +39,8 @@ describe("meeting slots (properties)", () => {
     );
   });
 
-  it("a run is the next slots from its start, or null when the day ends first or the start is no slot", () => {
-    fc.assert(
+  it("a run is the next slots from its start, or null when the day ends first or the start is no slot", async () => {
+    await fc.assert(
       fc.property(
         day,
         increment,

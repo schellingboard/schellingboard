@@ -2,7 +2,7 @@ import {
   estimateAttendanceRange,
   proposalVoteStats,
 } from "@schellingboard/domain/proposal-vote-stats";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { RUNS } from "./property";
@@ -20,8 +20,8 @@ const input = fc.record({
 });
 
 describe("proposal vote stats (properties)", () => {
-  it("keeps every percentage in 0-100 and the estimate a sane range", () => {
-    fc.assert(
+  it("keeps every percentage in 0-100 and the estimate a sane range", async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const stats = proposalVoteStats(i);
         for (const pct of [
@@ -59,8 +59,8 @@ describe("proposal vote stats (properties)", () => {
       votes: 10 * k,
     });
 
-  it("keeps the midpoint wherever turnout is, and widens the range as turnout falls", () => {
-    fc.assert(
+  it("keeps the midpoint wherever turnout is, and widens the range as turnout falls", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 100 }),
         fc.integer({ min: 1, max: 100 }),

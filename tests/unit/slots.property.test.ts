@@ -5,7 +5,7 @@ import {
   slotDurationOptions,
   snapDurationToSlots,
 } from "@schellingboard/domain/slots";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { RUNS } from "./property";
@@ -14,8 +14,8 @@ const increment = fc.constantFrom(...SLOT_INCREMENT_OPTIONS);
 const maxDuration = fc.integer({ min: 0, max: 600 });
 
 describe("slot durations (properties)", () => {
-  it("offers at least one whole multiple of the increment, ascending, within the maximum", () => {
-    fc.assert(
+  it("offers at least one whole multiple of the increment, ascending, within the maximum", async () => {
+    await fc.assert(
       fc.property(increment, maxDuration, (inc, max) => {
         const options = slotDurationOptions(inc, max);
         expect(options.length).toBeGreaterThanOrEqual(1);
@@ -31,8 +31,8 @@ describe("slot durations (properties)", () => {
     );
   });
 
-  it("snaps to an offered duration, idempotently and monotonically", () => {
-    fc.assert(
+  it("snaps to an offered duration, idempotently and monotonically", async () => {
+    await fc.assert(
       fc.property(
         increment,
         maxDuration,
@@ -52,8 +52,8 @@ describe("slot durations (properties)", () => {
     );
   });
 
-  it("only offers durations that end on the grid, within the maximum and past the break", () => {
-    fc.assert(
+  it("only offers durations that end on the grid, within the maximum and past the break", async () => {
+    await fc.assert(
       fc.property(
         increment,
         maxDuration,
@@ -84,8 +84,8 @@ describe("slot durations (properties)", () => {
     );
   });
 
-  it("flags a session only when it is longer than the longest option", () => {
-    fc.assert(
+  it("flags a session only when it is longer than the longest option", async () => {
+    await fc.assert(
       fc.property(
         increment,
         maxDuration,

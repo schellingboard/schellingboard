@@ -1,5 +1,5 @@
 import { pseudonymize } from "@schellingboard/domain/stats/pseudonyms";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 describe("pseudonymize", { tags: ["021-US1"] }, () => {
@@ -24,8 +24,8 @@ describe("pseudonymize", { tags: ["021-US1"] }, () => {
     expect(out[999].pseudonym).toBe("P1000");
   });
 
-  it("property: the order does not depend on the input order", () => {
-    fc.assert(
+  it("property: the order does not depend on the input order", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.array(fc.integer({ min: 0, max: 5 }), {
