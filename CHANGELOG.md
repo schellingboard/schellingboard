@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Dialogs fill the screen on phones**: forms, lists and information now do, instead of rising from
+  the bottom. Short confirmations stay at the bottom.
+
 ### Fixed
 
 - **Statistics help on profile comments**: it said they count in every event of a person; since

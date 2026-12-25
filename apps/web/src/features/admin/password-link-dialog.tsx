@@ -160,7 +160,12 @@ export function MakeSiteAdminDialog({
   const offerLink = !hadPassword || granted;
 
   return (
-    <Dialog open onClose={onClose} title={t`Make ${name} a site admin?`}>
+    <Dialog
+      open
+      onClose={onClose}
+      title={t`Make ${name} a site admin?`}
+      compact
+    >
       <div className="flex flex-col gap-3">
         {granted && (
           <p role="status" className="text-sm text-success-fg">
