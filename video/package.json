@@ -15,11 +15,11 @@
     "remotion": "4.0.550"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/luxon": "3.7.6",
     "@types/node": "^26",
     "@types/react": "^19",
     "tsx": "4.23.16",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
