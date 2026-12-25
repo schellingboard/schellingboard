@@ -260,7 +260,7 @@ export function NamePicker({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={t`Who are you?`} fullScreen>
+    <Dialog open={open} onClose={onClose} title={t`Who are you?`} fill>
       <label htmlFor={inputId} className="text-fg-subtle">
         {t`My name is:`}
       </label>

@@ -23,7 +23,7 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   return (
-    <Dialog open={open} onClose={onCancel} title={title}>
+    <Dialog open={open} onClose={onCancel} title={title} compact>
       <p>{message}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
