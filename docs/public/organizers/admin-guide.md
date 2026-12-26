@@ -144,6 +144,8 @@ ignored), so a wrong setup is visible at once.
   event name to confirm. It deletes everything in the event, and every member who is in no other
   event, except site admins. **Keep locations** is ticked by default; clear it to delete also the
   locations no other event uses. There is no undo, and backups keep a copy until they are rotated.
+  Thirty days after an event's last day, the events list reminds you to delete it; nothing is
+  deleted automatically.
 
 ![Admin event configuration form with name, dates, timezone, and scheduling settings](../../screenshots/admin-event-settings.webp)
 

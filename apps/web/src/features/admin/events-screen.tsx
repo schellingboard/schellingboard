@@ -1,6 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { IdentityMode } from "@schellingboard/domain/event";
+import {
+  DELETION_REMINDER_DAYS,
+  deletionReminderDue,
+  type IdentityMode,
+} from "@schellingboard/domain/event";
 import { formatEventDates } from "@schellingboard/domain/time";
 import { type FormEvent, useMemo, useState } from "react";
 
@@ -31,6 +35,15 @@ const DEFAULTS = {
 };
 
 const FIELD_NAMES = Object.keys(DEFAULTS);
+
+const reminderDue = (e: AdminEvent, now: string) =>
+  deletionReminderDue(
+    {
+      timezone: e.timezone,
+      lastDayStart: e.lastDayStart ? new Date(e.lastDayStart) : undefined,
+    },
+    new Date(now)
+  );
 
 function NewEventForm({
   calls,
@@ -161,6 +174,7 @@ function NewEventForm({
 export function AdminEventsScreen({
   status,
   events,
+  now,
   calls,
   onCreated,
   params,
@@ -168,6 +182,7 @@ export function AdminEventsScreen({
 }: {
   status: "loading" | "ready" | "error";
   events: AdminEvent[];
+  now: string;
   params: URLSearchParams;
   onParams: OnParams;
   calls: AdminEventCalls;
@@ -242,6 +257,14 @@ export function AdminEventsScreen({
                   {" · "}
                   {e.timezone}
                 </p>
+                {reminderDue(e, now) && (
+                  <p className="text-sm text-warning-fg">
+                    <Trans>
+                      Ended {DELETION_REMINDER_DAYS} days ago or more. Delete it
+                      once you no longer need its data.
+                    </Trans>
+                  </p>
+                )}
               </div>
               <a
                 href={`/admin/events/${e.id}`}
