@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Choose who can read an event**: organizers pick public, event link or signed-in members, see in
+  plain words who gets access, and copy or replace the event and kiosk links.
+
 ### Changed
 
 - **Dialogs fill the screen on phones**: forms, lists and information now do, instead of rising from

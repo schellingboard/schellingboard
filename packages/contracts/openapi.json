@@ -8991,6 +8991,69 @@
         "security": [{ "guestAuth": [] }]
       }
     },
+    "/api/v1/admin/events/{id}/rotate-link": {
+      "post": {
+        "tags": ["admin"],
+        "description": "Replaces the event link or the kiosk link with a new secret. Everyone holding the old one loses access.",
+        "parameters": [
+          {
+            "schema": { "type": "string", "minLength": 1 },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Retries with the same key get the first response (24 h)"
+            },
+            "required": false,
+            "description": "Retries with the same key get the first response (24 h)",
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["link", "kiosk"],
+                    "description": "link: the event link; kiosk: the program-only kiosk link"
+                  }
+                },
+                "required": ["kind"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event with its new link",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminEvent" }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "guestAuth": [] }]
+      }
+    },
     "/api/v1/admin/events/{id}/days": {
       "post": {
         "tags": ["admin"],

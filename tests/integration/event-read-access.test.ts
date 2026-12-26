@@ -18,9 +18,14 @@ import { GET, POST, PUT } from "@/tests/helpers/v1-route";
 
 import { createAdminAuthCookie } from "../helpers/admin-cookie";
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createGuest, createProposal } from "../helpers/factories";
+import {
+  createGuest,
+  createProposal,
+  createSession,
+} from "../helpers/factories";
 import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
 import { MIGRATIONS, migrationsBefore } from "../helpers/migrations";
+import { throughWeb } from "../helpers/through-web";
 
 let admin = "";
 
@@ -73,6 +78,68 @@ beforeEach(async () => {
   admin = `${c.name}=${c.value}`;
 });
 afterEach(() => vi.unstubAllEnvs());
+
+describe("rotating an event's links", { tags: ["023-US1"] }, () => {
+  const rotate = (id: string, kind: string, cookie = admin) =>
+    call("POST", `/admin/events/${id}/rotate-link`, {
+      body: { kind },
+      cookie,
+    });
+
+  it("replaces only the chosen token and ends the old link", async () => {
+    const { event } = await make();
+
+    const res = await rotate(event.id as string, "link");
+    const rotated = (await res.json()) as Json;
+
+    expect(res.status).toBe(200);
+    expect(rotated.linkToken).toMatch(/^[0-9a-f]{32}$/);
+    expect(rotated.linkToken).not.toBe(event.linkToken);
+    expect(rotated.kioskToken).toBe(event.kioskToken);
+    expect(rotated.version).toBe((event.version as number) + 1);
+    expect((await throughWeb(`/e/${event.linkToken}`)).status).toBe(404);
+    expect((await throughWeb(`/e/${rotated.linkToken}`)).status).toBe(302);
+  });
+
+  it("rotates the kiosk link on its own", async () => {
+    const { event } = await make();
+
+    const rotated = (await (
+      await rotate(event.id as string, "kiosk")
+    ).json()) as Json;
+
+    expect(rotated.linkToken).toBe(event.linkToken);
+    expect(rotated.kioskToken).not.toBe(event.kioskToken);
+  });
+
+  it("is for admins only, members and hosts included", async () => {
+    const { event } = await make();
+    const member = await createGuest({ eventId: event.id as string });
+    const host = await createGuest({ eventId: event.id as string });
+    await createSession(event.id as string, { hostIds: [host.id] });
+    const asGuest = async (id: string) =>
+      `${GUEST_COOKIE_NAME}=${await verifiedGuestValue(id)}`;
+
+    for (const cookie of [
+      "",
+      await asGuest(member.id),
+      await asGuest(host.id),
+    ]) {
+      expect((await rotate(event.id as string, "link", cookie)).status).toBe(
+        403
+      );
+    }
+
+    const after = (await (
+      await call("GET", `/admin/events/${event.id}`)
+    ).json()) as Json;
+    expect(after.linkToken).toBe(event.linkToken);
+  });
+
+  it("answers 404 for an unknown event", async () => {
+    expect((await rotate("nope", "link")).status).toBe(404);
+  });
+});
 
 describe("an event's read setting", { tags: ["023-US1"] }, () => {
   it("is public for a new event, with its own link and kiosk tokens", async () => {

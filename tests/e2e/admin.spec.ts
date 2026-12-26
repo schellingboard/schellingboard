@@ -281,6 +281,43 @@ test.describe("Admin UI", () => {
     }
   });
 
+  test("an organizer limits an event to its link and replaces the link @023-US1", async ({
+    page,
+  }) => {
+    await adminLogin(page);
+    const eventName = `E2E Link ${uniqueSuffix()}`;
+    await page.getByRole("button", { name: "New event" }).click();
+    await page.getByLabel("Name*").fill(eventName);
+    await page.getByRole("button", { name: "Create event" }).click();
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: eventName })
+      .getByRole("link", { name: "Manage" })
+      .click();
+
+    await page.getByLabel("Who can read").selectOption("public");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved!")).toBeVisible();
+    await expect(page.getByLabel("Event link", { exact: true })).toHaveCount(0);
+
+    await page.getByLabel("Who can read").selectOption("link");
+    await expect(
+      page.getByText("Everyone without the event link loses access.")
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved!")).toBeVisible();
+
+    const link = page.getByLabel("Event link", { exact: true });
+    await expect(link).toBeVisible();
+    const before = await link.inputValue();
+    await page.getByRole("button", { name: "Replace Event link" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Replace link" })
+      .click();
+    await expect(link).not.toHaveValue(before);
+  });
+
   test("an organizer defines a label for an event and gives it to a user @011-US7", async ({
     page,
   }) => {

@@ -3,6 +3,7 @@ import { createDay, deleteDay, updateDay } from "./days";
 import {
   createEvent,
   deleteEvent,
+  rotateEventLink,
   updateEvent,
   updateEventPhases,
 } from "./events";
@@ -18,6 +19,7 @@ export function createEventUseCases(deps: EventDeps) {
     updateEvent: updateEvent(deps),
     updateEventPhases: updateEventPhases(deps),
     deleteEvent: deleteEvent(deps),
+    rotateEventLink: rotateEventLink(deps),
     createDay: createDay(deps),
     updateDay: updateDay(deps),
     deleteDay: deleteDay(deps),

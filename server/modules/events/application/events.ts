@@ -36,6 +36,7 @@ import {
 import { recordingSessionCascade } from "@/server/kernel/session-cascade";
 import { recordingShownGuests } from "@/server/kernel/shown-guests";
 import type { Tx } from "@/server/kernel/unit-of-work";
+import { newEventToken } from "@/utils/event-token";
 import {
   eventNameToSlug,
   normalizeWebsiteUrl,
@@ -522,5 +523,26 @@ export const deleteEvent =
       );
       tx.record(changes.eventDeleted(event, by));
       return ok(undefined);
+    });
+  };
+
+export const rotateEventLink =
+  ({ uow }: EventDeps) =>
+  async (
+    actor: Actor,
+    input: { id: string; kind: "link" | "kiosk" },
+    now: Date
+  ): Promise<Result<StoredEvent>> => {
+    if (!actor.admin) return adminRequired();
+    return uow.run(async (tx) => {
+      const token = newEventToken();
+      const updated = await tx.events.update(input.id, {
+        ...(input.kind === "link"
+          ? { linkToken: token }
+          : { kioskToken: token }),
+      });
+      if (!updated) return eventNotFound();
+      tx.record(changes.eventChanged(updated, byAdmin(actor, now)));
+      return ok(updated);
     });
   };

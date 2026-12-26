@@ -108,6 +108,12 @@ export const adminEventViewSchema = eventViewSchema
   })
   .meta({ id: "AdminEvent" });
 
+export const rotateLinkBodySchema = z.object({
+  kind: z
+    .enum(["link", "kiosk"])
+    .describe("link: the event link; kiosk: the program-only kiosk link"),
+});
+
 export const eventUpdateBodySchema = eventSettingsBodySchema.extend({
   expectedVersion,
 });
