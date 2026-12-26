@@ -478,8 +478,8 @@ The directory lists everyone at the event, 50 to a page (change it under the lis
 first couple of lines of their bio, or their first answered conversation starter if they haven't
 written one — so you can read who is coming without opening anything. With a mouse, hovering over a
 person's name anywhere else (hosts, attendees, comments) shows the same photo and short summary in a
-small card. The directory and profiles are only for the event's own people (in an _Open_ event, for
-anyone), and they show each person only through this event.
+small card. The directory and profiles are only for the event's own people (on a public event with
+_Open_ identity, for anyone), and they show each person only through this event.
 
 ![Searchable attendee directory with avatars, bios, and Session host badges](../screenshots/attendees.webp)
 

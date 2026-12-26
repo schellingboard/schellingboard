@@ -42,7 +42,9 @@ Benefit and who breaks are given for each change. Since `/api/v1` is unreleased,
    The candidate list said nothing uses them; the SPA does (footer, people directory, session form,
    admin RSVP list). They answer what the replica cannot: the release status, the site-wide
    directory, a private-aware clash check, and who RSVPed. `/attendees` (every guest of the site)
-   and `/guests` (one event's guests) keep their names; the docs say how they differ.
+   and `/guests` (one event's guests) keep their names; the docs say how they differ. _Amended by
+   [ADR 0022](0022-event-access-and-people-scope.md) point 8: both removed; use
+   `/events/{slug}/people`._
 6. **Methods, not verbs, for removing one thing.** `POST /me/notifications/delete` becomes
    `DELETE /me/notifications?ids=…`; `POST /me/push-subscriptions/remove` becomes
    `DELETE /me/push-subscriptions?endpoint=…`; `POST /me/push-subscriptions/check` becomes
@@ -155,8 +157,8 @@ no expiry, so its URL cannot change.
   steps in the plan carry that and every other change above.
 - The API docs gain a compatibility section; clients that follow it survive every change listed in
   point 16.
-- Two small costs: `/attendees` and `/guests` keep two names for two lists, and the command verbs
-  stay a convention rather than a rule a tool checks.
+- Two small costs: `/attendees` and `/guests` keep two names for two lists (removed by ADR 0022),
+  and the command verbs stay a convention rather than a rule a tool checks.
 
 ## Alternatives
 

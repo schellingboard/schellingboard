@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-07, amended 2026-10-25 (proposals and votes join the snapshot and feed, see
-  [ADR 0016](0016-remaining-screen-families.md#amendment-to-adr-0014))
+  [ADR 0016](0016-remaining-screen-families.md#amendment-to-adr-0014)) and 2026-11-13 (the `event`
+  audience splits, see [ADR 0022](0022-event-access-and-people-scope.md) point 7)
 - **Issue:** #1111
 
 ## Context
@@ -79,7 +80,9 @@ it, including `version` where the row has one, so a form opened from the replica
   are deliberately not used: the ids are guest ids, and a stored `persons` row would name the wrong
   kind of id. Step 6 of the
   [path](https://github.com/schellingboard/schellingboard/blob/fb2a2cba1d05ab0421aee2985bc0d75db3c41323/docs/dev/target-architecture/10-path-from-here.md)
-  maps the stored kinds when persons arrive.
+  maps the stored kinds when persons arrive. _Amended by
+  [ADR 0022](0022-event-access-and-people-scope.md) point 7: `event` became `program` (rows above
+  marked `event`) and `insiders` (guest changes, labels); outsiders cannot connect._
 
 ### 2. Who receives guest-addressed changes
 

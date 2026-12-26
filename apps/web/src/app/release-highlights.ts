@@ -3,7 +3,9 @@ import { msg } from "@lingui/core/macro";
 
 /** Source text is English; the dates live in the domain's `releaseNotes`. */
 export const releaseHighlights: Record<string, MessageDescriptor[]> = {
-  Unreleased: [],
+  Unreleased: [
+    msg`**Each event decides who can read it**: public, a secret event link or signed-in members. The site password is gone.`,
+  ],
   "5.5.1": [
     msg`**Roomier events page on phones**: the list of events and the footer have more space, and event dates stay on one line.`,
     msg`**Cleaner schedule in Chrome**: no empty bar down the right edge, and the scrollbar no longer covers the schedule's "Live" status.`,

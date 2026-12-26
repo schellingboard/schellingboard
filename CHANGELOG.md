@@ -20,8 +20,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- **Choose who can read an event**: organizers pick public, event link or signed-in members, see in
-  plain words who gets access, and copy or replace the event and kiosk links.
 - **Delete your own account**: in Settings, once your name is protected. It lists what goes;
   sessions and proposals you co-host stay with the others.
 
@@ -31,13 +29,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   the bottom. Short confirmations stay at the bottom.
 - **Admins can pick a host from outside the event**: the host lists offer everyone, and picking
   someone who is not in the event asks to add them to it.
-- **The site password is gone**: each event decides who reads it. Before upgrading, see "Upgrading
-  from a site password" in the deployment guide.
-- **A home page that shows only what you may see**: visitors get the public events and a login form,
-  never a list of names; once logged in, your own events appear too.
 - **Deleting an event shows what goes and removes its people**: members in no other event go too
   (not site admins); locations stay unless you clear "Keep locations". The events list reminds you
   30 days after.
+- **Each event decides who can read it; the site password is gone**: public, secret event link or
+  signed-in members, plus a kiosk link; the home page lists no names. Before upgrading, read
+  "Upgrading from a site password" in the deployment guide.
 
 ### Removed
 
