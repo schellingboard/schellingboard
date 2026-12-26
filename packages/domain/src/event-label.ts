@@ -26,8 +26,8 @@ export type EventLabel = {
   guestIds: string[];
 };
 
-/** A label as an attendee's card shows it: with the event it belongs to. */
+/** A label as an attendee's card shows it. */
 export type AttendeeLabel = Pick<
   EventLabel,
-  "id" | "eventId" | "name" | "description" | "color"
-> & { eventName: string };
+  "id" | "name" | "description" | "color"
+>;
