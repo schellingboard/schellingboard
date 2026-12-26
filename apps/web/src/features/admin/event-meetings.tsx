@@ -256,12 +256,14 @@ export function EventMeetingsForm({
   event,
   points,
   calls,
+  onSaved,
   onChanged,
   onPointsChanged,
 }: {
   event: AdminEvent;
   points: MeetingPoint[];
   calls: AdminEventCalls;
+  onSaved: (event: AdminEvent) => void;
   /** The event is out of date: load it again. */
   onChanged: () => void;
   onPointsChanged: () => void;
@@ -287,7 +289,10 @@ export function EventMeetingsForm({
         key
       ),
     fieldNames: ["maxOpenMeetingRequests"],
-    onSaved: () => markSaved(form),
+    onSaved: (saved) => {
+      markSaved(form);
+      if (saved) onSaved(saved);
+    },
     onChanged,
   });
   const setField = <K extends keyof typeof form>(

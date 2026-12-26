@@ -161,12 +161,14 @@ function DetailsForm({
   days,
   sessions,
   calls,
+  onSaved,
   onChanged,
 }: {
   event: AdminEvent;
   days: AdminEventDay[];
   sessions: ScheduledSession[];
   calls: AdminEventCalls;
+  onSaved: (event: AdminEvent) => void;
   onChanged: () => void;
 }) {
   const { form, setForm, version, markSaved } = useEventSection(
@@ -201,7 +203,10 @@ function DetailsForm({
       "identityMode",
       "readAccess",
     ],
-    onSaved: () => markSaved(form),
+    onSaved: (saved) => {
+      markSaved(form);
+      if (saved) onSaved(saved);
+    },
     onChanged,
   });
   const setField =
@@ -420,10 +425,12 @@ const PHASE_KEYS = PHASES.flatMap((p) => [p.start, p.end]);
 function PhasesForm({
   event,
   calls,
+  onSaved,
   onChanged,
 }: {
   event: AdminEvent;
   calls: AdminEventCalls;
+  onSaved: (event: AdminEvent) => void;
   onChanged: () => void;
 }) {
   const timezone = event.timezone;
@@ -439,7 +446,10 @@ function PhasesForm({
   const section = useSectionSave({
     call: (key) => calls.updatePhases(event.id, body, version, key),
     fieldNames: PHASE_KEYS,
-    onSaved: () => markSaved(form),
+    onSaved: (saved) => {
+      markSaved(form);
+      if (saved) onSaved(saved);
+    },
     onChanged,
   });
   const setField = (key: PhaseKey) => (value: string) => {
@@ -575,42 +585,59 @@ export function EventConfigTab({
   onPointsChanged: () => void;
   onDeleted: () => void;
 }) {
+  // A save answers with the event's new version before the reload brings it:
+  // a section edited after that answer must send it, or its save is refused.
+  const [lastSaved, setLastSaved] = useState<AdminEvent | null>(null);
+  const current =
+    lastSaved && lastSaved.version > event.version ? lastSaved : event;
+  const onSaved = (next: AdminEvent) =>
+    setLastSaved((prev) =>
+      prev && prev.version >= next.version ? prev : next
+    );
   return (
     <div className="space-y-6">
       <div className="max-w-3xl space-y-8">
         <DetailsForm
-          event={event}
+          event={current}
           days={days}
           sessions={sessions}
           calls={calls}
+          onSaved={onSaved}
           onChanged={onChanged}
         />
         <EventLinks
-          eventId={event.id}
-          readAccess={event.readAccess}
+          eventId={current.id}
+          readAccess={current.readAccess}
           calls={calls}
+          onSaved={onSaved}
           onChanged={onChanged}
         />
-        <DangerZone event={event} calls={calls} onDeleted={onDeleted} />
+        <DangerZone event={current} calls={calls} onDeleted={onDeleted} />
       </div>
       <hr className="border-line-subtle" />
       <div className="max-w-3xl">
-        <PhasesForm event={event} calls={calls} onChanged={onChanged} />
+        <PhasesForm
+          event={current}
+          calls={calls}
+          onSaved={onSaved}
+          onChanged={onChanged}
+        />
       </div>
       <hr className="border-line-subtle" />
       <div className="max-w-3xl">
         <EventMeetingsForm
-          event={event}
+          event={current}
           points={points}
           calls={calls}
+          onSaved={onSaved}
           onChanged={onChanged}
           onPointsChanged={onPointsChanged}
         />
       </div>
       <hr className="border-line-subtle" />
       <EventDaysManager
-        eventId={event.id}
-        timezone={event.timezone}
+        eventId={current.id}
+        timezone={current.timezone}
         days={days}
         moments={moments}
         sessions={sessions}
@@ -619,8 +646,8 @@ export function EventConfigTab({
       />
       <hr className="border-line-subtle" />
       <EventMomentsManager
-        eventId={event.id}
-        timezone={event.timezone}
+        eventId={current.id}
+        timezone={current.timezone}
         days={days}
         moments={moments}
         calls={calls}

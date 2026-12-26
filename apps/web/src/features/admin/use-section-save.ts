@@ -22,15 +22,15 @@ export const shown = (mutation: {
   fixFields: boolean;
 }) => (mutation.fixFields ? null : mutation.error);
 
-export function useSectionSave({
+export function useSectionSave<R>({
   call,
   fieldNames,
   onSaved,
   onChanged,
 }: {
-  call: (key: string) => Promise<CommandResponse<unknown>>;
+  call: (key: string) => Promise<CommandResponse<R>>;
   fieldNames: string[];
-  onSaved: () => void;
+  onSaved: (saved: R | undefined) => void;
   onChanged: () => void;
 }) {
   const mutation = useFormMutation({
@@ -48,7 +48,7 @@ export function useSectionSave({
     const result = await mutation.submit();
     if (!result) return;
     if (result.ok) {
-      onSaved();
+      onSaved(result.data);
       setSaved(true);
       onChanged();
     } else if (result.kind === "conflict") {

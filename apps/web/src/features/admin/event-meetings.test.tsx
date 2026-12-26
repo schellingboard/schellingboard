@@ -43,6 +43,7 @@ const setup = (
         event={ev}
         points={points}
         calls={adminEventCalls(api)}
+        onSaved={vi.fn()}
         onChanged={onChanged}
         onPointsChanged={onPointsChanged}
       />
