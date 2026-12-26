@@ -61,6 +61,8 @@ const REASONS: Record<string, MessageDescriptor> = {
   "comment.notAllowed": msg`You cannot remove this comment.`,
   "comment.notFound": msg`This comment no longer exists.`,
   "comment.parentInvalid": msg`The comment you replied to no longer exists.`,
+  "siteAdmin.last": msg`You are the last site admin. Make someone else a site admin first.`,
+  "account.unverified": msg`Protect your name first, so that only you can delete your account.`,
 };
 
 export const reasonFor = (code: string): string | undefined =>

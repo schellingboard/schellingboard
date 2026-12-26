@@ -405,6 +405,7 @@ function Security({ api }: { api: AppServices["api"] }) {
       calls={calls}
       guest={{ id: viewer.guestId ?? "" }}
       reload={() => void query.load()}
+      onDeleted={() => hardNavigate("/")}
     />
   );
 }
