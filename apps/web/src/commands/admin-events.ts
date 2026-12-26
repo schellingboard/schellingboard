@@ -171,6 +171,7 @@ export function adminEventCalls(api: ApiClient) {
         description: string;
         durationMinutes: number | null;
         hostIds: string[];
+        addToEvent?: boolean;
       },
       expectedVersion: number,
       key: string

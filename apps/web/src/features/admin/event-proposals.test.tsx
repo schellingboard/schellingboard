@@ -145,6 +145,57 @@ describe("the event proposals manager", { tags: ["018-US1"] }, () => {
     });
   });
 
+  it(
+    "asks before adding a host who is not a member, then retries with addToEvent",
+    { tags: ["023-US4"] },
+    async () => {
+      const { region, calls, onChanged } = setup([proposal("p1", "Talk")], {
+        handler: (call) =>
+          (call.body as { addToEvent?: boolean }).addToEvent
+            ? Response.json(proposal("p1", "Talk"))
+            : Response.json(
+                {
+                  type: "about:blank",
+                  title: "host.notMember",
+                  status: 400,
+                  code: "host.notMember",
+                  detail: "Not members of this event: Bob",
+                  errors: [{ path: "g2", message: "Bob" }],
+                },
+                {
+                  status: 400,
+                  headers: { "content-type": "application/problem+json" },
+                }
+              ),
+      });
+
+      await userEvent.click(
+        within(region).getByRole("button", { name: "Edit Talk" })
+      );
+      await userEvent.click(within(region).getByLabelText("Hosts"));
+      await userEvent.click(screen.getByRole("option", { name: /Bob/ }));
+      await userEvent.click(
+        within(region).getByRole("button", { name: "Save" })
+      );
+
+      const dialog = await screen.findByRole("dialog", {
+        name: "Add to this event?",
+      });
+      expect(within(dialog).getByText(/Add Bob to this event/)).toBeTruthy();
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Add" })
+      );
+
+      await waitFor(() => expect(onChanged).toHaveBeenCalled());
+      expect(calls).toHaveLength(2);
+      expect(calls[1].body).toMatchObject({
+        hostIds: ["g2"],
+        addToEvent: true,
+      });
+      expect(calls[1].key).not.toBe(calls[0].key);
+    }
+  );
+
   it("refuses a fractional duration without sending", async () => {
     const { region, calls } = setup([proposal("p1", "Talk")]);
 

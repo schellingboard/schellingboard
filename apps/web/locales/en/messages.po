@@ -1068,6 +1068,15 @@ msgstr "Active members"
 msgid "Active members voted, RSVPed, proposed, hosted, commented or offered 1-on-1 times."
 msgstr "Active members voted, RSVPed, proposed, hosted, commented or offered 1-on-1 times."
 
+#: src/features/admin/add-to-event.tsx
+msgid "Add"
+msgstr "Add"
+
+#. placeholder {0}: (names ?? []).join(", ")
+#: src/features/admin/add-to-event.tsx
+msgid "Add {0} to this event? Hosts must be members of the event."
+msgstr "Add {0} to this event? Hosts must be members of the event."
+
 #: src/features/comments/comments-section.tsx
 msgid "Add a comment"
 msgstr "Add a comment"
@@ -1132,6 +1141,10 @@ msgstr "Add session"
 #: src/features/admin/event-moments.tsx
 msgid "Add shared moment"
 msgstr "Add shared moment"
+
+#: src/features/admin/add-to-event.tsx
+msgid "Add to this event?"
+msgstr "Add to this event?"
 
 #: src/features/admin/location-availability.tsx
 msgid "Add unavailable time"
@@ -1692,6 +1705,7 @@ msgstr "Cake"
 msgid "Calendar"
 msgstr "Calendar"
 
+#: src/features/admin/add-to-event.tsx
 #: src/features/admin/confirm-by-typing.tsx
 #: src/features/admin/event-days.tsx
 #: src/features/admin/event-labels.tsx
@@ -4491,8 +4505,8 @@ msgstr "No follow-up reminder"
 
 #: src/features/admin/event-proposals.tsx
 #: src/features/admin/event-sessions.tsx
-msgid "No guests assigned to this event yet."
-msgstr "No guests assigned to this event yet."
+msgid "No guests yet."
+msgstr "No guests yet."
 
 #: ../../emails/session-lost-host.tsx
 msgid "No host for: {title}"

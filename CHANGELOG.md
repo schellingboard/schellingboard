@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Dialogs fill the screen on phones**: forms, lists and information now do, instead of rising from
   the bottom. Short confirmations stay at the bottom.
+- **Admins can pick a host from outside the event**: the host lists offer everyone, and picking
+  someone who is not in the event asks to add them to it.
 
 ### Fixed
 
