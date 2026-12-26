@@ -6684,6 +6684,10 @@ msgstr ""
 msgid "That length is not allowed for this event."
 msgstr ""
 
+#: src/app/user-menu.tsx
+msgid "That person is also in an event you cannot read, so you cannot pick their name here."
+msgstr ""
+
 #: src/commands/failure-message.ts
 msgid "That picture cannot be used."
 msgstr ""

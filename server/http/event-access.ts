@@ -92,3 +92,32 @@ export async function readableEventAccess(
 export async function readableEventIds(req: Request): Promise<Set<string>> {
   return new Set((await readableEventAccess(req)).keys());
 }
+
+const actorOfRequest = (req: Request) => {
+  const cookies = parse(req.headers.get("cookie") ?? "");
+  return actorOf({
+    get: (name) =>
+      cookies[name] === undefined ? undefined : { value: cookies[name] },
+  });
+};
+
+/**
+ * A name may be taken only by someone who reads every one of its events as an
+ * insider: the profile is shared across them. A person in no event is for
+ * site admins only. Keeping one's own name, and a protected name (which the
+ * login path decides), are never refused here.
+ */
+export async function mayTakeName(
+  req: Request,
+  guestId: string
+): Promise<boolean> {
+  const repos = getRepositories();
+  const actor = await actorOfRequest(req);
+  if (actor.guest?.id === guestId) return true;
+  const credentials = await repos.guests.getAuthCredentials(guestId);
+  if (credentials?.authProtected) return true;
+  const shown = await repos.guests.listShownEventIds(guestId);
+  if (shown.length === 0) return actor.admin;
+  const tiers = await readableEventAccess(req);
+  return shown.every((id) => tiers.get(id) === "insider");
+}

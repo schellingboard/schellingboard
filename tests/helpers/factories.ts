@@ -250,3 +250,12 @@ export async function createUnavailability(
     end,
   });
 }
+
+/** A guest anyone may pick: a member of a public, open event. */
+export async function createPickableGuest(opts?: {
+  name?: string;
+}): Promise<Guest> {
+  const event = await createEvent({ identityMode: "open" });
+  await getRepositories().events.update(event.id, { readAccess: "public" });
+  return createGuest({ ...opts, eventId: event.id });
+}

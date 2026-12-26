@@ -230,6 +230,10 @@ export function NamePicker({
       return onChosen?.();
     }
     if (result.code === "guest.protected") return goToSignIn(guest.id);
+    if (result.code === "event.noAccess")
+      return setError(
+        msg`That person is also in an event you cannot read, so you cannot pick their name here.`
+      );
     setError(msg`Could not select that name — try again`);
   };
 
