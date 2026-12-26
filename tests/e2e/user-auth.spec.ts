@@ -5,7 +5,6 @@ import {
   newestBySubjectTo,
   skipWithoutMailpit,
 } from "../helpers/mailpit";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { openNameSwitcher, selectUser, tapUntilOpen } from "./helpers/user";
 
@@ -131,8 +130,7 @@ async function logInAs(page: Page, credential: string) {
 test("the name switcher focuses its search, and clearing it keeps the modal open @003-US1", async ({
   page,
 }) => {
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
 
   // Not openNameSwitcher: that helper clicks the search box, which would
   // focus it and hide the very thing under test. Opening by hand still needs
@@ -165,8 +163,7 @@ test("the name switcher focuses its search, and clearing it keeps the modal open
 test("logging out from the chip menu clears the selected name @003-US2", async ({
   page,
 }) => {
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await expect(headerChip(page, "Bob Test")).toBeVisible();
 
@@ -194,8 +191,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   // to just over the 30s default once parallel workers compete for the server.
   test.slow();
 
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
   await pickName(page, "Priya Sharma");
 
   // Enable protection: this emails a link to set the first password.
@@ -210,6 +206,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   const resetLink = await newestResetLink(PRIYA_EMAIL, resetBefore);
 
   // Open the link as if on a fresh device — it must not log us in.
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await expect(headerChip(page, "Bob Test")).toBeVisible();
   await page.goto(resetLink);
@@ -224,6 +221,7 @@ test("protect a name via emailed link, then log in with password and single-use 
 
   // Switching to Priya now demands the password; a wrong one is rejected.
   const priyaOption = page.getByRole("option", { name: /Priya Sharma/i });
+  await page.goto("/Hackathon");
   await openFilteredNameSwitcher(page, "Priya");
   await expect(priyaOption).toContainText("(password)");
   await priyaOption.click();
@@ -237,6 +235,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   await expect(headerChip(page, "Priya Sharma")).toBeVisible();
 
   // Log in with a single-use emailed code.
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await openFilteredNameSwitcher(page, "Priya");
   await priyaOption.click();
@@ -247,6 +246,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   await expect(headerChip(page, "Priya Sharma")).toBeVisible();
 
   // That code is single-use: it no longer works. The password still does.
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await openFilteredNameSwitcher(page, "Priya");
   await priyaOption.click();
@@ -265,6 +265,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   await expect(page.getByText("Password changed")).toBeVisible();
 
   // The new password works from a fresh switch.
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await openFilteredNameSwitcher(page, "Priya");
   await priyaOption.click();
@@ -279,6 +280,7 @@ test("protect a name via emailed link, then log in with password and single-use 
   await page.getByRole("button", { name: "Turn off protection" }).click();
   await expect(page.getByText("Protection turned off")).toBeVisible();
 
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await expect(headerChip(page, "Bob Test")).toBeVisible();
   await pickName(page, "Priya Sharma");
@@ -294,8 +296,7 @@ test("forgot password: reset it via an emailed link @003-US5", async ({
   );
   test.slow();
 
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
   await pickName(page, "Ahmad Karimi");
 
   // Protect Ahmad and set the first password via the emailed link.
@@ -306,6 +307,7 @@ test("forgot password: reset it via an emailed link @003-US5", async ({
   const link1 = await newestResetLink(AHMAD_EMAIL, before1);
   // Wait for the switch to settle before navigating: a goto racing the
   // logout-then-select reload aborts an in-flight request (console error).
+  await page.goto("/Hackathon");
   await selectUser(page, /Bob Test/i);
   await expect(headerChip(page, "Bob Test")).toBeVisible();
   await page.goto(link1);
@@ -315,6 +317,7 @@ test("forgot password: reset it via an emailed link @003-US5", async ({
 
   // Forgotten the password: request a reset from the login prompt.
   const ahmadOption = page.getByRole("option", { name: /Ahmad Karimi/i });
+  await page.goto("/Hackathon");
   await openFilteredNameSwitcher(page, "Ahmad");
   await ahmadOption.click();
   const before2 = await mailOnTop(RESET_SUBJECT, AHMAD_EMAIL);
@@ -329,6 +332,7 @@ test("forgot password: reset it via an emailed link @003-US5", async ({
   await page.getByRole("link", { name: /go to sign in/i }).click();
 
   // The new password works.
+  await page.goto("/Hackathon");
   await openFilteredNameSwitcher(page, "Ahmad");
   await ahmadOption.click();
   await logInAs(page, AHMAD_NEW_PASSWORD);
@@ -350,8 +354,7 @@ test("setting a password drops the selection the same browser was holding @003-U
   );
   test.slow();
 
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
   await pickName(page, "Thabo Ndlovu");
   await expect(headerChip(page, "Thabo Ndlovu")).toBeVisible();
 
@@ -371,15 +374,16 @@ test("setting a password drops the selection the same browser was holding @003-U
   // Setting the password logs this browser out, and the header says so right
   // away — no navigation and no reload in between.
   await expect(
-    page.getByRole("button", { name: "Your name", exact: true })
+    page.getByRole("link", { name: "Log in", exact: true })
   ).toBeVisible();
 
   await page.getByRole("link", { name: /go to sign in/i }).click();
   await expect(
-    page.getByRole("button", { name: "Your name", exact: true })
+    page.getByRole("link", { name: "Log in", exact: true })
   ).toBeVisible();
 
   // And the name is reachable again, now behind the password just set.
+  await page.goto("/Hackathon");
   await openFilteredNameSwitcher(page, "Thabo");
   await page.getByRole("option", { name: /Thabo Ndlovu/i }).click();
   await logInAs(page, THABO_PASSWORD);
@@ -402,8 +406,7 @@ test("a name protected from another device asks this browser to log in, not to p
   );
   test.slow();
 
-  await login(page);
-  await page.goto("/");
+  await page.goto("/Hackathon");
   await pickName(page, "Nadia Haddad");
   await expect(headerChip(page, "Nadia Haddad")).toBeVisible();
 
@@ -411,8 +414,7 @@ test("a name protected from another device asks this browser to log in, not to p
   // share the identity cookie.
   const phoneContext = await browser.newContext();
   const phone = await phoneContext.newPage();
-  await login(phone);
-  await phone.goto("/");
+  await phone.goto("/Hackathon");
   await pickName(phone, "Nadia Haddad");
   await phone.getByRole("button", { name: /your name/i }).click();
   await phone.getByRole("menuitem", { name: /settings/i }).click();

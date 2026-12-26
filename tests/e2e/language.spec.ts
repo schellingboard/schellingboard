@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
 
@@ -7,7 +6,6 @@ import { selectUser } from "./helpers/user";
 test("an attendee switches the app to German and back @022-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Chiara Bianchi/i);
   await page.getByRole("button", { name: /your name/i }).click();
@@ -46,7 +44,6 @@ test("an attendee switches the app to German and back @022-US1", async ({
 test("anyone switches the language from the footer @022-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
 

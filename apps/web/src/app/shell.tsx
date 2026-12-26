@@ -103,7 +103,7 @@ export type ShellProps = {
   currentPath: string;
   search: string;
   onClockChange: () => void;
-  /** A verified event: people sign in instead of picking a name. */
+  /** A verified event or the bare site: people sign in instead of picking a name. */
   signInOnly?: boolean;
   children: ReactNode;
 };

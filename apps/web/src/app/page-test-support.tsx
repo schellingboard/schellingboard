@@ -43,6 +43,20 @@ export async function open({
       });
     if (call.path === "/api/v1/me/identity")
       return Response.json({ guestId: identity });
+    if (call.path === "/api/v1/me/profile" && call.method === "GET")
+      return Response.json({
+        id: identity,
+        name: "Mia",
+        aboutMe: null,
+        avatarUrl: null,
+        pronouns: null,
+        basedIn: null,
+        prompts: null,
+        languages: null,
+        contacts: null,
+        profileUpdatedAt: null,
+        version: 1,
+      });
     if (call.path === "/api/v1/events")
       return Response.json({
         events: [

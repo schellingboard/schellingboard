@@ -1,4 +1,3 @@
-import { loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { filterChip, switchToView } from "./helpers/schedule";
 import { selectUser } from "./helpers/user";
@@ -8,7 +7,7 @@ import { selectUser } from "./helpers/user";
 test("the Clashes chip lists what overlaps in your schedule @007-US11", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference");
+  await page.goto("/Web-Unconference");
   await switchToView(page, "Agenda");
   await selectUser(page, "Zanele Khumalo");
 

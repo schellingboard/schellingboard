@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { expectImageLoaded } from "./helpers/images";
 
@@ -9,7 +8,6 @@ const GUEST = "Charlie Test";
 test("shows the photo big enough to recognise someone, without clicking @011-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await page.getByRole("link", { name: GUEST }).click();
   // Scoped to the profile: the list stays behind it, and its cards carry
@@ -55,7 +53,6 @@ test("shows the photo big enough to recognise someone, without clicking @011-US5
 test("enlarges a guest's photo in place and shrinks it again @011-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await page.getByRole("link", { name: GUEST }).click();
   const profile = page.getByRole("dialog");

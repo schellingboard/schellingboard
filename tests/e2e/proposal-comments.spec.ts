@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { openReplyForm, submitReply, toggleUntil } from "./helpers/comments";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
@@ -38,7 +37,6 @@ async function actAs(page: Page, name: RegExp) {
 test("posts a comment on a proposal and renders it as markdown @010-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   await actAs(page, /Alice Test/i);
 
@@ -66,7 +64,6 @@ test("posts a comment on a proposal and renders it as markdown @010-US1", async 
 test("edits a comment, showing when it was edited, then deletes it @010-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   await actAs(page, /Alice Test/i);
 
@@ -101,7 +98,6 @@ test("edits a comment, showing when it was edited, then deletes it @010-US4", as
 test("replies to a comment, collapses the thread, and permalinks to a reply @010-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit/proposals");
   await actAs(page, /Alice Test/i);
 
@@ -159,7 +155,6 @@ test("keeps replies readable when their parent is deleted @010-US4", async ({
   page,
   browser,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await actAs(page, /Alice Test/i);
 
@@ -172,7 +167,6 @@ test("keeps replies readable when their parent is deleted @010-US4", async ({
   // second context, not a second page: pages share the identity cookie.
   const bobContext = await browser.newContext();
   const bob = await bobContext.newPage();
-  await login(bob);
   await bob.goto("/Hackathon/proposals");
   await actAs(bob, /Bob Test/i);
   const bobModal = await openProposal(bob, TOMBSTONE_PROPOSAL);
@@ -198,7 +192,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
   page,
   browser,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference/proposals");
   await actAs(page, /Alice Test/i);
 
@@ -218,7 +211,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
   // A second context, not a second page: pages share the identity cookie.
   const bobContext = await browser.newContext();
   const bob = await bobContext.newPage();
-  await login(bob);
   await bob.goto("/Web-Unconference/proposals");
   await actAs(bob, /Bob Test/i);
   const bobModal = await openProposal(bob, LIKE_PROPOSAL);
@@ -254,8 +246,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
 test("asks visitors without a name to select one before commenting @010-US1 @003-US1", async ({
   page,
 }) => {
-  await login(page);
-
   await page.goto("/Hackathon/proposals");
   const modal = await openProposal(page, ANONYMOUS_PROPOSAL);
 
@@ -268,7 +258,6 @@ test("asks visitors without a name to select one before commenting @010-US1 @003
 test("nests sibling replies under the comment they answer @010-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference/proposals");
 
   const modal = await openProposal(page, BRANCHING_PROPOSAL);

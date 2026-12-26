@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import {
   duringGammaDayOne,
   openGammaScheduleDuringEvent,
@@ -35,7 +34,6 @@ test("the Now button jumps to the current time on the schedule @007-US4", async 
 test("no now line or Now button outside the event's days @007-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   // The real clock is two weeks before the event starts.
@@ -47,7 +45,6 @@ test("no now line or Now button outside the event's days @007-US4", async ({
 test("the now line follows the dev fake clock, not the real clock @007-US4 @020-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference?dev=1");
 
   await expect(page.getByText("Dev clock")).toBeVisible();

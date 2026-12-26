@@ -1,4 +1,3 @@
-import { login, loginAndGoto } from "./helpers/auth";
 import { openGammaScheduleDuringEvent } from "./helpers/dev-clock";
 import { expect, test } from "./helpers/fixtures";
 import { filterChip, switchToView, viewButton } from "./helpers/schedule";
@@ -15,7 +14,6 @@ test.describe("on a phone-sized screen", () => {
   test("the agenda lists each time's sessions with their room and end @007-US2", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Web-Unconference");
     await expect(viewButton(page, "Grid")).toHaveAttribute(
       "aria-pressed",
@@ -38,7 +36,7 @@ test.describe("on a phone-sized screen", () => {
   test("a narrowed agenda leads back to its search from further down @007-US3", async ({
     page,
   }) => {
-    await loginAndGoto(page, "/Web-Unconference");
+    await page.goto("/Web-Unconference");
     await switchToView(page, "Agenda");
     const search = page.getByRole("searchbox", { name: "Search sessions" });
     await search.fill("Main Hall");
@@ -55,7 +53,6 @@ test.describe("on a phone-sized screen", () => {
 test("the agenda groups sessions by start time and opens their details @007-US2 @007-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await switchToView(page, "Agenda");
   // The seeded keynote is an organizer's, starting at 09:00 without a break.
@@ -73,7 +70,7 @@ test("the agenda groups sessions by start time and opens their details @007-US2 
 test("the viewer's own 1-on-1s are listed at their time @012-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/people");
+  await page.goto("/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
@@ -103,7 +100,7 @@ test("the viewer's own 1-on-1s are listed at their time @012-US5", async ({
 test("searching the agenda narrows it to sessions and 1-on-1s that match @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/people");
+  await page.goto("/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");
@@ -137,7 +134,7 @@ test("searching the agenda narrows it to sessions and 1-on-1s that match @007-US
 test("My schedule narrows the agenda to the viewer's own sessions @007-US3", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Web-Unconference");
+  await page.goto("/Web-Unconference");
   await switchToView(page, "Agenda");
   // Filtering by "mine" needs a name to go on.
   await expect(
@@ -185,7 +182,7 @@ test("My schedule narrows the agenda to the viewer's own sessions @007-US3", asy
 test("the viewer's own 1-on-1s stay listed under My schedule @007-US3 @012-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/people");
+  await page.goto("/Hackathon/people");
   await selectUser(page, "Zanele Khumalo");
   await page.getByRole("link", { name: "Web Unconference" }).first().click();
   await switchToView(page, "Agenda");

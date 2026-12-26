@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { dayRadios, selectOption } from "./helpers/session-form";
 import { swipe } from "./helpers/touch";
@@ -16,7 +15,6 @@ import { selectUser } from "./helpers/user";
 test.use({ viewport: { width: 500, height: 800 } });
 
 test.beforeEach(async ({ page }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   // The event name lives in the site header now; the schedule toolbar's view
   // toggle is the readiness signal that the grid has rendered.

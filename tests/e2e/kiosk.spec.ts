@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import {
   duringGammaDayOne,
   openGammaScheduleDuringEvent,
@@ -84,7 +83,6 @@ test("?kiosk=0 clears the cookie and leaves kiosk mode @007-US7", async ({
 test("kiosk mode scrolls to the now line once it appears @007-US7", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference?kiosk=1&dev=1");
 
   // The real clock is not inside any event day, so nothing is drawn yet.

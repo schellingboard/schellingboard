@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { filterChip, switchToView } from "./helpers/schedule";
 import { uniqueSuffix } from "./helpers/unique";
@@ -28,7 +27,6 @@ async function clickSlotUnder(page: Page, bandY: number) {
 test("the text view lists a shared moment among the sessions, even under My schedule @007-US15", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   await switchToView(page, "Agenda");
@@ -47,7 +45,6 @@ test("the text view lists a shared moment among the sessions, even under My sche
 test("a slot inside a shared moment stays bookable, with a notice @007-US15", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
 

@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login, loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 import { openNameSwitcher, selectUser } from "./helpers/user";
@@ -24,7 +23,7 @@ async function editFromList(page: Page, title: string) {
 test("should auto-focus the title input for new proposals @004-US1", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
   await page.getByRole("link", { name: /Add Proposal/i }).click();
   await expect(page.getByLabel("Title")).toBeFocused();
@@ -33,8 +32,6 @@ test("should auto-focus the title input for new proposals @004-US1", async ({
 test("should create a new session proposal, edit it, and add hosts @004-US1 @004-US2", async ({
   page,
 }) => {
-  await login(page);
-
   // Go to proposals list first (optional, helps ensure baseline loaded)
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
@@ -101,7 +98,6 @@ test("should create a new session proposal, edit it, and add hosts @004-US1 @004
 test("a proposal form in the panel survives a reload and asks before Back discards it @004-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
@@ -127,7 +123,6 @@ test("a proposal form in the panel survives a reload and asks before Back discar
 test("the panel's Back arrow from an edit asks once, then shows the proposal @004-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
@@ -161,7 +156,6 @@ test("the panel's Back arrow from an edit asks once, then shows the proposal @00
 test("the user menu stays reachable above an open panel @003-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
   await page.getByRole("link", { name: /Add Proposal/i }).click();
@@ -179,7 +173,6 @@ test("the user menu stays reachable above an open panel @003-US2", async ({
 test("cancelling a proposal edit keeps it unchanged @004-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
@@ -209,7 +202,6 @@ test("cancelling a proposal edit keeps it unchanged @004-US2", async ({
 test("should delete a proposal from its edit page @004-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
@@ -253,7 +245,6 @@ test("should delete a proposal from its edit page @004-US3", async ({
 test("a non-host cannot edit or delete another guest's proposal @004-US2 @004-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   const proposalTitle = `Playwright Ownership Proposal ${uniqueSuffix()}`;
 
@@ -304,8 +295,6 @@ test("a non-host cannot edit or delete another guest's proposal @004-US2 @004-US
 test("should open proposal detail page when clicking on a proposal @004-US4", async ({
   page,
 }) => {
-  await login(page);
-
   await page.goto("/Hackathon/proposals");
 
   const proposalTitle = "Hands-on Docker and Kubernetes";
@@ -367,7 +356,7 @@ test("should open proposal detail page when clicking on a proposal @004-US4", as
 test("filters the proposal list by search, matching whole descriptions as plain text @004-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
 
   const kubernetes = page.getByRole("row", {
     name: /Hands-on Docker and Kubernetes/,
@@ -413,7 +402,7 @@ test("filters the proposal list by search, matching whole descriptions as plain 
 test("the proposal list keeps its search and sort through a reload and Back @004-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
   const kubernetes = page.getByRole("row", {
     name: /Hands-on Docker and Kubernetes/,
   });
@@ -445,7 +434,7 @@ test("the proposal list comes back to where it was scrolled after Back @004-US5"
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 300 });
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
   await expect(
     page.getByRole("row", { name: /Hands-on Docker and Kubernetes/ })
@@ -483,7 +472,7 @@ test("filters the proposal list down to your own proposals @004-US5", async ({
   // Web Unconference, so the throwaway proposals the tests above create and
   // delete in Hackathon can't shift the count this one reads. Hana
   // Kobayashi hosts the first of these; nobody hosts the second.
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, "Hana Kobayashi");
 
   const hers = page.getByRole("row", {
@@ -517,7 +506,7 @@ test("filters the proposal list down to your own proposals @004-US5", async ({
 test("sorts proposals by title in both directions @004-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
 
   // Rows with data cells only: the header row's cells are columnheaders.
   const rows = page
@@ -547,7 +536,7 @@ test("sorts proposals by title in both directions @004-US5", async ({
 test("sorts proposals by when they were last updated @004-US5", async ({
   page,
 }) => {
-  await loginAndGoto(page, "/Hackathon/proposals");
+  await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
   const addProposal = async (title: string) => {
@@ -594,7 +583,6 @@ test("sorts proposals by when they were last updated @004-US5", async ({
 test("a host asks for a co-host and a volunteer joins @004-US6 @004-US7", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   const proposalTitle = `Playwright Cohost Proposal ${uniqueSuffix()}`;
 
@@ -649,7 +637,6 @@ test("Add Proposal asks for a name, then opens the form, at phone width @004-US1
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await login(page);
   await page.goto("/Hackathon/proposals");
 
   await page.getByRole("link", { name: /Add Proposal/i }).click();
@@ -664,7 +651,6 @@ test("Add Proposal asks for a name, then opens the form, at phone width @004-US1
 test("picking a name in the header keeps the open proposal @003-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   const title = "Hands-on Docker and Kubernetes";
   await searchList(page, title);
@@ -684,7 +670,6 @@ test("picking a name in the header keeps the open proposal @003-US1", async ({
 test("picking a protected name on an open proposal returns to that proposal after signing in @003-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   const title = "Hands-on Docker and Kubernetes";
   await searchList(page, title);

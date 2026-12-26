@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test";
 
 import { isoDay } from "../helpers/dates";
 import { adminLogin } from "./helpers/admin";
-import { loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { openAvailability } from "./helpers/meetings";
 import { uniqueSuffix } from "./helpers/unique";
@@ -99,7 +98,7 @@ test.describe("attendee meeting availability", () => {
 
     // Now as that attendee, reaching the form the way one would: Settings,
     // from the name menu.
-    await loginAndGoto(page, "/Hackathon/people");
+    await page.goto("/Hackathon/people");
     await selectUser(page, /Alice Test/i);
     await page.getByRole("button", { name: /your name/i }).click();
     await page.getByRole("menuitem", { name: /settings/i }).click();
@@ -146,7 +145,7 @@ test.describe("attendee meeting availability", () => {
     await expect(page.getByText(`${DAY}T09:00 – ${DAY}T10:00`)).toBeVisible();
 
     // Signing in as the admin ended Alice's session in this browser.
-    await loginAndGoto(page, "/Hackathon/people");
+    await page.goto("/Hackathon/people");
     await selectUser(page, /Alice Test/i);
     await page.goto("/settings");
     form = await openAvailability(page, eventName);
@@ -179,7 +178,7 @@ test.describe("attendee meeting availability", () => {
     await expect(meetings.getByText("Saved!")).toBeVisible();
 
     // Nobody is assigned yet, so Alice is not attending it.
-    await loginAndGoto(page, "/Hackathon/people");
+    await page.goto("/Hackathon/people");
     await selectUser(page, /Alice Test/i);
     await page.goto("/settings");
     const panels = page.getByRole("region", { name: "1-on-1s" });
@@ -198,7 +197,7 @@ test.describe("attendee meeting availability", () => {
     await expect(alice).toBeChecked();
 
     // Signing in as the admin ended Alice's session in this browser.
-    await loginAndGoto(page, "/Hackathon/people");
+    await page.goto("/Hackathon/people");
     await selectUser(page, /Alice Test/i);
     await page.goto("/settings");
     await expect(panels.getByText(eventName, { exact: true })).toBeVisible();
@@ -211,7 +210,7 @@ test.describe("attendee meeting availability", () => {
     await expect(meetings.getByText("Saved!")).toBeVisible();
 
     // Signing in as the admin ended Alice's session in this browser.
-    await loginAndGoto(page, "/Hackathon/people");
+    await page.goto("/Hackathon/people");
     await selectUser(page, /Alice Test/i);
     await page.goto("/settings");
     await expect(panels.getByText(eventName, { exact: true })).toBeHidden();

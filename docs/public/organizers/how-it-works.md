@@ -113,11 +113,13 @@ locations — handy for a kiosk in one room, or a shareable filtered link.
 
 ## Multi-event installs
 
-One deployment can host multiple events. With more than one event, the root URL lists them all using
-the global site title/description/map (set in [Site settings](admin-guide.md#site-settings)); with
-exactly one it redirects straight to it. Each event lives entirely under its own `/{slug}` route,
-people included: a person's profile, comments and activity are seen through one event at a time, and
-a member of one event does not see the people of another.
+One deployment can host multiple events. With more than one event, the root URL lists them using the
+global site title/description/map (set in [Site settings](admin-guide.md#site-settings)); with
+exactly one it redirects straight to it. The root URL lists only the events the visitor may read
+(public ones, plus those they belong to or hold the link of) and offers a login form, never a list
+of names. Each event lives entirely under its own `/{slug}` route, people included: a person's
+profile, comments and activity are seen through one event at a time, and a member of one event does
+not see the people of another.
 
 ![Home page listing multiple events, each with its dates, phase, and quick links](../../screenshots/home-multi-event.webp)
 

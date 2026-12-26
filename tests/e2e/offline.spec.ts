@@ -1,5 +1,4 @@
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 
 // Going offline is the one thing a script does that a person does with a
@@ -9,7 +8,6 @@ test("the schedule opens without a connection and says it may be out of date @01
   page,
   context,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await expect(
     page.getByRole("link", { name: /Opening Keynote/ })
@@ -43,7 +41,6 @@ test("a schedule left open offers a reload after the server is upgraded @014-US5
   page,
   context,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await expect(
     page.getByRole("link", { name: /Opening Keynote/ })
@@ -111,7 +108,6 @@ test("a language the attendee has not used yet still opens offline @022-US1", as
   page,
   context,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await expect(
     page.getByRole("link", { name: /Opening Keynote/ })

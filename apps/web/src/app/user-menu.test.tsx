@@ -125,6 +125,24 @@ describe("UserMenu", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("offers a login, not the names, outside an event", () => {
+    render(
+      <UserMenu
+        viewer={{
+          guestId: null,
+          choose: vi.fn(),
+          signOut: vi.fn(),
+          refresh: vi.fn(),
+        }}
+        guests={[]}
+        signInOnly
+      />
+    );
+
+    expect(screen.getByRole("link", { name: "Log in" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Your name" })).toBeNull();
+  });
+
   it("filters the names by what is typed", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "Your name" }));
@@ -377,8 +395,7 @@ describe("UserMenu", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("offers a sign-in, not a list of names, in a verified event", async () => {
-    const user = userEvent.setup();
+  it("offers a sign-in, not a list of names, in a verified event", () => {
     render(
       <UserMenu
         viewer={{
@@ -392,16 +409,13 @@ describe("UserMenu", () => {
       />
     );
 
-    await user.click(screen.getByRole("button", { name: "Log in" }));
-
+    expect(
+      screen.getByRole("link", { name: "Log in" }).getAttribute("href")
+    ).toMatch(/^\/auth\/login\?redirect=/);
     expect(screen.queryByText("Ada")).toBeNull();
-    expect(hardNavigate).toHaveBeenCalledWith(
-      expect.stringMatching(/^\/auth\/login\?redirect=/)
-    );
   });
 
-  it("offers a sign-in to a claimed name that is not in a verified event", async () => {
-    const user = userEvent.setup();
+  it("offers a sign-in to a claimed name that is not in a verified event", () => {
     render(
       <UserMenu
         viewer={{
@@ -415,11 +429,9 @@ describe("UserMenu", () => {
       />
     );
 
-    await user.click(screen.getByRole("button", { name: "Log in" }));
-
-    expect(hardNavigate).toHaveBeenCalledWith(
-      expect.stringMatching(/^\/auth\/login\?redirect=/)
-    );
+    expect(
+      screen.getByRole("link", { name: "Log in" }).getAttribute("href")
+    ).toMatch(/^\/auth\/login\?redirect=/);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

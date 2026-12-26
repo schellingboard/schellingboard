@@ -1,11 +1,9 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
 
 test("header user menu reaches profile, edit profile, and settings @013-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Amara Okafor/i);
 
@@ -38,7 +36,6 @@ test("email preferences persist @013-US5", async ({ page }) => {
     "SMTP is not configured — email settings are hidden (see docs/dev/testing.md)"
   );
 
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, "Amara Okafor");
   await page.getByRole("button", { name: /your name/i }).click();
@@ -89,7 +86,6 @@ test("email preferences persist @013-US5", async ({ page }) => {
 test("settings page asks to select a name when none is chosen @013-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/settings");
 
   await expect(

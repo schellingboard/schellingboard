@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { openReplyForm, postedComment, submitReply } from "./helpers/comments";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
@@ -25,7 +24,6 @@ async function actAs(page: Page, name: string | RegExp) {
 test("posts a comment on a profile and shows it when the profile reopens @010-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, /Bob Test/i);
 
@@ -60,7 +58,6 @@ test("posts a comment on a profile and shows it when the profile reopens @010-US
 test("replies to a profile comment and permalinks to the reply @010-US3 @010-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, /Alice Test/i);
 
@@ -99,7 +96,6 @@ test("leaves a deep-linked profile scrollable back to its top @010-US5", async (
   // Short enough that the profile overflows its panel: the bug needs a profile
   // with something to scroll.
   await page.setViewportSize({ width: 800, height: 500 });
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, /Bob Test/i);
 
@@ -167,7 +163,6 @@ test("leaves a deep-linked profile scrollable back to its top @010-US5", async (
 test("opens a comment author's profile from the profile it was left on @010-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, "Linh Nguyen");
 
@@ -204,7 +199,6 @@ test("opens a comment author's profile from the profile it was left on @010-US3"
 test("says comments could not be loaded rather than showing an empty thread @010-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await page.route("**/api/v1/events/*/people/*/comments*", (route) =>
     route.fulfill({ status: 500, body: "{}" })
@@ -226,7 +220,6 @@ test("says comments could not be loaded rather than showing an empty thread @010
 test("asks visitors without a name to select one before commenting @010-US3 @003-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   const profile = await openProfile(page, "Charlie Test");
@@ -240,7 +233,6 @@ test("asks visitors without a name to select one before commenting @010-US3 @003
 test("removes a comment left on your own profile @010-US8", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, /Alice Test/i);
   const left = await openProfile(page, "Mohammed El-Sayed");
@@ -266,7 +258,6 @@ test("removes a comment left on your own profile @010-US8", async ({
 test("lists the comments one wrote and opens the one clicked @010-US9", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await actAs(page, "Hana Kobayashi");
 

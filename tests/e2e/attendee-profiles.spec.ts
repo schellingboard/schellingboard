@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { swipe } from "./helpers/touch";
 import { selectUser } from "./helpers/user";
@@ -18,7 +17,6 @@ async function searchForTestGuests(page: Page) {
 test("reads a profile over the list and comes back to the same view @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   await page.getByRole("button", { name: /Filter by Has profile/ }).click();
@@ -42,7 +40,6 @@ test("reads a profile over the list and comes back to the same view @011-US4", a
 test("moves between profiles without returning to the list @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
@@ -94,7 +91,7 @@ test("moves between profiles without returning to the list @011-US4", async ({
 });
 
 test("starts each profile at its own top @011-US4", async ({ page }) => {
-  await login(page);
+  await page.goto("/");
   await page.setViewportSize({ width: 375, height: 500 });
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
@@ -117,7 +114,7 @@ test("starts each profile at its own top @011-US4", async ({ page }) => {
 });
 
 test("a profile taller than the window scrolls @011-US4", async ({ page }) => {
-  await login(page);
+  await page.goto("/");
   // Wide enough for the side panel rather than the phone sheet, short
   // enough that a filled-in profile runs past the bottom of it.
   await page.setViewportSize({ width: 1024, height: 400 });
@@ -145,7 +142,7 @@ test("a profile taller than the window scrolls @011-US4", async ({ page }) => {
 test("slides the next profile in from beside this one, not from further out @011-US4", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
@@ -196,7 +193,6 @@ test("slides the next profile in from beside this one, not from further out @011
 test("a press during a slide reads on rather than waiting for it @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
@@ -219,7 +215,6 @@ test("a press during a slide reads on rather than waiting for it @011-US4", asyn
 test("escape closes the profile, and back retraces the ones read @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
 
@@ -244,7 +239,6 @@ test.describe("on a touchscreen", () => {
   test("reads on with a swipe, and stops at the end of the collection @011-US4", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
@@ -271,7 +265,6 @@ test.describe("on a touchscreen", () => {
   test("a swipe is spent where it lands, and does not fire again @011-US4", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
@@ -292,7 +285,6 @@ test.describe("on a touchscreen", () => {
   test("leaves scrolling and the browser's own edge gesture alone @011-US4", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/people");
     await searchForTestGuests(page);
 
@@ -316,7 +308,6 @@ test.describe("on a touchscreen", () => {
 test("a profile opened from outside the directory has no list to read through @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, /Bob Test/i);
 
@@ -338,7 +329,6 @@ test("a profile opened from outside the directory has no list to read through @0
 test("a reloaded profile still has the directory behind it @011-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
   await searchForTestGuests(page);
   await page.getByRole("link", { name: "Alice Test" }).click();
