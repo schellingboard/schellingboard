@@ -38,8 +38,8 @@ Both need the same login as the rest of `/api/v1` (see below). To stop serving t
   resource is `DELETE`.
 - **Events: `{id}` or `{slug}`.** Resources use the event's `id`; the schedule (snapshot and feed)
   uses the `slug`, the address people see. Neither changes after the event is created.
-- **`/attendees` and `/guests`.** `GET /api/v1/attendees` lists every guest of the site;
-  `GET /api/v1/guests?eventId=…` lists one event's guests.
+- **People are per event.** `GET /api/v1/events/{slug}/people` lists an event's people (and
+  `…/people/{id}` reads one); there is no site-wide list of guests.
 - **`Authorization` is reserved** for API tokens of the form `Bearer sb_…`. The server ignores the
   header today and never reads `Basic`, so a reverse proxy with basic authentication may forward it.
 - **Cookie names and values are not part of the API.** Use a cookie jar.

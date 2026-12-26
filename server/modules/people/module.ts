@@ -14,7 +14,6 @@ export { eventGuests, eventLabels } from "./application/snapshot";
 export { toEventGuestView } from "./http/view";
 export {
   allGuests,
-  attendees,
   guestAuthProtection,
   guestById,
 } from "./application/page-reads";

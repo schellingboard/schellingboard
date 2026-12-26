@@ -88,9 +88,7 @@ describe("the root page", { tags: ["002-US2"] }, () => {
     expect(await screen.findByLabelText("Email or username")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Your name" })).toBeNull();
     expect(screen.queryByText("Select your name")).toBeNull();
-    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
-      false
-    );
+    expect(calls.some((c) => c.path.includes("/people"))).toBe(false);
   });
 
   it("shows a signed-in visitor their name from their own profile, with no form", async () => {
@@ -103,9 +101,7 @@ describe("the root page", { tags: ["002-US2"] }, () => {
       await screen.findByRole("button", { name: "Your name: Mia" })
     ).toBeTruthy();
     expect(screen.queryByLabelText("Email or username")).toBeNull();
-    expect(calls.some((c) => c.path.startsWith("/api/v1/attendees"))).toBe(
-      false
-    );
+    expect(calls.some((c) => c.path.includes("/people"))).toBe(false);
   });
 
   it("says so when there are no events", async () => {

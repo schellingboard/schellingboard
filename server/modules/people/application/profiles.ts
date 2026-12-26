@@ -13,7 +13,6 @@ import { byGuest } from "@/server/kernel/change-context";
 import { recordingProposalCascade } from "@/server/kernel/proposal-cascade";
 import {
   conflict,
-  forbidden,
   invalidFields,
   notFound,
   ok,
@@ -39,29 +38,6 @@ export interface ProfileInput {
 }
 
 const profileNotFound = () => notFound("profile.notFound", "Profile not found");
-
-export const listEventProfiles =
-  ({ repos }: PeopleDeps) =>
-  async (
-    actor: Actor,
-    { eventId }: { eventId: string }
-  ): Promise<Result<Guest[]>> => {
-    const acting = actor.admin ? null : await actingGuest(actor, repos.guests);
-    if (acting && !acting.ok) return acting;
-    if (!(await repos.events.findById(eventId)))
-      return notFound("event.notFound", "Event not found");
-    if (acting) {
-      const attending = await repos.guests.listEventsByGuests([acting.value]);
-      if (!attending.get(acting.value)?.some((e) => e.id === eventId))
-        return forbidden("guest.notInEvent", "You are not part of this event");
-    }
-    return ok(await repos.guests.listProfilesByEvent(eventId));
-  };
-
-export const listAttendees =
-  ({ repos }: PeopleDeps) =>
-  async (_actor: Actor, now: Date): Promise<Result<Attendee[]>> =>
-    ok(await repos.guests.listAttendees(now));
 
 export interface EventPeopleScope {
   eventSlug: string;
@@ -116,18 +92,8 @@ export const getMyProfile =
   async (actor: Actor): Promise<Result<Guest>> => {
     const acting = await actingGuest(actor, deps.repos.guests);
     if (!acting.ok) return acting;
-    return getProfile(deps)(actor, { guestId: acting.value });
-  };
-
-export const getProfile =
-  ({ repos }: PeopleDeps) =>
-  async (
-    _actor: Actor,
-    { guestId }: { guestId: string }
-  ): Promise<Result<Guest>> => {
-    const guest = await repos.guests.findById(guestId);
-    if (!guest) return profileNotFound();
-    return ok(sanitizeGuest(guest));
+    const guest = await deps.repos.guests.findById(acting.value);
+    return guest ? ok(sanitizeGuest(guest)) : profileNotFound();
   };
 
 export interface ProfileActivity {
@@ -158,7 +124,7 @@ export const getEventPersonActivity =
     return getProfileActivity(deps)(actor, { guestId, readableEventIds });
   };
 
-export const getProfileActivity =
+const getProfileActivity =
   ({ repos }: PeopleDeps) =>
   async (
     _actor: Actor,

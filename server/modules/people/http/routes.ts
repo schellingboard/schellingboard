@@ -11,7 +11,6 @@ import {
   localeBodySchema,
   profileActivitySchema,
   profileBodySchema,
-  publicProfileListSchema,
   publicProfileSchema,
 } from "@schellingboard/contracts/guest";
 
@@ -26,7 +25,6 @@ import {
 import {
   type App,
   body,
-  idParam,
   json,
   noContent,
   textExpectedVersion as expectedVersion,
@@ -45,36 +43,6 @@ const avatarForm = z.object({
       `JPEG, PNG or WebP, at most ${MAX_IMAGE_BYTES / 1024 / 1024} MiB, any size; stored cropped to a square`
     ),
   expectedVersion,
-});
-
-const listEventProfiles = createRoute({
-  method: "get",
-  path: "/guests",
-  tags: ["people"],
-  description:
-    "The public profiles of an event's guests, in id order; for the event's guests and admins.",
-  request: {
-    query: pageQuerySchema.extend({
-      eventId: z.string().min(1).describe("The event whose guests to list"),
-    }),
-  },
-  responses: {
-    200: json(publicProfileListSchema, "The event's guests"),
-    ...problemDefault,
-  },
-});
-
-const listAttendees = createRoute({
-  method: "get",
-  path: "/attendees",
-  tags: ["people"],
-  description:
-    "Every guest of the site with the public profile, in id order: the people directory.",
-  request: { query: pageQuerySchema },
-  responses: {
-    200: json(attendeeListSchema, "The directory"),
-    ...problemDefault,
-  },
 });
 
 const slugParam = z.object({ slug: z.string().min(1) });
@@ -114,31 +82,6 @@ const getEventPersonActivity = createRoute({
   request: { params: personParams },
   responses: {
     200: json(profileActivitySchema, "The member's sessions and proposals"),
-    ...problemDefault,
-  },
-});
-
-const getProfile = createRoute({
-  method: "get",
-  path: "/guests/{id}",
-  tags: ["people"],
-  description: "A guest's public profile.",
-  request: { params: idParam },
-  responses: {
-    200: json(publicProfileSchema, "The public profile"),
-    ...problemDefault,
-  },
-});
-
-const getProfileActivity = createRoute({
-  method: "get",
-  path: "/guests/{id}/activity",
-  tags: ["people"],
-  description:
-    "What a guest hosts and has proposed, at every event: the profile's Hosting and Proposals.",
-  request: { params: idParam },
-  responses: {
-    200: json(profileActivitySchema, "The guest's sessions and proposals"),
     ...problemDefault,
   },
 });
@@ -293,37 +236,6 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
     return c.body(null, 204);
   });
 
-  app.openapi(listEventProfiles, async (c) => {
-    const { limit, cursor, eventId } = c.req.valid("query");
-    const result = await people().listEventProfiles(c.var.actor, { eventId });
-    if (!result.ok) return problem(result.error);
-    const page = pageOf(
-      result.value,
-      { limit, cursor },
-      `guests:${eventId}`,
-      (g) => [g.id]
-    );
-    if (!page.ok) return problem(page.error);
-    return c.json(
-      { ...page.value, items: page.value.items.map(toProfileView) },
-      200
-    );
-  });
-
-  app.openapi(listAttendees, async (c) => {
-    const { limit, cursor } = c.req.valid("query");
-    const result = await people().listAttendees(c.var.actor, c.var.now);
-    if (!result.ok) return problem(result.error);
-    const page = pageOf(result.value, { limit, cursor }, "attendees", (a) => [
-      a.id,
-    ]);
-    if (!page.ok) return problem(page.error);
-    return c.json(
-      { ...page.value, items: page.value.items.map(toAttendeeView) },
-      200
-    );
-  });
-
   app.openapi(listEventPeople, async (c) => {
     const { slug } = c.req.valid("param");
     const { limit, cursor } = c.req.valid("query");
@@ -365,22 +277,6 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
       eventSlug: slug,
       guestId: id,
       readableEventIds: await readableEventIds(c.req.raw),
-    });
-    if (!result.ok) return problem(result.error);
-    return c.json(result.value, 200);
-  });
-
-  app.openapi(getProfile, async (c) => {
-    const result = await people().getProfile(c.var.actor, {
-      guestId: c.req.valid("param").id,
-    });
-    if (!result.ok) return problem(result.error);
-    return c.json(toProfileView(result.value), 200);
-  });
-
-  app.openapi(getProfileActivity, async (c) => {
-    const result = await people().getProfileActivity(c.var.actor, {
-      guestId: c.req.valid("param").id,
     });
     if (!result.ok) return problem(result.error);
     return c.json(result.value, 200);

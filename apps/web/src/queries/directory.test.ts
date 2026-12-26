@@ -30,13 +30,13 @@ describe("the people directory query", () => {
           : { items: [item("a", "2026-05-01T10:00:00Z")], nextCursor: "c1" }
       )
     );
-    const query = createDirectoryQuery({ api });
+    const query = createDirectoryQuery({ api, slug: "camp" });
 
     await query.refresh();
 
     expect(calls.map((c) => c.path)).toEqual([
-      "/api/v1/attendees?limit=1000",
-      "/api/v1/attendees?limit=1000&cursor=c1",
+      "/api/v1/events/camp/people?limit=1000",
+      "/api/v1/events/camp/people?limit=1000&cursor=c1",
     ]);
     const { status, entries } = query.get();
     expect(status).toBe("ready");
@@ -47,18 +47,6 @@ describe("the people directory query", () => {
     expect(entries[1].profileUpdatedAt).toBeNull();
   });
 
-  it("reads an event's people when given its slug", async () => {
-    const { api, calls } = fakeApi(() =>
-      Response.json({ items: [item("a")], nextCursor: null })
-    );
-
-    await createDirectoryQuery({ api, slug: "camp" }).refresh();
-
-    expect(calls.map((c) => c.path)).toEqual([
-      "/api/v1/events/camp/people?limit=1000",
-    ]);
-  });
-
   it("keeps the earlier entries and reports a failure", async () => {
     let fail = false;
     const { api } = fakeApi(() =>
@@ -66,7 +54,7 @@ describe("the people directory query", () => {
         ? problem(500, "server.error")
         : Response.json({ items: [item("a")], nextCursor: null })
     );
-    const query = createDirectoryQuery({ api });
+    const query = createDirectoryQuery({ api, slug: "camp" });
     await query.refresh();
 
     fail = true;
