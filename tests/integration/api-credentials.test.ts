@@ -146,6 +146,79 @@ describe("POST /api/v1/auth/reset-link", () => {
   );
 });
 
+describe("POST /api/v1/auth/reset-check", () => {
+  it(
+    "names the guest only to a holder of the emailed token",
+    { tags: ["003-US5"] },
+    async () => {
+      const guest = await createGuest({ name: "Ada Lovelace" });
+      await call("POST", "/auth/reset-link", { guestId: guest.id });
+      const token = await emailedResetToken();
+
+      const res = await call("POST", "/auth/reset-check", {
+        guestId: guest.id,
+        token,
+      });
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ name: "Ada Lovelace" });
+    }
+  );
+
+  it(
+    "gives no name for a wrong, used or absent token",
+    { tags: ["003-US5"] },
+    async () => {
+      const guest = await createGuest({ name: "Ada Lovelace" });
+      const none = await call("POST", "/auth/reset-check", {
+        guestId: guest.id,
+        token: "nope",
+      });
+      await call("POST", "/auth/reset-link", { guestId: guest.id });
+      const token = await emailedResetToken();
+      const wrong = await call("POST", "/auth/reset-check", {
+        guestId: guest.id,
+        token: "not-the-token",
+      });
+      await call("POST", "/auth/reset", {
+        guestId: guest.id,
+        token,
+        newPassword: "a brand new one",
+      });
+      const used = await call("POST", "/auth/reset-check", {
+        guestId: guest.id,
+        token,
+      });
+
+      for (const res of [none, wrong, used]) {
+        expect(res.status).toBe(403);
+        const text = await res.text();
+        expect(text).toContain("auth.credentialWrong");
+        expect(text).not.toContain("Ada");
+      }
+    }
+  );
+
+  it("gives no name for an expired token", { tags: ["003-US5"] }, async () => {
+    const guest = await createGuest({ name: "Ada Lovelace" });
+    await call("POST", "/auth/reset-link", { guestId: guest.id });
+    const token = await emailedResetToken();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 24 * 3600_000);
+    try {
+      const res = await call("POST", "/auth/reset-check", {
+        guestId: guest.id,
+        token,
+      });
+
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain("Ada");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("POST /api/v1/auth/reset", () => {
   it(
     "sets the first password and protects the name, without signing in",
@@ -882,6 +955,7 @@ describe("GET /api/v1/me/credentials", () => {
 
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({
+        name: guest.name,
         authProtected: true,
         username: "ada",
         hasEmail: true,

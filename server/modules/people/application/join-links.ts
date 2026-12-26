@@ -121,6 +121,7 @@ export const mailJoinLinks =
 
 export type JoinOutcome = {
   guestId: string;
+  guestName: string;
   eventSlug: string;
   joined: boolean;
   session?: SignedIn;
@@ -139,7 +140,13 @@ export const joinWithLink = (deps: PeopleDeps) => {
     if (!link) return tokenWrong();
     const event = await repos.events.findById(link.eventId);
     if (!event) return tokenWrong();
-    const base = { guestId: link.guestId, eventSlug: event.slug };
+    const guest = await repos.guests.findById(link.guestId);
+    if (!guest) return tokenWrong();
+    const base = {
+      guestId: link.guestId,
+      guestName: guest.name,
+      eventSlug: event.slug,
+    };
     const viaProxy = actor.guest?.via === "proxy";
     if (viaProxy && actor.guest?.id !== link.guestId) return proxyFixed();
 

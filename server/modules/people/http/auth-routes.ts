@@ -1,12 +1,16 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
   bootstrapBodySchema,
+  bootstrapCheckBodySchema,
+  bootstrapCheckResultSchema,
   identitySchema,
   joinBodySchema,
   joinResultSchema,
   loginBodySchema,
   loginCodeBodySchema,
   resetBodySchema,
+  resetCheckBodySchema,
+  resetCheckResultSchema,
   resetLinkBodySchema,
 } from "@schellingboard/contracts/auth";
 
@@ -52,6 +56,32 @@ const resetPassword = createRoute({
     "Sets the password a password link allows (emailed by the guest's request, or handed out by an admin) and protects the name; signs no one in. Other browsers' sessions of the guest end (all of them when the guest had a password). `auth.credentialWrong` (403) for a wrong, expired or used token; `password.invalid` (400).",
   request: { body: body(resetBodySchema) },
   responses: { 204: noContent("The password is set"), ...problemDefault },
+});
+
+const checkReset = createRoute({
+  method: "post",
+  path: "/auth/reset-check",
+  tags: ["auth"],
+  description:
+    "Names the guest an emailed reset link is for, so the page can say whose password it sets. Answers only a holder of a live token: `auth.credentialWrong` (403) for a wrong, expired or used one. Changes nothing.",
+  request: { body: body(resetCheckBodySchema) },
+  responses: {
+    200: json(resetCheckResultSchema, "The guest's name"),
+    ...problemDefault,
+  },
+});
+
+const checkBootstrap = createRoute({
+  method: "post",
+  path: "/auth/bootstrap-check",
+  tags: ["auth"],
+  description:
+    "Lists the guests a bootstrap link may make a site admin, for its picker. Answers only a holder of a live link: `bootstrap.tokenWrong` (403) for a wrong, expired or used one. Changes nothing.",
+  request: { body: body(bootstrapCheckBodySchema) },
+  responses: {
+    200: json(bootstrapCheckResultSchema, "The guests to choose from"),
+    ...problemDefault,
+  },
 });
 
 const logIn = createRoute({
@@ -127,6 +157,20 @@ export function addAuthRoutes(app: App, people: () => PeopleUseCases) {
     if (c.var.actor.guest?.id === input.guestId)
       setGuestCookie(c, await people().signOut(c.var.actor));
     return c.body(null, 204);
+  });
+
+  app.openapi(checkReset, async (c) => {
+    const result = await people().checkResetToken(c.req.valid("json"));
+    if (!result.ok) return problem(result.error);
+    return c.json(result.value, 200);
+  });
+
+  app.openapi(checkBootstrap, async (c) => {
+    const result = await people().checkBootstrapToken(
+      c.req.valid("json").token
+    );
+    if (!result.ok) return problem(result.error);
+    return c.json(result.value, 200);
   });
 
   app.openapi(logIn, async (c) => {

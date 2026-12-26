@@ -11,10 +11,12 @@ import {
 import {
   announceBootstrap,
   bootstrapAdmin,
+  checkBootstrapToken,
   issueBootstrapToken,
 } from "./bootstrap";
 import {
   changePassword,
+  checkResetToken,
   getCredentials,
   listLoginSessions,
   requestResetLink,
@@ -63,6 +65,7 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     logIn: logIn(deps),
     requestResetLink: requestResetLink(deps),
     resetPassword: resetPassword(deps),
+    checkResetToken: checkResetToken(deps),
     getCredentials: getCredentials(deps),
     changePassword: changePassword(deps),
     setFirstPassword: setFirstPassword(deps),
@@ -95,6 +98,7 @@ export function createPeopleUseCases(deps: PeopleDeps) {
     bootstrapAdmin: bootstrapAdmin(deps),
     createPasswordLink: createPasswordLink(deps),
     mailPasswordLink: mailPasswordLink(deps),
+    checkBootstrapToken: checkBootstrapToken(deps),
     createJoinLink: createJoinLink(deps),
     mailJoinLinks: mailJoinLinks(deps),
     joinWithLink: joinWithLink(deps),

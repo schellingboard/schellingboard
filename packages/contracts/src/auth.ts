@@ -111,6 +111,25 @@ export const resetBodySchema = z.object({
   newPassword: newPasswordSchema,
 });
 
+export const resetCheckBodySchema = z.object({
+  guestId: z.string().min(1),
+  token: z.string().min(1).max(200).describe("The token in the emailed link"),
+});
+
+export const resetCheckResultSchema = z.object({
+  name: z.string().describe("The name the link sets a password for"),
+});
+
+export const bootstrapCheckBodySchema = z.object({
+  token: z.string().min(1).max(200).describe("The token in the bootstrap link"),
+});
+
+export const bootstrapCheckResultSchema = z.object({
+  guests: z
+    .array(z.object({ id: z.string(), name: z.string() }))
+    .describe("Everyone the link may make a site admin"),
+});
+
 export const changePasswordBodySchema = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword: newPasswordSchema,
@@ -176,6 +195,7 @@ export const loginSessionSchema = z.object({
 });
 
 export const credentialsSchema = z.object({
+  name: z.string().describe("The name this browser acts as"),
   authProtected: z
     .boolean()
     .describe("Whether switching to the name asks for a login"),
@@ -194,6 +214,7 @@ export const joinBodySchema = z.object({
 
 export const joinResultSchema = z.object({
   guestId: z.string().describe("The guest the link belongs to"),
+  guestName: z.string().describe("Their name; only a valid link gets it"),
   eventSlug: z.string().describe("The event the link opens"),
   joined: z
     .boolean()

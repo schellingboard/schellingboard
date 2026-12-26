@@ -6882,6 +6882,121 @@
         "security": [{ "siteAuth": [] }]
       }
     },
+    "/api/v1/auth/reset-check": {
+      "post": {
+        "tags": ["auth"],
+        "description": "Names the guest an emailed reset link is for, so the page can say whose password it sets. Answers only a holder of a live token: `auth.credentialWrong` (403) for a wrong, expired or used one. Changes nothing.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guestId": { "type": "string", "minLength": 1 },
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The token in the emailed link"
+                  }
+                },
+                "required": ["guestId", "token"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The guest's name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name the link sets a password for"
+                    }
+                  },
+                  "required": ["name"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "siteAuth": [] }]
+      }
+    },
+    "/api/v1/auth/bootstrap-check": {
+      "post": {
+        "tags": ["auth"],
+        "description": "Lists the guests a bootstrap link may make a site admin, for its picker. Answers only a holder of a live link: `bootstrap.tokenWrong` (403) for a wrong, expired or used one. Changes nothing.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The token in the bootstrap link"
+                  }
+                },
+                "required": ["token"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The guests to choose from",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "guests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "name": { "type": "string" }
+                        },
+                        "required": ["id", "name"]
+                      },
+                      "description": "Everyone the link may make a site admin"
+                    }
+                  },
+                  "required": ["guests"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details (RFC 9457); clients branch on `code`",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" }
+              }
+            }
+          }
+        },
+        "security": [{ "siteAuth": [] }]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": ["auth"],
@@ -7058,6 +7173,10 @@
                       "type": "string",
                       "description": "The guest the link belongs to"
                     },
+                    "guestName": {
+                      "type": "string",
+                      "description": "Their name; only a valid link gets it"
+                    },
                     "eventSlug": {
                       "type": "string",
                       "description": "The event the link opens"
@@ -7067,7 +7186,7 @@
                       "description": "False when the guest has a password or is a site admin: sign in as them, then send the token again. Nothing changed."
                     }
                   },
-                  "required": ["guestId", "eventSlug", "joined"]
+                  "required": ["guestId", "guestName", "eventSlug", "joined"]
                 }
               }
             }
@@ -7164,6 +7283,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name this browser acts as"
+                    },
                     "authProtected": {
                       "type": "boolean",
                       "description": "Whether switching to the name asks for a login"
@@ -7179,6 +7302,7 @@
                     }
                   },
                   "required": [
+                    "name",
                     "authProtected",
                     "username",
                     "hasEmail",

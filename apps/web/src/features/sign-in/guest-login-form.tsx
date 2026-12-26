@@ -17,7 +17,7 @@ export function GuestLoginForm({
   onSignedIn,
 }: {
   calls: SignInCalls;
-  guest?: { id: string; name: string };
+  guest?: { id: string };
   initialCredential?: string;
   onSignedIn: (guestId: string) => void;
 }) {
@@ -71,16 +71,7 @@ export function GuestLoginForm({
             ? t`This user has protected their account. Enter their password, or use a single-use code emailed to them. Forgot the password? Reset it instead.`
             : t`Enter your password, or a single-use code emailed to you. Forgot the password? Reset it instead.`}
       </p>
-      {guest ? (
-        <TextField
-          label={t`Logging in as`}
-          name="username"
-          value={guest.name}
-          onChange={() => {}}
-          readOnly
-          autoComplete="username"
-        />
-      ) : (
+      {!guest && (
         <TextField
           label={t`Email or username`}
           name="username"
@@ -143,7 +134,7 @@ export function GuestLoginForm({
   );
 }
 
-/** The emailed-link landing page: whose name the code is for, or why the link is no good. */
+/** The emailed-link landing page. It names no one: the link alone must not reveal a name. */
 export function LoginScreen({
   calls,
   guest,
@@ -152,37 +143,25 @@ export function LoginScreen({
   onSignedIn,
 }: {
   calls: SignInCalls;
-  /** `undefined`: a plain sign-in; `null`: the link names nobody. */
-  guest: { id: string; name: string } | null | undefined;
+  /** `undefined`: a plain sign-in. */
+  guest: { id: string } | undefined;
   code?: string;
   /** Why the person is asked to sign in. */
   notice?: string;
   onSignedIn: (guestId: string) => void;
 }) {
-  const guestName = guest?.name ?? "";
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 sm:px-0">
-      {guest === null ? (
-        <p className="text-fg-muted">
-          <Trans>
-            This login link is invalid. Request a new code from the name
-            selector or your settings page.
-          </Trans>
-        </p>
-      ) : (
-        <>
-          <h1 className="text-2xl font-bold">
-            {guest ? t`Log in as ${guestName}` : t`Log in`}
-          </h1>
-          {notice && <p role="status">{notice}</p>}
-          <GuestLoginForm
-            calls={calls}
-            guest={guest}
-            initialCredential={code}
-            onSignedIn={onSignedIn}
-          />
-        </>
-      )}
+      <h1 className="text-2xl font-bold">
+        <Trans>Log in</Trans>
+      </h1>
+      {notice && <p role="status">{notice}</p>}
+      <GuestLoginForm
+        calls={calls}
+        guest={guest}
+        initialCredential={code}
+        onSignedIn={onSignedIn}
+      />
     </div>
   );
 }

@@ -91,9 +91,15 @@ const bo = {
 };
 
 const withBo = (call: FakeCall): Response | undefined =>
-  call.path.startsWith("/api/v1/attendees")
-    ? Response.json({ items: [bo], nextCursor: null })
-    : answers(call);
+  call.path === "/api/v1/me/profile"
+    ? Response.json(bo)
+    : call.path.startsWith("/api/v1/attendees")
+      ? Response.json({ items: [bo], nextCursor: null })
+      : call.path === "/api/v1/auth/reset-check"
+        ? (call.body as { token: string }).token === "t"
+          ? Response.json({ name: "Bo" })
+          : problem(403, "auth.credentialWrong")
+        : answers(call);
 
 describe(
   "login and join links for a proxy person",
@@ -131,7 +137,7 @@ describe(
       });
 
       expect(
-        await screen.findByRole("heading", { name: "Log in as Bo" })
+        await screen.findByRole("heading", { name: "Log in" })
       ).toBeTruthy();
       expect(
         screen.getByText("Sign in with your password to use admin.")
@@ -209,16 +215,15 @@ describe("the site password page", { tags: ["002-US1"] }, () => {
 });
 
 describe("the sign-in pages", { tags: ["003-US4"] }, () => {
-  it("names the guest an emailed login link is for", async () => {
+  it("names no one on an emailed login link", async () => {
     await open({
       handler: withBo,
       path: "/auth/login?guest=bo&code=ABCD2345",
       identity: null,
     });
 
-    expect(
-      await screen.findByRole("heading", { name: "Log in as Bo" })
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Log in" })).toBeTruthy();
+    expect(screen.queryByText(/Bo\b/)).toBeNull();
   });
 
   it.each([
@@ -263,21 +268,9 @@ describe("the sign-in pages", { tags: ["003-US4"] }, () => {
       expect(
         await screen.findByText("Sign in with your password to use admin.")
       ).toBeTruthy();
-      expect(
-        screen.getByRole("heading", { name: "Log in as Bo" })
-      ).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Log in" })).toBeTruthy();
     }
   );
-
-  it("says a login link naming nobody is invalid", async () => {
-    await open({
-      handler: withBo,
-      path: "/auth/login?guest=nobody",
-      identity: null,
-    });
-
-    expect(await screen.findByText(/login link is invalid/)).toBeTruthy();
-  });
 
   it("opens the password form from a reset link", async () => {
     await open({
@@ -291,17 +284,47 @@ describe("the sign-in pages", { tags: ["003-US4"] }, () => {
     ).toBeTruthy();
   });
 
-  it("says so when the names cannot be loaded for a login link", async () => {
+  it("shows no name on a reset link the server does not accept", async () => {
     await open({
-      handler: (call) =>
-        call.path.startsWith("/api/v1/attendees")
-          ? problem(500, "server.error")
-          : answers(call),
-      path: "/auth/login?guest=bo",
+      handler: withBo,
+      path: "/auth/reset?guest=bo&token=stale",
       identity: null,
     });
 
-    expect(await screen.findByText(/Could not load the names/)).toBeTruthy();
+    expect(await screen.findByText(/This link no longer works/)).toBeTruthy();
+    expect(screen.queryByText(/Bo\b/)).toBeNull();
+  });
+
+  it("lists names on a bootstrap link only once the server accepts it", async () => {
+    const handler = (call: FakeCall) =>
+      call.path === "/api/v1/auth/bootstrap-check"
+        ? (call.body as { token: string }).token === "t"
+          ? Response.json({ guests: [{ id: "bo", name: "Bo" }] })
+          : problem(403, "bootstrap.tokenWrong")
+        : answers(call);
+
+    await open({ handler, path: "/auth/bootstrap?token=bad", identity: null });
+    expect(await screen.findByText(/This link is invalid/)).toBeTruthy();
+    expect(screen.queryByLabelText("Who are you?")).toBeNull();
+    cleanup();
+
+    await open({ handler, path: "/auth/bootstrap?token=t", identity: null });
+    await userEvent.click(await screen.findByLabelText("Who are you?"));
+    expect(await screen.findByText("Bo")).toBeTruthy();
+  });
+
+  it("says the link could not be checked when the server fails", async () => {
+    await open({
+      handler: (call) =>
+        call.path === "/api/v1/auth/reset-check"
+          ? problem(500, "server.error")
+          : answers(call),
+      path: "/auth/reset?guest=bo&token=t",
+      identity: null,
+    });
+
+    expect(await screen.findByText(/Could not check this link/)).toBeTruthy();
+    expect(screen.queryByText(/This link no longer works/)).toBeNull();
   });
 
   it("sends the old account security address to the security section of settings", async () => {

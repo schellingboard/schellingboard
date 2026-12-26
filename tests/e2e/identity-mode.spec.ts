@@ -52,9 +52,7 @@ test("a verified event asks its attendees to sign in, an open one does not @015-
     await visitor.getByRole("option", { name: guestName }).click();
   };
   await pick();
-  await expect(
-    visitor.getByRole("heading", { name: `Log in as ${guestName}` })
-  ).toBeVisible();
+  await expect(visitor.getByRole("heading", { name: "Log in" })).toBeVisible();
 
   await page
     .getByRole("navigation", { name: "Event sections" })

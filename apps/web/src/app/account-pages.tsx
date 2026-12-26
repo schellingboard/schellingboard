@@ -27,6 +27,7 @@ import { LoginScreen } from "../features/sign-in/guest-login-form";
 import { JoinScreen } from "../features/sign-in/join-screen";
 import { ResetScreen } from "../features/sign-in/reset-password-form";
 import { SiteLoginScreen } from "../features/sign-in/site-login-screen";
+import { useTokenCheck } from "../features/sign-in/use-token-check";
 import { createAccountSecurityQuery } from "../queries/account-security";
 import { createMyCommentsQuery } from "../queries/my-comments";
 import { createNotificationsQuery } from "../queries/notifications";
@@ -51,7 +52,7 @@ const REFUSALS = ["guest.unselected", "guest.protected"];
 export function SettingsPage({ services }: { services: AppServices }) {
   return (
     <AccountFrame services={services}>
-      {(shell) => <Settings api={services.api} {...shell} />}
+      {() => <Settings api={services.api} />}
     </AccountFrame>
   );
 }
@@ -97,7 +98,7 @@ export function SiteLoginPage({ services }: { services: AppServices }) {
 export function LoginPage({ services }: { services: AppServices }) {
   return (
     <AccountFrame services={services}>
-      {(shell) => <Login api={services.api} {...shell} />}
+      {() => <Login api={services.api} />}
     </AccountFrame>
   );
 }
@@ -105,7 +106,7 @@ export function LoginPage({ services }: { services: AppServices }) {
 export function BootstrapPage({ services }: { services: AppServices }) {
   return (
     <AccountFrame services={services}>
-      {(shell) => <Bootstrap api={services.api} {...shell} />}
+      {() => <Bootstrap api={services.api} />}
     </AccountFrame>
   );
 }
@@ -119,7 +120,7 @@ export function JoinPage({
 }) {
   return (
     <AccountFrame services={services}>
-      {(shell) => <Join api={services.api} token={token} {...shell} />}
+      {() => <Join api={services.api} token={token} />}
     </AccountFrame>
   );
 }
@@ -128,17 +129,12 @@ export function JoinPage({
 export function ResetPage({ services }: { services: AppServices }) {
   return (
     <AccountFrame services={services}>
-      {(shell) => <Reset api={services.api} {...shell} />}
+      {() => <Reset api={services.api} />}
     </AccountFrame>
   );
 }
 
-type Shell = {
-  now: Date;
-  entries: { id: string; name: string }[];
-  loaded: boolean;
-  failed: boolean;
-};
+type Shell = { now: Date };
 
 function AccountFrame({
   services,
@@ -158,25 +154,15 @@ function Frame({
   api: AppServices["api"];
   children: (shell: Shell) => ReactNode;
 }) {
-  const { now, frame, entries, status } = useDirectoryShell(api);
+  const { now, frame } = useDirectoryShell(api);
   return (
     <ShellFrame api={api} {...frame}>
-      {children({
-        now,
-        entries,
-        loaded: status === "ready",
-        failed: status === "error",
-      })}
+      {children({ now })}
     </ShellFrame>
   );
 }
 
-function Settings({
-  api,
-  entries,
-  loaded,
-  failed,
-}: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
+function Settings({ api }: { api: AppServices["api"] }) {
   const [query] = useState(() => createSettingsQuery({ api }));
   useEffect(() => {
     void query.load();
@@ -200,9 +186,7 @@ function Settings({
       calls={calls}
       availability={availability}
       links={{ profile: "/guests/edit" }}
-      security={
-        <Security api={api} entries={entries} loaded={loaded} failed={failed} />
-      }
+      security={<Security api={api} />}
     />
   );
 }
@@ -262,45 +246,48 @@ function MyComments({ api, now }: { api: AppServices["api"]; now: Date }) {
   );
 }
 
-function DirectoryWait({ failed }: { failed: boolean }) {
-  return failed ? (
-    <p role="alert" className="text-danger-fg">
-      <Trans>Could not load the names. Reload the page to try again.</Trans>
-    </p>
-  ) : (
-    <p role="status">
-      <Trans>Loading…</Trans>
-    </p>
-  );
+function useProxyName(api: AppServices["api"]): string | undefined {
+  const viewer = useViewer();
+  const guestId = viewer.fixed ? viewer.guestId : null;
+  const [loaded, setLoaded] = useState<{ guestId: string; name: string }>();
+  useEffect(() => {
+    if (!guestId) return;
+    let stale = false;
+    api
+      .GET("/api/v1/me/profile")
+      .then(({ data }) => {
+        if (!stale && data) setLoaded({ guestId, name: data.name });
+      })
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [api, guestId]);
+  return loaded && loaded.guestId === guestId ? loaded.name : undefined;
 }
 
-function Login({
-  api,
-  entries,
-  loaded,
-  failed,
-}: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
+function Login({ api }: { api: AppServices["api"] }) {
   const { params } = useUrlSearchParams();
   const calls = useMemo(() => signInCalls(api), [api]);
   const viewer = useViewer();
+  const proxyName = useProxyName(api);
   if (viewer.guestId === undefined)
     return (
       <p role="status">
         <Trans>Loading…</Trans>
       </p>
     );
-  if (viewer.fixed && !viewer.adminNeedsSignIn) {
-    const me = entries.find((e) => e.id === viewer.guestId);
+  if (viewer.fixed && !viewer.adminNeedsSignIn)
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 sm:px-0">
         <h1 className="text-2xl font-bold">
           <Trans>Log in</Trans>
         </h1>
         <p role="status" className="text-fg-muted">
-          {me ? (
+          {proxyName ? (
             <Trans>
-              The proxy signs you in as {me.name}. There is nothing to log in to
-              here.
+              The proxy signs you in as {proxyName}. There is nothing to log in
+              to here.
             </Trans>
           ) : (
             <Trans>
@@ -313,13 +300,10 @@ function Login({
         </a>
       </div>
     );
-  }
   // Such a person may have neither an email nor a username to type, and behind
   // a proxy they can log in as nobody else.
   const own = viewer.adminNeedsSignIn ? viewer.guestId : null;
   const guestId = viewer.fixed ? own : (params.get("guest") ?? own);
-  const named = entries.find((e) => e.id === guestId);
-  if (guestId && !named && !loaded) return <DirectoryWait failed={failed} />;
   return (
     <LoginScreen
       calls={calls}
@@ -328,7 +312,7 @@ function Login({
           ? t`Sign in with your password to use admin.`
           : undefined
       }
-      guest={guestId ? (named ?? null) : undefined}
+      guest={guestId ? { id: guestId } : undefined}
       code={params.get("code") ?? undefined}
       onSignedIn={() =>
         hardNavigate(safeRedirectPath(params.get("redirect"), "/"))
@@ -337,26 +321,45 @@ function Login({
   );
 }
 
-function Bootstrap({
-  api,
-  entries,
-  loaded,
-  failed,
-}: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
+function Checking({ children }: { children: ReactNode }) {
+  return <p role="status">{children}</p>;
+}
+
+function CheckFailed() {
+  return (
+    <p role="alert" className="text-danger-fg">
+      <Trans>Could not check this link. Reload the page to try again.</Trans>
+    </p>
+  );
+}
+
+function Bootstrap({ api }: { api: AppServices["api"] }) {
   const { params } = useUrlSearchParams();
   const calls = useMemo(() => signInCalls(api), [api]);
   const viewer = useViewer();
-  if (!loaded || viewer.guestId === undefined)
-    return <DirectoryWait failed={failed} />;
+  const proxyName = useProxyName(api);
+  const token = params.get("token") ?? undefined;
+  const check = useMemo(
+    () => (token ? () => calls.checkBootstrap({ token }) : null),
+    [calls, token]
+  );
+  const checked = useTokenCheck(check);
+  if (checked.status === "loading" || viewer.guestId === undefined)
+    return (
+      <Checking>
+        <Trans>Loading…</Trans>
+      </Checking>
+    );
+  if (checked.status === "error") return <CheckFailed />;
   return (
     <BootstrapScreen
       calls={calls}
-      token={params.get("token") ?? undefined}
-      guests={entries}
+      token={checked.status === "ready" ? token : undefined}
+      guests={checked.status === "ready" ? checked.value.guests : []}
       proxyPerson={
         viewer.fixed
           ? {
-              name: entries.find((e) => e.id === viewer.guestId)?.name,
+              name: proxyName,
               givesAdminRights: viewer.fixed.givesAdminRights,
             }
           : undefined
@@ -366,51 +369,52 @@ function Bootstrap({
   );
 }
 
-function Join({
-  api,
-  token,
-  entries,
-}: { api: AppServices["api"]; token: string } & Pick<Shell, "entries">) {
+function Join({ api, token }: { api: AppServices["api"]; token: string }) {
   const calls = useMemo(() => signInCalls(api), [api]);
   return (
     <JoinScreen
       calls={calls}
       token={token}
-      guests={entries}
       onJoined={(slug) => hardNavigate(`/${encodeURIComponent(slug)}`)}
     />
   );
 }
 
-function Reset({
-  api,
-  entries,
-  loaded,
-  failed,
-}: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
+function Reset({ api }: { api: AppServices["api"] }) {
   const { refresh } = useViewer();
   const { params } = useUrlSearchParams();
   const calls = useMemo(() => signInCalls(api), [api]);
   const guestId = params.get("guest");
-  const named = entries.find((e) => e.id === guestId);
-  if (guestId && !named && !loaded) return <DirectoryWait failed={failed} />;
+  const token = params.get("token");
+  const check = useMemo(
+    () =>
+      guestId && token ? () => calls.checkReset({ guestId, token }) : null,
+    [calls, guestId, token]
+  );
+  const checked = useTokenCheck(check);
+  if (checked.status === "loading")
+    return (
+      <Checking>
+        <Trans>Loading…</Trans>
+      </Checking>
+    );
+  if (checked.status === "error") return <CheckFailed />;
   return (
     <ResetScreen
       calls={calls}
-      guest={named ?? null}
-      token={params.get("token") ?? undefined}
+      guest={
+        checked.status === "ready"
+          ? { id: guestId ?? "", name: checked.value.name }
+          : null
+      }
+      token={token ?? undefined}
       signInHref={`/auth/login?guest=${encodeURIComponent(guestId ?? "")}`}
       onPasswordSet={() => void refresh()}
     />
   );
 }
 
-function Security({
-  api,
-  entries,
-  loaded,
-  failed,
-}: { api: AppServices["api"] } & Pick<Shell, "entries" | "loaded" | "failed">) {
+function Security({ api }: { api: AppServices["api"] }) {
   const viewer = useViewer();
   const [query] = useState(() => createAccountSecurityQuery({ api }));
   useEffect(() => {
@@ -418,15 +422,12 @@ function Security({
   }, [query, viewer.guestId]);
   const state = useSyncExternalStore(query.subscribe, query.get);
   const calls = useMemo(() => signInCalls(api), [api]);
-  const guest = entries.find((e) => e.id === viewer.guestId);
   if (viewer.fixed && !viewer.fixed.siteAdmin) return null;
-  if (viewer.guestId && !guest && !loaded)
-    return <DirectoryWait failed={failed} />;
   return (
     <AccountSecuritySection
       state={state}
       calls={calls}
-      guest={guest ?? { id: viewer.guestId ?? "", name: "" }}
+      guest={{ id: viewer.guestId ?? "" }}
       reload={() => void query.load()}
     />
   );
