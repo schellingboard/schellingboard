@@ -3214,6 +3214,97 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/me/deletion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description What deleting the acting guest's account would remove. Refused like `DELETE /me`. */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description What goes */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AccountDeletionPreview"];
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** @description Deletes the signed-in guest with all their data and signs the browser out. Sessions and proposals they host alone go; others lose them as a host. `account.unverified` (403) without an email or password, `guest.protected` (403) without a login, `siteAdmin.last` (409) for the last site admin. */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/me/profile": {
     parameters: {
       query?: never;
@@ -9052,6 +9143,30 @@ export interface components {
       linkToken: string;
       /** @description Secret in the kiosk link, which reads the program only */
       kioskToken: string;
+    };
+    AccountDeletionPreview: {
+      /** @description Sessions the person hosts alone: deleted */
+      sessions: {
+        title: string;
+        eventName: string;
+      }[];
+      /** @description Proposals the person hosts alone: deleted */
+      proposals: {
+        title: string;
+        eventName: string;
+      }[];
+      /** @description Sessions with other hosts: they keep them */
+      leftSessions: {
+        title: string;
+        eventName: string;
+      }[];
+      /** @description Proposals with other hosts: they keep them */
+      leftProposals: {
+        title: string;
+        eventName: string;
+      }[];
+      comments: number;
+      meetings: number;
     };
     PublicProfile: {
       id: string;

@@ -6,6 +6,7 @@ import {
 } from "@schellingboard/contracts/auth";
 import { pageQuerySchema } from "@schellingboard/contracts/cursor-page";
 import {
+  accountDeletionPreviewSchema,
   attendeeListSchema,
   confirmNameBodySchema,
   localeBodySchema,
@@ -193,6 +194,28 @@ const updateMyLocale = createRoute({
   responses: { 204: noContent("Saved"), ...problemDefault },
 });
 
+const accountDeletion = createRoute({
+  method: "get",
+  path: "/me/deletion",
+  tags: ["people"],
+  description:
+    "What deleting the acting guest's account would remove. Refused like `DELETE /me`.",
+  responses: {
+    200: json(accountDeletionPreviewSchema, "What goes"),
+    ...problemDefault,
+  },
+});
+
+const deleteMyAccount = createRoute({
+  method: "delete",
+  path: "/me",
+  tags: ["people"],
+  description:
+    "Deletes the signed-in guest with all their data and signs the browser out. Sessions and proposals they host alone go; others lose them as a host. `account.unverified` (403) without an email or password, `guest.protected` (403) without a login, `siteAdmin.last` (409) for the last site admin.",
+  request: { headers: idempotencyHeaders },
+  responses: { 204: noContent("Deleted"), ...problemDefault },
+});
+
 export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
   app.openapi(getIdentity, async (c) =>
     c.json(
@@ -219,6 +242,19 @@ export function addPeopleRoutes(app: App, people: () => PeopleUseCases) {
       { guestId: result.value.guestId, locale: result.value.locale },
       200
     );
+  });
+
+  app.openapi(accountDeletion, async (c) => {
+    const result = await people().accountDeletionPreview(c.var.actor);
+    if (!result.ok) return problem(result.error);
+    return c.json(result.value, 200);
+  });
+
+  app.openapi(deleteMyAccount, async (c) => {
+    const result = await people().deleteMyAccount(c.var.actor, c.var.now);
+    if (!result.ok) return problem(result.error);
+    setGuestCookie(c, { guestId: null });
+    return c.body(null, 204);
   });
 
   app.openapi(getMyProfile, async (c) => {
