@@ -14,6 +14,7 @@ import { createVenueUseCases } from "@/server/modules/venue/module";
 import { deleteLoggedSession, updateLoggedSession } from "../helpers/changes";
 import { isoDay } from "../helpers/dates";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import {
   createDay,
   createEvent,
@@ -36,7 +37,11 @@ const sessions = () =>
   });
 
 const events = () =>
-  createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+  createEventUseCases({
+    ...eventFiles(),
+    repos: getRepositories(),
+    uow: unitOfWork,
+  });
 
 const venue = () =>
   createVenueUseCases({

@@ -169,38 +169,20 @@ test.describe("1-on-1 meetings", () => {
   // Torn down in afterEach rather than at the end of the test body. Every
   // event is a link in the site header, and a header long enough to push the
   // name chip out of reach breaks every later spec that picks a user -- so an
-  // assertion failing halfway through must not leave one behind. The guests go
-  // too: they stop being bookable with the event, but they would otherwise
-  // pile up in the directory run after run.
-  const leftBehind: { events: string[]; guests: string[] } = {
-    events: [],
-    guests: [],
-  };
+  // assertion failing halfway through must not leave one behind. Deleting the
+  // event deletes its guests too, so they do not pile up run after run.
+  const leftBehind: { events: string[] } = { events: [] };
 
   test.afterEach(async ({ page }) => {
     for (const eventName of leftBehind.events.splice(0)) {
       await adminLogin(page);
-      await page
-        .getByRole("listitem")
-        .filter({ hasText: eventName })
-        .getByRole("link", { name: "Manage" })
-        .click();
+      const item = page.getByRole("listitem").filter({ hasText: eventName });
+      if ((await item.count()) === 0) continue;
+      await item.getByRole("link", { name: "Manage" }).click();
       await page.getByRole("button", { name: "Delete event" }).click();
       await page.getByLabel("Type the event name to confirm").fill(eventName);
       await page.getByRole("button", { name: "Confirm delete" }).click();
       await expect(page).toHaveURL(/\/admin\/events$/);
-    }
-
-    for (const name of leftBehind.guests.splice(0)) {
-      await adminLogin(page);
-      await page.goto("/admin/users");
-      // The table is paginated, so a guest created mid-run is rarely on page one.
-      await page.getByPlaceholder("Search name or email…").fill(name);
-      await expectSearched(page, name);
-      const row = page.getByRole("listitem").filter({ hasText: name });
-      await row.getByRole("button", { name: "Delete" }).click();
-      await row.getByRole("button", { name: "Confirm delete" }).click();
-      await expect(row).toBeHidden();
     }
   });
 
@@ -216,9 +198,8 @@ test.describe("1-on-1 meetings", () => {
     const asker = `Grid Asker ${unique}`;
     const askee = `Grid Askee ${unique}`;
     await createGuests(page, [asker, askee]);
-    leftBehind.guests.push(asker, askee);
-    await meetingsEvent(page, eventName, [asker, askee]);
     leftBehind.events.push(eventName);
+    await meetingsEvent(page, eventName, [asker, askee]);
     const slug = eventName.replace(/ /g, "-");
 
     // The askee is bookable; the asker is not, which is what makes the column
@@ -303,9 +284,8 @@ test.describe("1-on-1 meetings", () => {
     const asker = `Asker ${unique}`;
     const askee = `Askee ${unique}`;
     await createGuests(page, [asker, askee]);
-    leftBehind.guests.push(asker, askee);
-    await meetingsEvent(page, eventName, [asker, askee]);
     leftBehind.events.push(eventName);
+    await meetingsEvent(page, eventName, [asker, askee]);
     const slug = eventName.replace(/ /g, "-");
 
     // Nobody is bookable yet, so the profile offers nothing.
@@ -521,9 +501,8 @@ test.describe("1-on-1 meetings", () => {
     const asker = `Nudge Asker ${unique}`;
     const askee = `Nudge Askee ${unique}`;
     await createGuests(page, [asker, askee]);
-    leftBehind.guests.push(asker, askee);
-    await meetingsEvent(page, eventName, [asker, askee]);
     leftBehind.events.push(eventName);
+    await meetingsEvent(page, eventName, [asker, askee]);
 
     await page.goto(`/${slug}/people`);
     await actAs(page, new RegExp(asker));

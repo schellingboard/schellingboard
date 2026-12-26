@@ -21,6 +21,7 @@ import {
 
 import type { Actor } from "@/server/kernel/actor";
 import { byAdmin } from "@/server/kernel/change-context";
+import { credentialsChanged } from "@/server/kernel/credential-changes";
 import { forgetProxyJoins } from "@/server/kernel/proxy-join";
 import {
   conflict,
@@ -35,6 +36,7 @@ import {
 } from "@/server/kernel/result";
 import { recordingSessionCascade } from "@/server/kernel/session-cascade";
 import { recordingShownGuests } from "@/server/kernel/shown-guests";
+import { withStoredFile } from "@/server/kernel/stored-files";
 import type { Tx } from "@/server/kernel/unit-of-work";
 import { newEventToken } from "@/utils/event-token";
 import {
@@ -500,27 +502,101 @@ export const updateEventPhases =
     });
   };
 
-export const deleteEvent =
-  ({ uow }: EventDeps) =>
+export interface EventDeletionPreview {
+  days: number;
+  sessions: number;
+  proposals: number;
+  members: number;
+  membersDeleted: number;
+  locationsDeleted: number;
+}
+
+type Reads = Pick<
+  Tx,
+  "guests" | "locations" | "days" | "sessions" | "sessionProposals"
+>;
+
+const onlyHere = async (reads: Reads, eventId: string) => {
+  const members = await reads.guests.listByEvent(eventId);
+  const deleted: typeof members = [];
+  for (const member of members) {
+    const elsewhere = (await reads.guests.listShownEventIds(member.id)).some(
+      (id) => id !== eventId
+    );
+    if (!elsewhere && !(await reads.guests.getSiteAdmin(member.id)))
+      deleted.push(member);
+  }
+  const locations = await reads.locations.listByEvent(eventId);
+  const eventsOf = await reads.locations.listEventIdsByLocations(
+    locations.map((l) => l.id)
+  );
+  return {
+    members,
+    deleted,
+    locations: locations.filter((l) =>
+      (eventsOf.get(l.id) ?? []).every((id) => id === eventId)
+    ),
+  };
+};
+
+export const eventDeletionPreview =
+  ({ repos }: EventDeps) =>
   async (
     actor: Actor,
-    input: { id: string },
+    input: { id: string }
+  ): Promise<Result<EventDeletionPreview>> => {
+    if (!actor.admin) return adminRequired();
+    if (!(await repos.events.findById(input.id))) return eventNotFound();
+    const here = await onlyHere(repos, input.id);
+    return ok({
+      days: (await repos.days.listByEvent(input.id)).length,
+      sessions: (await repos.sessions.listByEvent(input.id)).length,
+      proposals: (await repos.sessionProposals.listByEvent(input.id)).length,
+      members: here.members.length,
+      membersDeleted: here.deleted.length,
+      locationsDeleted: here.locations.length,
+    });
+  };
+
+export const deleteEvent =
+  ({ uow, avatars, locationImages }: EventDeps) =>
+  async (
+    actor: Actor,
+    input: { id: string; keepLocations?: boolean },
     now: Date
   ): Promise<Result<void>> => {
     if (!actor.admin) return adminRequired();
     const by = byAdmin(actor, now);
-    return uow.run(async (tx) => {
-      const event = await tx.events.findById(input.id);
-      if (!event) return eventNotFound();
-      await recordingSessionCascade(
-        tx,
-        await tx.sessions.listByEvent(input.id),
-        () => tx.events.delete(input.id),
-        by
-      );
-      tx.record(changes.eventDeleted(event, by));
-      return ok(undefined);
-    });
+    const deleted: string[] = [];
+    const result = await withStoredFile(locationImages, null, (replacesImage) =>
+      withStoredFile(avatars, null, (replacesAvatar) =>
+        uow.run(async (tx) => {
+          const event = await tx.events.findById(input.id);
+          if (!event) return eventNotFound();
+          const here = await onlyHere(tx, input.id);
+          await recordingSessionCascade(
+            tx,
+            await tx.sessions.listByEvent(input.id),
+            () => tx.events.delete(input.id),
+            by
+          );
+          for (const member of here.deleted) {
+            await tx.guests.delete(member.id);
+            replacesAvatar(member.avatarUrl);
+            deleted.push(member.id);
+          }
+          if (input.keepLocations === false)
+            for (const location of here.locations) {
+              await tx.locations.delete(location.id);
+              replacesImage(location.imageUrl);
+            }
+          tx.record(changes.eventDeleted(event, by));
+          return ok(undefined);
+        })
+      )
+    );
+    if (result.ok) for (const id of deleted) credentialsChanged(id);
+    return result;
   };
 
 export const rotateEventLink =

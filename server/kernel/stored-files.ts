@@ -13,18 +13,18 @@ export async function withStoredFile<T>(
     replaces: (oldUrl: string | null | undefined) => void
   ) => Promise<Result<T>>
 ): Promise<Result<T>> {
-  let oldUrl: string | null | undefined;
+  const oldUrls: string[] = [];
   let result: Result<T>;
   try {
     result = await write((url) => {
-      oldUrl = url;
+      if (url) oldUrls.push(url);
     });
   } catch (error) {
     if (newUrl) await deleteLogged(files, newUrl);
     throw error;
   }
-  const unused = result.ok ? oldUrl : newUrl;
-  if (unused) await deleteLogged(files, unused);
+  const unused = result.ok ? oldUrls : newUrl ? [newUrl] : [];
+  for (const url of unused) await deleteLogged(files, url);
   return result;
 }
 

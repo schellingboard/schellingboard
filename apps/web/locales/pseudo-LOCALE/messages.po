@@ -110,6 +110,11 @@ msgstr ""
 msgid "{0, plural, one {# attendee} other {# attendees}}"
 msgstr ""
 
+#. placeholder {0}: preview.days
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# day} other {# days}}"
+msgstr ""
+
 #. placeholder {0}: summary.hosts
 #: src/features/admin/stats-text.ts
 msgid "{0, plural, one {# host} other {# hosts}}"
@@ -120,6 +125,21 @@ msgstr ""
 msgid "{0, plural, one {# location} other {# locations}}"
 msgstr ""
 
+#. placeholder {0}: preview.proposals
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# proposal} other {# proposals}}"
+msgstr ""
+
+#. placeholder {0}: preview.sessions
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# session} other {# sessions}}"
+msgstr ""
+
+#. placeholder {0}: preview.locationsDeleted
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {Cleared, # location that no other event uses is deleted too.} other {Cleared, # locations that no other event uses are deleted too.}}"
+msgstr ""
+
 #. placeholder {0}: chosen.length
 #: src/features/notifications/notifications-screen.tsx
 msgid "{0, plural, one {Delete this notification? This cannot be undone.} other {Delete these # notifications? This cannot be undone.}}"
@@ -128,6 +148,12 @@ msgstr ""
 #. placeholder {0}: points.length
 #: src/features/admin/stats-charts.tsx
 msgid "{0, plural, one {Predicted against reported attendance, # session} other {Predicted against reported attendance, # sessions}}"
+msgstr ""
+
+#. placeholder {0}: preview.membersDeleted
+#. placeholder {1}: preview.members
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0} of {1} members are deleted with their data; the others are in another event or are site admins."
 msgstr ""
 
 #. placeholder {0}: i18n._(NAMES[phase])
@@ -2270,6 +2296,10 @@ msgstr ""
 msgid "Could not copy the secret"
 msgstr ""
 
+#: src/features/admin/event-deletion-details.tsx
+msgid "Could not count what this deletes."
+msgstr ""
+
 #: src/commands/session-mark.ts
 msgid "Could not hide {session}."
 msgstr ""
@@ -3836,6 +3866,10 @@ msgstr ""
 
 #: src/commands/field-message.ts
 msgid "Keep language names under 50 characters"
+msgstr ""
+
+#: src/features/admin/event-deletion-details.tsx
+msgid "Keep locations"
 msgstr ""
 
 #: src/commands/field-message.ts
@@ -7134,7 +7168,7 @@ msgid "This user has protected their account. Enter their password. Forgot it? A
 msgstr ""
 
 #: src/features/admin/event-config.tsx
-msgid "This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified."
+msgid "This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified. There is no undo."
 msgstr ""
 
 #: src/features/admin/event-proposals.tsx

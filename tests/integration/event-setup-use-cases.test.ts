@@ -11,6 +11,7 @@ import { createVenueUseCases } from "@/server/modules/venue/module";
 import { uowFailingAt } from "../helpers/changes";
 import { isoDay } from "../helpers/dates";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import {
   createDay,
   createEvent,
@@ -39,7 +40,7 @@ const images = {
 };
 let storedImages = 0;
 const events = (uow: UnitOfWork = unitOfWork) =>
-  createEventUseCases({ repos: getRepositories(), uow });
+  createEventUseCases({ ...eventFiles(), repos: getRepositories(), uow });
 const venue = (uow: UnitOfWork = unitOfWork) =>
   createVenueUseCases({ repos: getRepositories(), images, uow });
 const sessions = () =>

@@ -12,6 +12,7 @@ import { createVenueUseCases } from "@/server/modules/venue/module";
 import { uowFailingAt } from "../helpers/changes";
 import { isoDay } from "../helpers/dates";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import {
   createEvent,
   createGuest,
@@ -28,7 +29,11 @@ const PAST = new Date("2020-03-01T10:00:00.000Z");
 const PAST_END = new Date("2020-03-01T11:00:00.000Z");
 
 const events = () =>
-  createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+  createEventUseCases({
+    ...eventFiles(),
+    repos: getRepositories(),
+    uow: unitOfWork,
+  });
 const venue = () =>
   createVenueUseCases({
     repos: getRepositories(),
