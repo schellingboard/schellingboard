@@ -30,8 +30,6 @@ import { errorFields, proposalApi } from "../helpers/proposal-api";
 const cookieJar = new Map<string, string>();
 const { createProposal, updateProposal } = proposalApi(cookieJar);
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 async function protectGuest(guestId: string): Promise<void> {
   await getRepositories().guests.setAuthProtection(guestId, {
     authProtected: true,
@@ -50,7 +48,6 @@ describe("createProposal", () => {
       GUEST_COOKIE_NAME,
       openGuestValue((await createGuest({ name: "Proposer" })).id)
     );
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -210,7 +207,6 @@ describe("updateProposal", () => {
   beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 

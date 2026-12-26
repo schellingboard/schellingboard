@@ -72,8 +72,6 @@ const edit = async (event: Json, extra: object) => {
 beforeAll(() => setupTestDb());
 beforeEach(async () => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-  vi.stubEnv("SITE_PASSWORD", "");
   const c = await createAdminAuthCookie();
   admin = `${c.name}=${c.value}`;
 });
@@ -210,13 +208,8 @@ describe("an event's read setting", { tags: ["023-US1"] }, () => {
     expect(payload).not.toContain(event.kioskToken as string);
   });
 
-  it("is link-only for a new event while the site has a password", async () => {
-    vi.stubEnv("SITE_PASSWORD", "secret");
-    const { event } = await make();
-    expect(event.readAccess).toBe("link");
-
-    vi.stubEnv("SITE_PASSWORD", "");
-    expect((await make({ name: "Camp 2" })).event.readAccess).toBe("public");
+  it("is public for a new event", async () => {
+    expect((await make()).event.readAccess).toBe("public");
   });
 
   it("changes with an edit and stays when an edit leaves it out", async () => {

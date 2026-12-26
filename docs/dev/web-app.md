@@ -9,9 +9,8 @@ TanStack Router, styled with Tailwind and the colour tokens in `styles/tokens.cs
 
 - Every root path that is not `/api`, `/media`, `/locations`, `/sw.js`, an icon or the manifest is a
   page of the SPA.
-- `server/http/web.ts` applies the site password to those paths (not to `/admin/**`, which gets the
-  shell: the admin API holds the gate, and the sign-in follows from it), then serves the shell: it
-  reads `apps/web/dist/index.html` from disk on each request and answers `no-store`.
+- `server/http/web.ts` serves the shell to everyone (the API holds the gates): it reads
+  `apps/web/dist/index.html` from disk on each request and answers `no-store`.
 - Hashed files are requested as `/_spa/assets/…`, served without the password as immutable; a
   missing one is a 404, never the shell.
 - The router owns `/` (`app/home-page.tsx`: the event list from `GET /api/v1/events` and
@@ -22,8 +21,7 @@ TanStack Router, styled with Tailwind and the colour tokens in `styles/tokens.cs
   `/{slug}/proposals/:id` opens the proposal panel), the session forms, `/{slug}/meetings`,
   `/{slug}/people/**`, `/guests/**` (old addresses: into an event's people page; `/guests/edit` is
   the profile form), `/settings` (with its Account security section; `/account-security` redirects
-  to `/settings#security`), `/notifications`, `/auth/login`, `/auth/reset`, `/login` (the site
-  password, open to visitors without the cookie; `POST /api/v1/auth/site`) (`app/account-pages.tsx`)
+  to `/settings#security`), `/notifications`, `/auth/login`, `/auth/reset` (`app/account-pages.tsx`)
   and `/admin/**` (`app/admin-pages.tsx`). Anything else is "Page not found".
 
 - `public/sw.js` (registered by `main.tsx` outside the dev server) caches the shell and the

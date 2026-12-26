@@ -15,7 +15,6 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest, createSession } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 let caller = "";
 let callerId = "";
 
@@ -60,7 +59,6 @@ describe("GET /host-clashes", () => {
   // what it then discloses. api-meetings.test.ts covers the gate.
   beforeEach(async () => {
     resetTestDb();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     callerId = (await createGuest({ name: "Organiser" })).id;
     caller = openGuestValue(callerId);
   });

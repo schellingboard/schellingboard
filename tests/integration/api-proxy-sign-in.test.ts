@@ -274,38 +274,6 @@ describe("sign-in through a proxy", { tags: ["025-US2"] }, () => {
     expect(await admin(email)).toBe(200);
   });
 
-  it("passes the site password for a signed-in person only", async () => {
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-    await createGuest({ email: EMAIL });
-    await configure();
-    const email = { "X-Forwarded-Email": EMAIL };
-
-    expect((await request("/api/v1/me/identity")).status).toBe(401);
-    expect((await request("/api/v1/me/identity", email)).status).toBe(200);
-    expect((await request("/", email)).status).toBe(200);
-    expect(
-      (await request("/api/v1/me/identity", { "X-Forwarded-Email": "x@y.z" }))
-        .status
-    ).toBe(401);
-  });
-
-  it("also passes the site password on a page opened from a link elsewhere, and for media", async () => {
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-    await createGuest({ email: EMAIL });
-    await configure();
-    const email = { "X-Forwarded-Email": EMAIL };
-
-    const linked = { ...email, "sec-fetch-site": "cross-site" };
-    expect((await request("/", linked)).status).toBe(200);
-    expect((await request("/media/site/none.png", email)).status).not.toBe(401);
-    expect((await request("/media/site/none.png")).status).toBe(401);
-    expect(
-      (await request("/", { "sec-fetch-site": "cross-site" })).status
-    ).toBe(307);
-  });
-
   it("does not let the person pick another name", async () => {
     await createGuest({ email: EMAIL });
     const other = await createGuest();
@@ -533,8 +501,6 @@ describe("the identity the web app reads", { tags: ["025-US2"] }, () => {
 });
 
 describe("people the proxy brings", { tags: ["025-US2"] }, () => {
-  beforeEach(() => vi.stubEnv("SITE_PASSWORD", ""));
-
   const identity = async (headers: Record<string, string>) =>
     (await (await request("/api/v1/me/identity", headers)).json()) as {
       guestId: string | null;
@@ -642,18 +608,6 @@ describe("people the proxy brings", { tags: ["025-US2"] }, () => {
       }).then((r) => r.json())) as { guestId: null }
     ).toMatchObject({ guestId: null });
     expect(await getRepositories().guests.list()).toHaveLength(1);
-  });
-
-  it("lets a made person past the site password", async () => {
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-    await configure({ createPeople: true });
-
-    const res = await request("/api/v1/me/identity", {
-      "X-Forwarded-Email": "a@proxy.example",
-    });
-
-    expect(res.status).toBe(200);
   });
 
   it("clears the flag when the person confirms their name", async () => {
@@ -840,8 +794,6 @@ describe("the proxy sign-in settings", { tags: ["025-US1"] }, () => {
 });
 
 describe("the emergency switch SB_DISABLE_PROXY_SIGN_IN", () => {
-  beforeEach(() => vi.stubEnv("SITE_PASSWORD", ""));
-
   it(
     "makes a valid trusted header act as no one, and makes no one",
     { tags: ["025-US1"] },
@@ -860,24 +812,6 @@ describe("the emergency switch SB_DISABLE_PROXY_SIGN_IN", () => {
         (await getRepositories().guests.listByEvent(event.id)).map((g) => g.id)
       ).not.toContain(ada.id);
       expect(sessionRows()).toBe(0);
-    }
-  );
-
-  it(
-    "sends a page request back to the normal rules",
-    { tags: ["025-US1"] },
-    async () => {
-      vi.stubEnv("SITE_PASSWORD", "pw");
-      await createGuest({ email: EMAIL });
-      await configure();
-      const linked = {
-        "X-Forwarded-Email": EMAIL,
-        "sec-fetch-site": "cross-site",
-      };
-      expect((await request("/", linked)).status).toBe(200);
-
-      vi.stubEnv("SB_DISABLE_PROXY_SIGN_IN", "1");
-      expect((await request("/", linked)).status).toBe(307);
     }
   );
 
@@ -916,7 +850,6 @@ describe(
   "a bootstrap link spent by a proxy person",
   { tags: ["025-US1"] },
   () => {
-    beforeEach(() => vi.stubEnv("SITE_PASSWORD", ""));
     const TOKEN = "bootstrap-token-for-the-test";
     const issue = () =>
       getRepositories().bootstrapTokens.replace({
@@ -1065,8 +998,6 @@ describe(
 );
 
 describe("events the proxy people join", { tags: ["025-US1"] }, () => {
-  beforeEach(() => vi.stubEnv("SITE_PASSWORD", ""));
-
   const headers = { "X-Forwarded-Email": EMAIL };
   const eventIdsOf = async (guestId: string) =>
     (await getRepositories().guests.listEventsByGuests([guestId]))

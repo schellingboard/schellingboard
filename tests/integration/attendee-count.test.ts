@@ -22,7 +22,6 @@ import {
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest, createSession } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -71,10 +70,9 @@ async function finishedSession(eventId: string, hostIds: string[]) {
 describe("attendee count use cases", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    await siteAuthenticate(cookieJar);
   });
 
   it("records a count a host can read back", async () => {

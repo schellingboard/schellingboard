@@ -47,35 +47,36 @@ describe("login limits", () => {
   const perClient = LOGIN_LIMITS.perClient.capacity;
 
   it("allows attempts before any failure", () => {
-    expect(loginRetryAfter("site", "1.2.3.4", T0)).toBe(0);
+    expect(loginRetryAfter("guest", "1.2.3.4", T0)).toBe(0);
   });
 
   it("blocks a client after too many failures, then allows one more per interval", () => {
     for (let i = 0; i < perClient; i++) {
-      expect(loginRetryAfter("site", "1.2.3.4", T0)).toBe(0);
-      recordLoginFailure("site", "1.2.3.4", T0);
+      expect(loginRetryAfter("guest", "1.2.3.4", T0)).toBe(0);
+      recordLoginFailure("guest", "1.2.3.4", T0);
     }
-    expect(loginRetryAfter("site", "1.2.3.4", T0)).toBe(
+    expect(loginRetryAfter("guest", "1.2.3.4", T0)).toBe(
       LOGIN_LIMITS.perClient.refillEveryMs / 1000
     );
     const later = T0 + LOGIN_LIMITS.perClient.refillEveryMs;
-    expect(loginRetryAfter("site", "1.2.3.4", later)).toBe(0);
-    recordLoginFailure("site", "1.2.3.4", later);
-    expect(loginRetryAfter("site", "1.2.3.4", later)).toBeGreaterThan(0);
+    expect(loginRetryAfter("guest", "1.2.3.4", later)).toBe(0);
+    recordLoginFailure("guest", "1.2.3.4", later);
+    expect(loginRetryAfter("guest", "1.2.3.4", later)).toBeGreaterThan(0);
   });
 
-  it("keeps other clients and scopes unaffected", () => {
+  it("keeps other clients unaffected", () => {
     for (let i = 0; i < perClient; i++)
-      recordLoginFailure("site", "1.2.3.4", T0);
-    expect(loginRetryAfter("site", "1.2.3.4", T0)).toBeGreaterThan(0);
-    expect(loginRetryAfter("site", "5.6.7.8", T0)).toBe(0);
-    expect(loginRetryAfter("guest", "1.2.3.4", T0)).toBe(0);
+      recordLoginFailure("guest", "1.2.3.4", T0);
+    expect(loginRetryAfter("guest", "1.2.3.4", T0)).toBeGreaterThan(0);
+    expect(loginRetryAfter("guest", "5.6.7.8", T0)).toBe(0);
   });
 
   it("blocks a whole scope when failures spread across many clients", () => {
     for (let i = 0; i < LOGIN_LIMITS.perScope.capacity; i++)
-      recordLoginFailure("site", `10.0.${i >> 8}.${i & 255}`, T0);
-    expect(loginRetryAfter("site", "never-seen-before", T0)).toBeGreaterThan(0);
+      recordLoginFailure("guest", `10.0.${i >> 8}.${i & 255}`, T0);
+    expect(loginRetryAfter("guest", "never-seen-before", T0)).toBeGreaterThan(
+      0
+    );
   });
 });
 

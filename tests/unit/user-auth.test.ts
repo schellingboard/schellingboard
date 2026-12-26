@@ -16,13 +16,10 @@ import {
   verifyUserPassword,
 } from "@/utils/user-credentials";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef"; // 32 chars
-
 describe("guest cookie", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("is httpOnly and long-lived; the logout cookie expires immediately", () => {
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     const cookie = createGuestCookie("a-session-token");
     expect(cookie.name).toBe(GUEST_COOKIE_NAME);
     expect(cookie.httpOnly).toBe(true);

@@ -28,7 +28,6 @@ beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
   vi.stubEnv("SB_API_RATE_BURST", "");
 });
 afterEach(() => {

@@ -17,7 +17,6 @@ import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
 });
 afterEach(() => vi.unstubAllEnvs());
 

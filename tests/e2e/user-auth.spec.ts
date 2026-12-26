@@ -171,13 +171,11 @@ test("logging out from the chip menu clears the selected name @003-US2", async (
   await expect(headerChip(page, "Bob Test")).toBeVisible();
 
   await page.getByRole("button", { name: /your name/i }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("menuitem", { name: "Log out" }).click(),
+  ]);
 
-  // Logout clears the site login too, so a password-protected site re-prompts
-  // before landing on the anonymous state. Wait for the actual hard-reload
-  // navigation rather than the chip's optimistic "Select your name" text.
-  await page.waitForURL((url) => url.pathname === "/login");
-  await login(page);
   await expect(
     page.getByRole("button", { name: "Your name", exact: true })
   ).toBeVisible();

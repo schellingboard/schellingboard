@@ -34,15 +34,12 @@ import {
 } from "../helpers/factories";
 import { runJobs } from "../helpers/jobs";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 describe("adminCreateSessionAction", () => {
   beforeAll(() => setupTestDb());
 
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 
@@ -474,7 +471,6 @@ describe("adminUpdateSessionAction", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 
@@ -1005,7 +1001,6 @@ describe("adminDeleteSessionAction", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 

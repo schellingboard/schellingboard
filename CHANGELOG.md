@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+> **Breaking change**: `SITE_PASSWORD` is gone. To keep existing events private, start the new
+> version once with it still set, then send attendees each event's link (see "Upgrading from a site
+> password" in the deployment guide). Without it, existing events become public.
+
 ### Added
 
 - **Choose who can read an event**: organizers pick public, event link or signed-in members, see in
@@ -22,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   the bottom. Short confirmations stay at the bottom.
 - **Admins can pick a host from outside the event**: the host lists offer everyone, and picking
   someone who is not in the event asks to add them to it.
+- **The site password is gone**: each event decides who reads it. Before upgrading, see "Upgrading
+  from a site password" in the deployment guide.
 
 ### Fixed
 

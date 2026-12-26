@@ -25,7 +25,6 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest } from "../helpers/factories";
 import { createImageFile } from "../helpers/utils";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const HANDLERS = { GET, POST, PUT, DELETE } as const;
 
 let admin = "";
@@ -59,7 +58,6 @@ beforeEach(async () => {
   resetTestDb();
   vi.mocked(sendMail).mockReset();
   uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "uploads-test-"));
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   vi.stubEnv("SB_UPLOADS_DIR", uploadsDir);
   const c = await createAdminAuthCookie();
   admin = `${c.name}=${c.value}`;

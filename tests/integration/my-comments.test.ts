@@ -52,7 +52,6 @@ type Mine = {
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
   vi.stubEnv("SITE_URL", "https://site.example");
 });
 afterEach(() => vi.unstubAllEnvs());

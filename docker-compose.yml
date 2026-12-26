@@ -12,8 +12,6 @@ services:
       - data:/data
     environment:
       DATABASE_URL: file:/data/data.db
-      SITE_PASSWORD: ${SITE_PASSWORD:-}
-      AUTH_SECRET: ${AUTH_SECRET:-}
       SITE_URL: ${SITE_URL:-}
       SMTP_URL: ${SMTP_URL:-}
       SMTP_HOST: ${SMTP_HOST:-}

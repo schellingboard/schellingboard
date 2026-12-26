@@ -1,5 +1,5 @@
 // @module-tag 010-US6
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const cookieJar = new Map<string, string>();
 
@@ -10,13 +10,10 @@ import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest, createProposal } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 import { proposalApi } from "../helpers/proposal-api";
-import { siteAuthenticate } from "../helpers/site-auth";
 
 const { deleteComment, likeComment, unlikeComment } = commentApi(cookieJar);
 
 const { createProposalComment: createComment } = proposalApi(cookieJar);
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 function act(guestId: string): void {
   cookieJar.set(GUEST_COOKIE_NAME, openGuestValue(guestId));
@@ -42,11 +39,9 @@ async function likesOn(proposalId: string, commentId: string) {
 
 describe("proposal comment likes", () => {
   beforeAll(() => setupTestDb());
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   it("starts with no likes", async () => {

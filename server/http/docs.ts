@@ -4,7 +4,6 @@ import path from "node:path";
 import { Scalar } from "@scalar/hono-api-reference";
 import type { MiddlewareHandler } from "hono";
 
-import { AUTH_COOKIE_NAME } from "@/utils/auth";
 import { GUEST_COOKIE_NAME } from "@/utils/auth-cookies";
 
 import type { createApp } from "./create-app";
@@ -22,7 +21,6 @@ export function isApiDocsEnabled(): boolean {
   return value !== "false" && value !== "0";
 }
 
-const PUBLIC_PATHS = new Set(["/health", "/auth/site"]);
 const HTTP_METHODS = ["get", "put", "post", "delete", "patch"] as const;
 
 export function openApiDocumentOf(app: App, basePath = "/api/v1") {
@@ -32,25 +30,15 @@ export function openApiDocumentOf(app: App, basePath = "/api/v1") {
   });
   for (const [path, item] of Object.entries(document.paths ?? {})) {
     const relative = path.slice(basePath.length);
-    if (PUBLIC_PATHS.has(relative)) continue;
-    const security: Record<string, string[]>[] = relative.startsWith("/admin/")
-      ? [{ guestAuth: [] }]
-      : [{ siteAuth: [] }];
+    if (!relative.startsWith("/admin/")) continue;
     for (const method of HTTP_METHODS) {
       const operation = item[method];
-      if (operation) operation.security = security;
+      if (operation) operation.security = [{ guestAuth: [] }];
     }
   }
   document.components = {
     ...document.components,
     securitySchemes: {
-      siteAuth: {
-        type: "apiKey",
-        in: "cookie",
-        name: AUTH_COOKIE_NAME,
-        description:
-          "Set by the site's password page. Only needed when the site has a password.",
-      },
       guestAuth: {
         type: "apiKey",
         in: "cookie",

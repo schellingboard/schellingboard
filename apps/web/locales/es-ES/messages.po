@@ -1036,14 +1036,6 @@ msgstr "Reuniones aceptadas"
 msgid "Accepted meetings by day and hour"
 msgstr "Reuniones aceptadas por día y hora"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Required"
-msgstr "Acceso requerido"
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Site"
-msgstr "Acceder al sitio"
-
 #: src/features/sign-in/account-security.tsx
 msgid "Account security"
 msgstr "Seguridad de la cuenta"
@@ -3047,10 +3039,6 @@ msgstr "Escribe un título claro y descriptivo"
 msgid "Enter a whole number between {MIN_ATTENDEE_COUNT} and {MAX_ATTENDEE_COUNT}"
 msgstr "Introduce un número entero entre {MIN_ATTENDEE_COUNT} y {MAX_ATTENDEE_COUNT}"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Enter password"
-msgstr "Introduce la contraseña"
-
 #: src/features/sign-in/account-security.tsx
 msgid "Enter your current password and choose a new one."
 msgstr "Introduce tu contraseña actual y elige una nueva."
@@ -5037,10 +5025,6 @@ msgstr "Participantes: solo miembros con sesión iniciada"
 msgid "Participation funnel"
 msgstr "Embudo de participación"
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Password"
-msgstr "Contraseña"
-
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "Password (at least 8 characters)"
 msgstr "Contraseña (al menos 8 caracteres)"
@@ -5164,10 +5148,6 @@ msgstr "¿Votantes exigentes o generosos?"
 msgctxt "Location colour"
 msgid "Pink"
 msgstr "Rosa"
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Please enter the password to access this site"
-msgstr "Introduce la contraseña para acceder a este sitio"
 
 #: src/commands/mutation.ts
 msgid "Please fix the highlighted fields."

@@ -19,12 +19,9 @@ import { GUEST_COOKIE_NAME, sessionGuestValue } from "../helpers/guest-cookie";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 

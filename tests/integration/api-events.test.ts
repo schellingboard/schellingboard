@@ -21,7 +21,6 @@ const get = (path: string) => GET(new Request(`http://test/api/v1${path}`));
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
 });
 afterEach(() => vi.unstubAllEnvs());
 

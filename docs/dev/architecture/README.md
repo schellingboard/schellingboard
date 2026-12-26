@@ -74,9 +74,9 @@ server: infrastructure components and modules</a></likec4-view>
 
 ## How a request flows
 
-1. **The gates** (`server/http/web.ts`, `gates.ts`) check the site password and the origin of a
-   mutation; `actorMiddleware` resolves the **actor** from the login session or guest cookie, then
-   the rate limit applies.
+1. **The gates** (`server/http/web.ts`, `gates.ts`) check the origin of a mutation;
+   `actorMiddleware` resolves the **actor** from the login session or guest cookie, then the rate
+   limit applies.
 2. The **route** validates the body against its contract and calls one use case.
 3. The **use case** loads what it needs through ports, applies the rules from `packages/domain`, and
    writes in `uow.run`: one transaction holding the new state and the **changes** it records.
@@ -132,9 +132,9 @@ local date in it; dates are formatted in the event's zone, never the process's o
 
 ## Security in one paragraph
 
-A visitor needs the site password; the cookie is `httpOnly`, `SameSite=Lax`. A guest acts through a
-server-side login session row with an assurance level; an event's identity mode and a guest's own
-protection set which level an action needs. Mutations from another origin are refused. The admin API
-checks the site-admin role in its use cases. Responses go through their contracts, so a repository
-row never reaches the wire. Uploads are re-encoded with sharp and served from `/media` with
-`nosniff`. [ADR 0017](../adr/0017-identity-and-roles.md) has the identity decisions.
+Cookies are `httpOnly`, `SameSite=Lax`. A guest acts through a server-side login session row with an
+assurance level; an event's identity mode and a guest's own protection set which level an action
+needs. Mutations from another origin are refused. The admin API checks the site-admin role in its
+use cases. Responses go through their contracts, so a repository row never reaches the wire. Uploads
+are re-encoded with sharp and served from `/media` with `nosniff`.
+[ADR 0017](../adr/0017-identity-and-roles.md) has the identity decisions.

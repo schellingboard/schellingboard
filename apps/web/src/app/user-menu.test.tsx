@@ -3,10 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { hardNavigate, hardReload } from "./hard-navigate";
-import { endSiteSession } from "./site-session";
 import { UserMenu } from "./user-menu";
 
-vi.mock("./site-session", () => ({ endSiteSession: vi.fn() }));
 vi.mock("./hard-navigate", () => ({
   hardNavigate: vi.fn(),
   hardReload: vi.fn(),
@@ -74,7 +72,6 @@ describe("UserMenu", () => {
       await userEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
 
       expect(signOut).toHaveBeenCalled();
-      expect(endSiteSession).toHaveBeenCalled();
       expect(hardNavigate).toHaveBeenCalledWith("https://sso.example/logout");
     });
 
@@ -331,7 +328,6 @@ describe("UserMenu", () => {
     await user.click(screen.getByRole("menuitem", { name: "Log out" }));
 
     expect(signOut).toHaveBeenCalled();
-    expect(endSiteSession).toHaveBeenCalled();
     expect(hardReload).toHaveBeenCalled();
   });
 

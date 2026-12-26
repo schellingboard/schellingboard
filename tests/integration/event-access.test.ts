@@ -25,8 +25,6 @@ import { throughWeb } from "../helpers/through-web";
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-  vi.stubEnv("SITE_PASSWORD", "");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -183,8 +181,7 @@ describe("event access", { tags: ["023-US2"] }, () => {
     expect(cookies).toEqual([]);
   });
 
-  it("opens the link without the site password", async () => {
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
+  it("opens the link", async () => {
     const event = await setup("link");
 
     expect((await followLink(event.linkToken)).res.status).toBe(302);

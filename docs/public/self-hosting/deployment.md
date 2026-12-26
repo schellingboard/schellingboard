@@ -13,8 +13,6 @@ docker run -d \
   --name schellingboard \
   -p 3000:3000 \
   -v schellingboard_data:/data \
-  -e SITE_PASSWORD=changeme \
-  -e AUTH_SECRET=$(openssl rand -hex 32) \
   schellingboard/schellingboard
 ```
 
@@ -23,7 +21,7 @@ Or with `docker compose` — copy `docker-compose.yml` and `.env.docker.example`
 
 ```bash
 cp .env.docker.example .env
-# edit .env and fill in SITE_PASSWORD, AUTH_SECRET, etc.
+# edit .env and fill in what you need, e.g. SITE_URL and the email settings
 docker compose up -d
 ```
 
@@ -83,3 +81,19 @@ Sign in as a site admin; the first one is made through a link the server logs at
 [Site admins](../organizers/admin-guide.md#site-admins)). See the
 [Admin UI guide](../organizers/admin-guide.md) for what's configurable, and
 [How it works](../organizers/how-it-works.md) for the phase model and attendee-facing behavior.
+
+## Upgrading from a site password
+
+Older versions protected the whole site with `SITE_PASSWORD`. That setting is gone; each event now
+says who can read it (see the [admin guide](../organizers/admin-guide.md)). To keep an event
+private:
+
+1. Start the new version **once with `SITE_PASSWORD` still set**. Every existing event then becomes
+   "link only": nobody can read it without the event link. Without the variable, existing events
+   become public.
+2. Open each event's admin settings, copy the event link, and send it to your attendees. Opening it
+   sets a cookie, and that browser can read the event.
+3. Remove `SITE_PASSWORD` and `AUTH_SECRET` from your configuration. Neither is read any more.
+
+Attendees who used to type the password now open the event link instead. If the link leaks, rotate
+it in the same settings.

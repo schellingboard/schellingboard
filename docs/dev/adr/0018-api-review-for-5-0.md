@@ -73,7 +73,8 @@ Benefit and who breaks are given for each change. Since `/api/v1` is unreleased,
 
 11. **`SITE_PASSWORD` and `POST /auth/site` stay for all of 5.x.** The read setting (ADR 0017
     point 11) later makes the gate unnecessary: then `SITE_PASSWORD` logs a deprecation warning and
-    keeps working, and `/auth/site` keeps answering, until a major release removes them.
+    keeps working, and `/auth/site` keeps answering, until a major release removes them. _Amended by
+    [ADR 0022](0022-event-access-and-people-scope.md) point 5: both go in the release after 5.4.0._
 12. **API tokens use `Authorization: Bearer sb_…`**, resolved by the actor middleware into the same
     actor as a cookie with the token's scopes; cookie-only checks (Origin, CSRF) apply to cookies
     only, and a valid token passes the site-password gate and the admin gate's cookie check, since

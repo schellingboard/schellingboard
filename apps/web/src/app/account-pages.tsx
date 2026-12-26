@@ -26,17 +26,12 @@ import { BootstrapScreen } from "../features/sign-in/bootstrap-screen";
 import { LoginScreen } from "../features/sign-in/guest-login-form";
 import { JoinScreen } from "../features/sign-in/join-screen";
 import { ResetScreen } from "../features/sign-in/reset-password-form";
-import { SiteLoginScreen } from "../features/sign-in/site-login-screen";
 import { useTokenCheck } from "../features/sign-in/use-token-check";
 import { createAccountSecurityQuery } from "../queries/account-security";
 import { createMyCommentsQuery } from "../queries/my-comments";
 import { createNotificationsQuery } from "../queries/notifications";
 import { createSettingsQuery } from "../queries/settings";
-import { NoticeProvider } from "../ui/notices";
-import { Footer } from "./footer";
 import { hardNavigate } from "./hard-navigate";
-import { useHealth } from "./health";
-import { Layout } from "./layout";
 import { PageNotice } from "./page-notice";
 import type { AppServices } from "./services";
 import { ShellFrame } from "./shell";
@@ -72,25 +67,6 @@ export function MyCommentsPage({ services }: { services: AppServices }) {
     <AccountFrame services={services}>
       {({ now }) => <MyComments api={services.api} now={now} />}
     </AccountFrame>
-  );
-}
-
-/** The shared site password, asked of a visitor who has no site cookie yet. */
-export function SiteLoginPage({ services }: { services: AppServices }) {
-  const { api } = services;
-  const { params } = useUrlSearchParams();
-  const health = useHealth(api);
-  const calls = useMemo(() => signInCalls(api), [api]);
-  const target = safeRedirectPath(params.get("redirect"), "/");
-  return (
-    <NoticeProvider>
-      <Layout
-        nav={null}
-        footer={<Footer api={api} version={health?.version} />}
-      >
-        <SiteLoginScreen calls={calls} onEntered={() => hardNavigate(target)} />
-      </Layout>
-    </NoticeProvider>
   );
 }
 

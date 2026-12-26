@@ -1036,14 +1036,6 @@ msgstr ""
 msgid "Accepted meetings by day and hour"
 msgstr ""
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Required"
-msgstr ""
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Access Site"
-msgstr ""
-
 #: src/features/sign-in/account-security.tsx
 msgid "Account security"
 msgstr ""
@@ -3047,10 +3039,6 @@ msgstr ""
 msgid "Enter a whole number between {MIN_ATTENDEE_COUNT} and {MAX_ATTENDEE_COUNT}"
 msgstr ""
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Enter password"
-msgstr ""
-
 #: src/features/sign-in/account-security.tsx
 msgid "Enter your current password and choose a new one."
 msgstr ""
@@ -5037,10 +5025,6 @@ msgstr ""
 msgid "Participation funnel"
 msgstr ""
 
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Password"
-msgstr ""
-
 #: src/features/sign-in/bootstrap-screen.tsx
 msgid "Password (at least 8 characters)"
 msgstr ""
@@ -5163,10 +5147,6 @@ msgstr ""
 #: src/features/admin/locations-screen.tsx
 msgctxt "Location colour"
 msgid "Pink"
-msgstr ""
-
-#: src/features/sign-in/site-login-screen.tsx
-msgid "Please enter the password to access this site"
 msgstr ""
 
 #: src/commands/mutation.ts

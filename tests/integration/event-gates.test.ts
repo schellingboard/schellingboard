@@ -12,7 +12,6 @@ import {
 import { getRepositories } from "@/db/container";
 import { eventLinkCookieName } from "@/server/http/event-access";
 import { GET } from "@/tests/helpers/v1-route";
-import { createAuthCookie } from "@/utils/auth";
 
 import { createAdminAuthCookie } from "../helpers/admin-cookie";
 import { resetTestDb, setupTestDb } from "../helpers/db";
@@ -27,8 +26,6 @@ import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-  vi.stubEnv("SITE_PASSWORD", "");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -194,23 +191,6 @@ describe(
           ""
         )
       ).toBe(200);
-    });
-  }
-);
-
-describe(
-  "event gates while the site password is set",
-  { tags: ["023-US3"] },
-  () => {
-    it("treat the site password as the event link", async () => {
-      vi.stubEnv("SITE_PASSWORD", "site-pw");
-      const { roles, paths } = await world("link");
-      const site = await createAuthCookie();
-      const cookie = `${site.name}=${site.value}`;
-      expect(await refused(paths.program, cookie)).toBe(0);
-      expect(await refused(paths.program, roles.outsider)).toBe(
-        paths.program.length
-      );
     });
   }
 );

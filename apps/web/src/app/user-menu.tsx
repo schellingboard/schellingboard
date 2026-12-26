@@ -6,7 +6,6 @@ import { Dialog } from "../ui/dialog";
 import { useDismiss } from "../ui/use-dismiss";
 import { hardNavigate, hardReload } from "./hard-navigate";
 import { goToSignIn } from "./sign-in-redirect";
-import { endSiteSession } from "./site-session";
 import type { Viewer } from "./viewer";
 
 export type PickableGuest = {
@@ -50,7 +49,6 @@ export function UserMenu({
     setLogoutFailed(false);
     try {
       await viewer.signOut();
-      await endSiteSession();
     } catch {
       setLoggingOut(false);
       setLogoutFailed(true);
@@ -62,7 +60,6 @@ export function UserMenu({
   const leaveThroughProxy = async (url: string) => {
     try {
       await viewer.signOut();
-      await endSiteSession();
     } catch {
       // The proxy ends the sign-in either way; a leftover session is harmless.
     }

@@ -9,14 +9,12 @@ import type {
   loginCodeBodySchema,
   resetBodySchema,
   resetCheckBodySchema,
-  siteLoginBodySchema,
   unprotectBodySchema,
   usernameBodySchema,
 } from "@schellingboard/contracts/auth";
 
 import { fetchEmailEnabled } from "../queries/email-enabled";
 
-export type SiteLoginBody = (typeof siteLoginBodySchema)["_input"];
 export type LoginBody = (typeof loginBodySchema)["_input"];
 export type TargetBody = (typeof loginCodeBodySchema)["_input"];
 export type ResetBody = (typeof resetBodySchema)["_input"];
@@ -37,7 +35,6 @@ export function signInCalls(api: ApiClient) {
   const keyed = (key: string) => ({ "Idempotency-Key": key });
   return {
     emailEnabled: () => fetchEmailEnabled(api),
-    enterSite: (body: SiteLoginBody) => api.POST("/api/v1/auth/site", { body }),
     bootstrap: (body: BootstrapBody) =>
       api.POST("/api/v1/auth/bootstrap", { body }),
     checkBootstrap: (body: BootstrapCheckBody) =>

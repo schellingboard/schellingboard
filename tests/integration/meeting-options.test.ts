@@ -31,9 +31,6 @@ import {
   createSession,
 } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
-import { siteAuthenticate } from "../helpers/site-auth";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 const DAY = isoDay(30);
 const DAY_START = new Date(`${DAY}T09:00:00.000Z`);
@@ -93,11 +90,9 @@ const slotAt = (option: Option, start: string, slotCount = 1) =>
 describe("meeting options on a profile", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -333,7 +328,6 @@ describe("meeting options on a profile", () => {
   it("says nothing when nobody is signed in", async () => {
     const { other } = await scenario();
     cookieJar.clear();
-    await siteAuthenticate(cookieJar);
 
     expect(await listMeetingOptions(other.id)).toEqual([]);
   });

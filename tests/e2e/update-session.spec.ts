@@ -18,7 +18,7 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
     "mail env vars unset — start Mailpit (make mailpit) and set them in .env.test.local to run this test (see docs/dev/testing.md § Running tests)"
   );
   // Three identity switches, each now a real logout-then-login round trip
-  // (see DELETE /api/v1/auth/site), add up to just over the 30s default once parallel
+  // add up to just over the 30s default once parallel
   // workers compete for the server.
   test.slow();
 
@@ -58,7 +58,7 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
   await dismissToast(page);
 
   // Bob RSVPs to it. Wait for the navigation above to land before switching:
-  // switching now hard-reloads the *current* page (see DELETE /api/v1/auth/site), so a
+  // switching now hard-reloads the *current* page, so a
   // click that's still mid-navigation would resurrect the wrong page.
   await selectUser(page, /Bob Test/i);
   await page.getByRole("link", { name: title }).click();
@@ -117,8 +117,7 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
 
   // Every link in every email resolves on the site. The browser parses the
   // email html for us, so hrefs come out entity-decoded. page.request shares
-  // the browser's cookies, so the site-password gate doesn't redirect to
-  // /login.
+  // the browser's cookies.
   //
   // Parse the emails in a throwaway page, never in `page`: setContent replaces
   // the document out from under the mounted React tree, and the app the test
@@ -144,7 +143,6 @@ test("updating a session emails the RSVP'd guest and the added co-host @013-US4 
       expect(response.ok(), `broken link ${link} in "${summary.Subject}"`).toBe(
         true
       );
-      expect(response.url()).not.toContain("/login");
     }
   }
 });

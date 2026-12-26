@@ -28,7 +28,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const DAY = isoDay(30);
 const SLOT = `${DAY}T10:00:00.000Z`;
 
@@ -76,7 +75,6 @@ async function scenario() {
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 
