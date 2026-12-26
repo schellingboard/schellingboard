@@ -1780,9 +1780,8 @@ test.describe("Admin UI sessions", () => {
     await page.getByLabel("Name", { exact: true }).fill(name);
     await page.getByLabel("Email").fill(`outside-${unique}@test.example`);
     await page.getByRole("button", { name: "Add user" }).click();
-    await expect(
-      page.getByRole("listitem").filter({ hasText: name })
-    ).toBeVisible();
+    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("");
+    await expect(await findUser(page, name)).toBeVisible();
 
     await page.goto("/admin/events");
     await page
