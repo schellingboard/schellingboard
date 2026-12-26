@@ -89,6 +89,11 @@ async function meetingsEvent(page: Page, eventName: string, names: string[]) {
   await meetings.getByLabel("Name*").fill("Coffee bar");
   await meetings.getByLabel("Description").fill(POINT_DESCRIPTION);
   await meetings.getByRole("button", { name: /add meeting point/i }).click();
+  // The new point's row replaces the add form and moves Save meetings: a click
+  // aimed before that lands beside the button.
+  await expect(
+    meetings.getByRole("button", { name: "Delete Coffee bar" })
+  ).toBeVisible();
   await meetings.getByRole("button", { name: "Save meetings" }).click();
   await expect(meetings.getByText("Saved!")).toBeVisible();
 
