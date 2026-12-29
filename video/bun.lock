@@ -6,7 +6,7 @@
       "name": "schellingboard-video",
       "dependencies": {
         "@remotion/cli": "4.0.551",
-        "@remotion/google-fonts": "4.0.550",
+        "@remotion/google-fonts": "4.0.551",
         "luxon": "3.7.2",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -161,7 +161,7 @@
 
     "@remotion/elevenlabs": ["@remotion/elevenlabs@4.0.551", "", { "dependencies": { "@remotion/captions": "4.0.551", "zod": "4.6.7" } }, "sha512-HF9EQS2avRql3AxVyED93kAYB+wufWHST6yt3NzIPdpBOeRHxvAu0ALFup7KJFmhryvaLQFy38P3zuG6P1Z9zA=="],
 
-    "@remotion/google-fonts": ["@remotion/google-fonts@4.0.550", "", { "dependencies": { "remotion": "4.0.550" } }, "sha512-C1V74zsaWwzDRDkXY7oOMCFf8Yyg6/I3Wy6xAFNElaeFVPnfd4IU4u44EFrmyNxIvFtHFp1/ZrLV4h9NWxpc9A=="],
+    "@remotion/google-fonts": ["@remotion/google-fonts@4.0.551", "", { "dependencies": { "remotion": "4.0.551" } }, "sha512-NxF6e3iPQLMWpncoSmX4QZw53abmMITrhbxDTjoo47YZqpMoWibRVqOIp+VuMpbwW3oO91wJfNB8C+HFmamoOw=="],
 
     "@remotion/licensing": ["@remotion/licensing@4.0.551", "", {}, "sha512-V8DA5HlkvxQKx4RuvtWqzwkErFhpTZ1vzG8gNYgQepDk7p7Nh3sg99JourEqIXLOxvEwrNUN0ynjnGz1ldtQ+g=="],
 
@@ -654,8 +654,6 @@
     "@babel/traverse/@babel/parser": ["@babel/parser@7.29.19", "", { "dependencies": { "@babel/types": "^7.29.18" }, "bin": { "parser": "bin/babel-parser.js" } }, "sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg=="],
 
     "@babel/traverse/@babel/types": ["@babel/types@7.29.18", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.17", "@babel/helper-validator-identifier": "^7.29.17" } }, "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg=="],
-
-    "@remotion/google-fonts/remotion": ["remotion@4.0.550", "", { "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-deDNDfUVpCmhvgG+lB6xSC6cXtrHCno09wZprw149F80P4evbjbIEfeKXaYjyRB8FgXM7Ml6tFpfrJOl84UtIA=="],
 
     "@svgr/hast-util-to-babel-ast/@babel/types": ["@babel/types@7.29.18", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.17", "@babel/helper-validator-identifier": "^7.29.17" } }, "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg=="],
 
