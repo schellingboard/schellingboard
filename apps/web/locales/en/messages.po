@@ -3038,6 +3038,10 @@ msgstr "Ended {0}"
 msgid "Ended {0}."
 msgstr "Ended {0}."
 
+#: src/features/admin/events-screen.tsx
+msgid "Ended {DELETION_REMINDER_DAYS} days ago or more. Delete it once you no longer need its data."
+msgstr "Ended {DELETION_REMINDER_DAYS} days ago or more. Delete it once you no longer need its data."
+
 #. placeholder {0}: when(end)
 #: src/ui/phase-bar.tsx
 msgid "Ends {0}"

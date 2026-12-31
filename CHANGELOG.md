@@ -33,8 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   from a site password" in the deployment guide.
 - **A home page that shows only what you may see**: visitors get the public events and a login form,
   never a list of names; once logged in, your own events appear too.
-- **Deleting an event shows what goes and removes its people**: counts first; members who are in no
-  other event are deleted too (not site admins). Locations stay unless you clear "Keep locations".
+- **Deleting an event shows what goes and removes its people**: members in no other event go too
+  (not site admins), locations only if you choose. The events list reminds you after 30 days.
 
 ### Removed
 
