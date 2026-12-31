@@ -90,17 +90,16 @@ export function DirectoryScreen(props: DirectoryScreenProps) {
     [entries, now, locale]
   );
   const listQuery = params.toString();
-  const { query, available, filters, labelIds, labelGroups, sort, rows } =
-    useMemo(
-      () =>
-        directoryView({
-          cards,
-          params: new URLSearchParams(listQuery),
-          meetingsEnabled: props.meetingsEnabled,
-          seed,
-        }),
-      [cards, listQuery, props.meetingsEnabled, seed]
-    );
+  const { query, available, filters, labelIds, labels, sort, rows } = useMemo(
+    () =>
+      directoryView({
+        cards,
+        params: new URLSearchParams(listQuery),
+        meetingsEnabled: props.meetingsEnabled,
+        seed,
+      }),
+    [cards, listQuery, props.meetingsEnabled, seed]
+  );
   const { onRows } = props;
   useEffect(() => {
     onRows?.(rows);
@@ -168,7 +167,7 @@ export function DirectoryScreen(props: DirectoryScreenProps) {
                   );
                 })}
                 <LabelMenu
-                  groups={labelGroups}
+                  labels={labels}
                   selected={labelIds}
                   onChange={(next) =>
                     onParams(

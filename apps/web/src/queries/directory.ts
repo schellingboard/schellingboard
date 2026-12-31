@@ -22,10 +22,8 @@ export function withLabels(
     ...entry,
     labels: labels
       .filter((l) => l.guestIds.includes(entry.id))
-      .map(({ id, eventId, name, description, color }) => ({
+      .map(({ id, name, description, color }) => ({
         id,
-        eventId,
-        eventName: "",
         name,
         description,
         color,
