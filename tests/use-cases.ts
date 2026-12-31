@@ -867,6 +867,11 @@ export const features = {
         actor: "attendee",
         priority: "P1",
       },
+      US8: {
+        title: "Attendee deletes their own account",
+        actor: "attendee",
+        priority: "P1",
+      },
     },
   },
   "024": {
