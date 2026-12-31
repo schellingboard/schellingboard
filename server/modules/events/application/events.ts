@@ -247,10 +247,7 @@ function parseSettings(
   };
 }
 
-// Until the site password goes, an instance that has one keeps new events
-// behind it as well as old ones.
-const defaultReadAccess = (): ReadAccess =>
-  process.env.SITE_PASSWORD ? "link" : "public";
+const defaultReadAccess: ReadAccess = "public";
 
 function accessPairRefused(
   readAccess: ReadAccess,
@@ -293,7 +290,7 @@ export const createEvent =
     const phasesRefused = phasesError(phases);
     if (phasesRefused) return phasesRefused;
     const pairRefused = accessPairRefused(
-      parsed.data.readAccess ?? defaultReadAccess(),
+      parsed.data.readAccess ?? defaultReadAccess,
       parsed.data.identityMode ?? "verified"
     );
     if (pairRefused) return pairRefused;
@@ -325,7 +322,7 @@ export const createEvent =
         ...parsed.data,
         proposalHelp: parsed.data.proposalHelp ?? "",
         identityMode: parsed.data.identityMode ?? "verified",
-        readAccess: parsed.data.readAccess ?? defaultReadAccess(),
+        readAccess: parsed.data.readAccess ?? defaultReadAccess,
         ...phases,
       });
       if (created.proxyJoins) forgetProxyJoins();

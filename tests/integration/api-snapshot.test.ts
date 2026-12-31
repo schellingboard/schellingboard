@@ -27,7 +27,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const at = (iso: string) => new Date(`2026-06-${iso}:00.000Z`);
 
 beforeAll(() => setupTestDb());
@@ -35,7 +34,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-06-15T10:00:00.000Z"));
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -150,11 +148,9 @@ async function snapshotAs(
 const golden = (viewer: string) => `./golden/snapshot-${viewer}.json`;
 
 describe("GET /api/v1/events/{slug}/snapshot", () => {
-  it("gives a visitor with only the site password no `me`", async () => {
+  it("gives a visitor without a name no `me`", async () => {
     const w = await world();
-    await expect(await snapshotAs(w)).toMatchFileSnapshot(
-      golden("site-password")
-    );
+    await expect(await snapshotAs(w)).toMatchFileSnapshot(golden("visitor"));
   });
 
   it("gives an open guest their own data", async () => {

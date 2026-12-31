@@ -9,7 +9,7 @@ packages: {
 }: let
   cfg = config.services.schellingboard;
   stateDir = "/var/lib/schellingboard";
-  secret = ["SITE_PASSWORD" "AUTH_SECRET" "SMTP_PASSWORD" "SMTP_URL"];
+  secret = ["SMTP_PASSWORD" "SMTP_URL"];
 in {
   options.services.schellingboard = {
     enable = lib.mkEnableOption "SchellingBoard, a scheduling app for participant-driven events";
@@ -67,9 +67,7 @@ in {
       example = "/run/secrets/schellingboard";
       description = ''
         A file of `NAME=value` lines for the secret settings:
-        ${lib.concatMapStringsSep ", " (s: "`${s}`") secret}. Without an
-        `AUTH_SECRET` in it, one is generated on the first start and kept in
-        `${stateDir}/auth-secret`.
+        ${lib.concatMapStringsSep ", " (s: "`${s}`") secret}.
       '';
     };
   };
@@ -101,13 +99,6 @@ in {
         // cfg.settings;
 
       script = ''
-        if [ -z "''${AUTH_SECRET:-}" ]; then
-          if [ ! -s ${stateDir}/auth-secret ]; then
-            (umask 077; head -c 32 /dev/urandom | base64 > ${stateDir}/auth-secret)
-          fi
-          AUTH_SECRET=$(cat ${stateDir}/auth-secret)
-          export AUTH_SECRET
-        fi
         exec ${lib.getExe cfg.package}
       '';
 

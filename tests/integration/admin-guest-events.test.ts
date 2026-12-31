@@ -20,15 +20,12 @@ import {
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createEvent, createGuest } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 describe("guests.assignToEvent / removeFromEvent", () => {
   beforeAll(() => setupTestDb());
 
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 
@@ -88,7 +85,6 @@ describe("assignGuestsToEventAction", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 
@@ -160,7 +156,6 @@ describe("removeGuestsFromEventAction", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
 

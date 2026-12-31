@@ -14,7 +14,8 @@ scheduling. Uses SQLite as the database backend.
 
 ## Key Considerations
 
-1. **Authentication**: Site-wide password protection via `SITE_PASSWORD`
+1. **Authentication**: Per-event read access (public, link, participants) and guest login; no
+   site-wide password
 2. **Phase Management**: Event phases control available features
 3. **Time Zones**: Use proper timezone handling for scheduling
 4. **Mobile Responsive**: All UI must work on mobile

@@ -14,7 +14,6 @@ import { actorMiddleware } from "@/server/http/actor";
 import { createApp } from "@/server/http/create-app";
 import { openApiDocument } from "@/server/http/openapi";
 import { GET } from "@/tests/helpers/v1-route";
-import { createAuthCookie } from "@/utils/auth";
 
 import { createAdminAuthCookie } from "../helpers/admin-cookie";
 import { resetTestDb, setupTestDb } from "../helpers/db";
@@ -26,13 +25,9 @@ import {
 } from "../helpers/guest-cookie";
 import { throughWeb } from "../helpers/through-web";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef"; // 32 chars
-
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("SITE_PASSWORD", "site-pw");
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -41,8 +36,7 @@ describe("GET /api/v1/health", () => {
     "answers ok through the mounted route",
     { tags: ["019-US1"] },
     async () => {
-      const site = await createAuthCookie();
-      const res = await throughWeb("/api/v1/health", {}, [site]);
+      const res = await throughWeb("/api/v1/health");
       expect(res.status).toBe(200);
       expect(await res.json()).toMatchObject({ status: "ok" });
     }
@@ -210,34 +204,25 @@ describe("actor middleware", () => {
 });
 
 describe("web gates: /api/v1", () => {
-  it("refuses a request without the site cookie with a problem-details 401", async () => {
-    const res = await throughWeb("/api/v1/events", {}, []);
-    expect(res.status).toBe(401);
-    expect(res.headers.get("location")).toBeNull();
-    expect(res.headers.get("content-type")).toBe("application/problem+json");
-    expect(await res.json()).toMatchObject({
-      status: 401,
-      code: "site.unauthenticated",
-    });
+  it("answers a request with no cookie at all", async () => {
+    const res = await throughWeb("/api/v1/events");
+    expect(res.status).toBe(200);
   });
 
   it.each([
     ["a foreign Origin", { origin: "https://evil.example" }],
     ["Sec-Fetch-Site: cross-site", { "sec-fetch-site": "cross-site" }],
   ])("refuses a sign-in request with %s", async (_, headers) => {
-    const res = await throughWeb(
-      "/api/v1/auth/login",
-      { method: "POST", headers },
-      [await createAuthCookie()]
-    );
+    const res = await throughWeb("/api/v1/auth/login", {
+      method: "POST",
+      headers,
+    });
     expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({ code: "request.crossSite" });
   });
 
-  it("refuses an admin request with only the site cookie as problem details", async () => {
-    const res = await throughWeb("/api/v1/admin/events", {}, [
-      await createAuthCookie(),
-    ]);
+  it("refuses an admin request with no guest cookie as problem details", async () => {
+    const res = await throughWeb("/api/v1/admin/events");
     expect(res.status).toBe(401);
     expect(res.headers.get("content-type")).toBe("application/problem+json");
     expect(await res.json()).toMatchObject({
@@ -256,13 +241,12 @@ describe("web gates: /api/v1", () => {
     expect(await res.json()).toMatchObject({ code: "request.crossSite" });
   });
 
-  it("leaves a signed-in guest's admin request to the API, without asking for the site password", async () => {
+  it("leaves a signed-in guest's admin request to the API", async () => {
     const res = await throughWeb("/api/v1/admin/events", {}, [
       { name: GUEST_COOKIE_NAME, value: "token" },
     ]);
     const body = (await res.json()) as { code: string };
     expect(body.code).not.toBe("admin.unauthenticated");
-    expect(body.code).not.toBe("site.unauthenticated");
     expect(body.code).not.toBe("request.crossSite");
   });
 });

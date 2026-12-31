@@ -1,7 +1,5 @@
 import { expect, Locator, Page } from "@playwright/test";
 
-import { login } from "./auth";
-
 // Clicks `trigger` until `opened` shows up. The header is server-rendered, so
 // its buttons are clickable — by every check Playwright makes — a moment
 // before React has attached their handlers, and a click in that window is
@@ -28,9 +26,6 @@ export async function tapUntilOpen(
 // modal directly. With a name already set there is no direct "switch"
 // affordance — the chip opens a menu whose only exit is "Log out" — so this
 // logs out first, landing on the anonymous state, then opens the modal.
-// Logout clears the site login too, so on a password-protected site this
-// re-prompts for the site password (deliberate friction — see
-// docs/dev/design/auth-improvements-plan.md).
 export async function openNameSwitcher(page: Page): Promise<Locator> {
   const nameBox = page.getByLabel("My name is:");
   // A just-closed switcher modal fades out; wait for it to unmount so the
@@ -40,16 +35,10 @@ export async function openNameSwitcher(page: Page): Promise<Locator> {
   const logOut = page.getByRole("menuitem", { name: "Log out" });
   await tapUntilOpen(chip, logOut.or(nameBox));
   if (await logOut.isVisible()) {
-    await logOut.click();
-    // Logging out clears the site login too (see DELETE /api/v1/auth/site), and the
-    // chip's optimistic UI update makes "Select your name" appear instantly
-    // on the *old* page — well before the sign-out's hard reload actually
-    // lands. Wait for the real navigation, not that transient text, or a
-    // click below can land on a page mid-navigation-away. The test env
-    // always sets SITE_PASSWORD, so the reload's destination is always
-    // /login.
-    await page.waitForURL((url) => url.pathname === "/login");
-    await login(page);
+    // The chip's optimistic UI update makes "Select your name" appear
+    // instantly on the *old* page, well before the sign-out's hard reload
+    // lands; a click on it can then land on a page mid-navigation-away.
+    await Promise.all([page.waitForEvent("load"), logOut.click()]);
     // Not getByText("Select your name"): some pages show a paragraph with
     // that same phrase (e.g. "select who you are before editing this...
     // Select your name in the header"), which would violate strict mode

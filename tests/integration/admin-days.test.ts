@@ -22,14 +22,11 @@ import { BY_TEST, updateLoggedSession } from "../helpers/changes";
 import { resetTestDb, setupTestDb } from "../helpers/db";
 import { createDay, createEvent, createSession } from "../helpers/factories";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 describe("days repo", () => {
   beforeAll(() => setupTestDb());
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -196,7 +193,6 @@ describe("day actions", () => {
   beforeEach(async () => {
     resetTestDb();
     logoutAdmin();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     await loginAsAdmin();
   });
   afterEach(() => vi.unstubAllEnvs());

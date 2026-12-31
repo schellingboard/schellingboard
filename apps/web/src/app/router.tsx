@@ -19,7 +19,6 @@ import {
   NotificationsPage,
   ResetPage,
   SettingsPage,
-  SiteLoginPage,
 } from "./account-pages";
 import { EventLanding } from "./event-landing";
 import { EventLayout } from "./event-page";
@@ -346,13 +345,6 @@ export function createAppRouter(
       return <NotificationsPage services={services} />;
     },
   });
-  const siteLogin = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "login",
-    component: function SiteLoginRoute(): ReactElement {
-      return <SiteLoginPage services={services} />;
-    },
-  });
   const accountSecurity = createRoute({
     getParentRoute: () => rootRoute,
     path: "account-security",
@@ -458,7 +450,6 @@ export function createAppRouter(
   return createRouter({
     routeTree: rootRoute.addChildren([
       home,
-      siteLogin,
       adminSection.addChildren([
         adminHome,
         adminEvents,

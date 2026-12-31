@@ -129,7 +129,6 @@ describe("the demo's daily reset", { tags: ["024-US1"] }, () => {
   });
 
   it("drops a guest cookie from before the reset", async () => {
-    vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
     await boot(day("10:00"));
     resetRepositories();
     const [{ id }] = query<{ id: string }>(

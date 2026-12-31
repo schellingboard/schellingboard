@@ -27,8 +27,6 @@ import {
 import { uowFailingAt } from "../helpers/changes";
 import { resetTestDb, setupTestDb } from "../helpers/db";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef"; // 32 chars
-
 function settingsFormData(
   overrides: Record<string, string | File> = {}
 ): FormData {
@@ -50,7 +48,6 @@ describe("admin settings actions", () => {
     resetTestDb();
     logoutAdmin();
     uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "uploads-test-"));
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
     vi.stubEnv("SB_UPLOADS_DIR", uploadsDir);
     await loginAsAdmin();
   });

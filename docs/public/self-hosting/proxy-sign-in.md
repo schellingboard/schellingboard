@@ -143,9 +143,8 @@ A wrong address list, a lost secret or a misconfigured proxy can leave nobody ab
 way back is two environment variables:
 
 1. Set `SB_DISABLE_PROXY_SIGN_IN=1` and restart the app. The app then ignores the proxy header
-   completely: no one is signed in by it, no person is made, no event is joined, and the site
-   password and name rules apply as usual. With `SITE_PASSWORD` empty, the site is open to everyone
-   until you unset the variable.
+   completely: no one is signed in by it, no person is made, no event is joined, and the usual login
+   and event access rules apply.
 2. If no site admin can sign in, also set `SB_BOOTSTRAP_LINK=1` for that start. The app logs a link
    that makes its visitor a site admin. With the first variable set, the proxy does not identify
    anyone, so the link shows the usual form: choose or add yourself, then set a username and

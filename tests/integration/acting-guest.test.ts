@@ -19,8 +19,6 @@ import {
   verifiedGuestValue,
 } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 function jar(value?: string) {
   return {
     get: (name: string) =>
@@ -33,7 +31,6 @@ describe("the acting guest", () => {
 
   beforeEach(() => {
     resetTestDb();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
 
   afterEach(() => vi.unstubAllEnvs());

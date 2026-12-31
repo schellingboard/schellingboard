@@ -5,11 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AUTH_COOKIE_NAME, createAuthCookie } from "@/utils/auth";
-
 import { throughWeb } from "../helpers/through-web";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 let uploadsDir: string;
 
@@ -34,22 +30,12 @@ async function writeImage(
   return name;
 }
 
-let siteCookieValue: string;
-
-const get = (url: string, authed = true) =>
-  throughWeb(
-    url,
-    {},
-    authed ? [{ name: AUTH_COOKIE_NAME, value: siteCookieValue }] : []
-  );
+const get = (url: string) => throughWeb(url);
 
 describe("media routes", () => {
   beforeEach(async () => {
     uploadsDir = await fs.mkdtemp(path.join(os.tmpdir(), "media-test-"));
     vi.stubEnv("SB_UPLOADS_DIR", uploadsDir);
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    vi.stubEnv("SITE_PASSWORD", "site-pw");
-    siteCookieValue = (await createAuthCookie()).value;
   });
 
   afterEach(async () => {
@@ -63,22 +49,7 @@ describe("media routes", () => {
     ["locations", "probe.webp"],
     ["site", "map.webp"],
   ] as const)("/media/%s", (dir, file) => {
-    it("refuses a request with no site-auth cookie", async () => {
-      const name = await writeImage(dir, file, 300);
-      const res = await get(`/media/${dir}/${name}`, false);
-      expect(res.status).toBe(401);
-      expect(res.headers.get("content-type")).not.toMatch(/^image\//);
-    });
-
-    it("refuses a forged site-auth cookie", async () => {
-      const name = await writeImage(dir, file, 300);
-      const res = await throughWeb(`/media/${dir}/${name}`, {}, [
-        { name: AUTH_COOKIE_NAME, value: "not.a.real.signature" },
-      ]);
-      expect(res.status).toBe(401);
-    });
-
-    it("serves the image to a site-authenticated caller", async () => {
+    it("serves the image to a visitor with no cookie", async () => {
       const name = await writeImage(dir, file, 300);
       const res = await get(`/media/${dir}/${name}`);
       expect(res.status).toBe(200);

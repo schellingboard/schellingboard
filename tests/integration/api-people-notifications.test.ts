@@ -27,7 +27,6 @@ import {
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 import { createImageFile } from "../helpers/utils";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 const HANDLERS = { GET, POST, PUT, DELETE } as const;
 
 const adminCookie = async () => {
@@ -80,7 +79,6 @@ let uploadsDir: string;
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "uploads-test-"));
   vi.stubEnv("SB_UPLOADS_DIR", uploadsDir);
 });

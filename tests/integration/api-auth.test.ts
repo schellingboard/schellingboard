@@ -83,7 +83,6 @@ beforeEach(() => {
   resetRateLimits();
   vi.mocked(sendMail).mockReset();
   vi.mocked(isMailerConfigured).mockReturnValue(true);
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
   vi.stubEnv("SITE_URL", "https://sessions.test.example");
 });
 afterEach(() => vi.unstubAllEnvs());

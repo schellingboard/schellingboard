@@ -10,7 +10,7 @@ Fly documentation and flyctl `v0.5.18` in November 2026.
 | ------------ | -------------------------------------------------------------------------- |
 | Fly          | the app `schellingboard-demo`, its IP addresses                            |
 | Fly          | the volume `demo_data` (1 GB, `fra`)                                       |
-| Fly          | the secret `AUTH_SECRET`, the certificate for the domain                   |
+| Fly          | the certificate for the domain                                             |
 | DNS provider | the records for `demo.schellingboard.org`                                  |
 | GitHub       | the environment `demo` with the secret `FLY_API_TOKEN`, a Fly deploy token |
 
@@ -41,13 +41,7 @@ Everything else is in `fly.toml` and the `demo` job of
    fly volumes create demo_data --size 1 --region fra --scheduled-snapshots=false
    ```
 
-3. **Set the session secret.**
-
-   ```bash
-   fly secrets set AUTH_SECRET="$(openssl rand -base64 32)"
-   ```
-
-4. **Create the GitHub environment**, open to `v*` tags only, so that no branch or pull request
+3. **Create the GitHub environment**, open to `v*` tags only, so that no branch or pull request
    workflow can read the token. Do this before the first run of the `demo` job: GitHub creates a
    missing environment itself, without any restriction.
 
@@ -59,7 +53,7 @@ Everything else is in `fly.toml` and the `demo` job of
    gh api -X POST "$env/deployment-branch-policies" -f 'name=v*' -f type=tag
    ```
 
-5. **Store the deploy token** in that environment. It can manage this app only. Paste the whole
+4. **Store the deploy token** in that environment. It can manage this app only. Paste the whole
    output of the first command, including the `FlyV1` prefix and the space after it, at the prompt
    of the second.
 
@@ -68,7 +62,7 @@ Everything else is in `fly.toml` and the `demo` job of
    gh secret set FLY_API_TOKEN --env demo --repo schellingboard/schellingboard
    ```
 
-6. **Deploy the first time.** With a release tag that contains the demo:
+5. **Deploy the first time.** With a release tag that contains the demo:
 
    ```bash
    gh workflow run release.yml --ref vX.Y.Z -f demo_only=true
@@ -88,7 +82,7 @@ Everything else is in `fly.toml` and the `demo` job of
    The first deploy creates one machine (a group with a volume gets no spare), an IPv6 address and a
    shared IPv4 address.
 
-7. **Add the domain.** Check that `fly ips list` shows both addresses; if not, run
+6. **Add the domain.** Check that `fly ips list` shows both addresses; if not, run
    `fly ips allocate-v4 --shared` and `fly ips allocate-v6`. Then:
 
    ```bash
@@ -112,7 +106,7 @@ Everything else is in `fly.toml` and the `demo` job of
 ## Upkeep
 
 - **Token**: it expires after a year, without a warning. The demo keeps running, but the next `demo`
-  job fails at the deploy step; the release itself succeeds. Repeat step 5, re-run the failed job,
+  job fails at the deploy step; the release itself succeeds. Repeat step 4, re-run the failed job,
   and revoke the old token (`fly tokens list`, `fly tokens revoke <id>`).
 - **flyctl in CI**: the workflow pins `version:` of `setup-flyctl`. Dependabot updates the action
   but not this input, so raise it by hand now and then.

@@ -21,8 +21,6 @@ docker run -d \
   --name schellingboard \
   -p 3000:3000 \
   -v schellingboard_data:/data \
-  -e SITE_PASSWORD=changeme \
-  -e AUTH_SECRET=$(openssl rand -hex 32) \
   schellingboard/schellingboard
 ```
 

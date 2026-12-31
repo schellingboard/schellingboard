@@ -69,7 +69,7 @@ proxy, it can send the header itself and become any person.
     switch changes, the person joins every such event they are not a member of, both new and
     existing people. The server remembers this in memory, so later requests cost no query.
 11. **The site password gate** (where `SITE_PASSWORD` is still set) is passed by a trusted proxy
-    sign-in.
+    sign-in. _Void: the gate is gone ([ADR 0022](0022-event-access-and-people-scope.md) point 5)._
 
 ## Consequences
 

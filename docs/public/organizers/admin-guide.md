@@ -7,11 +7,10 @@ type: guide
 # Admin UI guide
 
 The admin UI lives at `/admin`. It opens for [site admins](#site-admins), who sign in there with
-their username or email and a password. When the site has a `SITE_PASSWORD`, enter that first.
+their username or email and a password.
 
 A site admin keeps the access until the role is removed or their sessions are ended; changing their
-password signs them out everywhere. The site password's cookie stays valid for up to a week: rotate
-`AUTH_SECRET` to end it sooner, which logs out the site gate only.
+password signs them out everywhere.
 
 ## Site admins
 

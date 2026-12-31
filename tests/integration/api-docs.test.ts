@@ -2,19 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openApiDocument } from "@/server/http/openapi";
-import { createAuthCookie } from "@/utils/auth";
 
 import { throughWeb } from "../helpers/through-web";
 
-beforeEach(() => {
-  vi.stubEnv("SITE_PASSWORD", "site-pw");
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
-});
+beforeEach(() => {});
 afterEach(() => vi.unstubAllEnvs());
 
-async function getAsAttendee(path: string) {
-  return throughWeb(path, {}, [await createAuthCookie()]);
-}
+const getAsAttendee = (path: string) => throughWeb(path);
 
 describe("API docs", () => {
   it("serves the OpenAPI document of the running version", async () => {
@@ -25,24 +19,14 @@ describe("API docs", () => {
 
   it("declares which cookie each endpoint needs", () => {
     const { paths = {}, components } = openApiDocument();
-    expect(Object.keys(components?.securitySchemes ?? {}).sort()).toEqual([
+    expect(Object.keys(components?.securitySchemes ?? {})).toEqual([
       "guestAuth",
-      "siteAuth",
     ]);
     expect(paths["/api/v1/health"].get).not.toHaveProperty("security");
-    expect(paths["/api/v1/auth/site"].post).not.toHaveProperty("security");
     expect(paths["/api/v1/admin/events"].post?.security).toEqual([
       { guestAuth: [] },
     ]);
-    const attendee = Object.entries(paths).find(
-      ([path]) =>
-        !path.startsWith("/api/v1/admin/") &&
-        path !== "/api/v1/health" &&
-        path !== "/api/v1/auth/site"
-    );
-    expect(attendee?.[1].get?.security ?? attendee?.[1].post?.security).toEqual(
-      [{ siteAuth: [] }]
-    );
+    expect(paths["/api/v1/events"].get).not.toHaveProperty("security");
   });
 
   it("serves the API reference with its script from the site itself", async () => {

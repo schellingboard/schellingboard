@@ -33,8 +33,6 @@ import {
 } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, openGuestValue } from "../helpers/guest-cookie";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 async function protectGuest(guestId: string): Promise<void> {
   await getRepositories().guests.setAuthProtection(guestId, {
     authProtected: true,
@@ -68,7 +66,7 @@ const VERIFIERS: Record<string, Verifier> = {
     const open = await web.fetch(
       new Request("http://test/api/dev/reminders", { method: "POST" })
     );
-    expect(open.status).toBe(401);
+    expect(open.status).toBe(200);
   },
   "ALL /api/v1/*": async () => {
     const event = await createEvent({ phase: "scheduling" });
@@ -103,7 +101,6 @@ describe("mutating-surface regression guard", () => {
   beforeAll(() => setupTestDb());
   beforeEach(() => {
     resetTestDb();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
   });
   afterEach(() => vi.unstubAllEnvs());
 

@@ -1,5 +1,5 @@
 // @module-tag 023-US5
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getRepositories } from "@/db/container";
 import { GET } from "@/tests/helpers/v1-route";
@@ -44,7 +44,6 @@ const world = async () => {
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
 });
 
 describe("profile comments belong to an event", () => {

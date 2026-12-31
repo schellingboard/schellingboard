@@ -20,7 +20,6 @@ function credentials() {
   const protectedGuest = guestConfigs.find((g) => g.password);
   const lines: [string, string | false | undefined][] = [
     ["App", `${app}  (open this one; ${apiPort} is the API server behind it)`],
-    ["Site password", env.SITE_PASSWORD],
     [
       "Site admin",
       `${SEED_SITE_ADMIN.username} / ${SEED_PROTECTED_PASSWORD}  ${app}/admin`,

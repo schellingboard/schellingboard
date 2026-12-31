@@ -21,12 +21,9 @@ import { createEvent, createGuest, createProposal } from "../helpers/factories";
 import { runJobs } from "../helpers/jobs";
 import { apiRequest as request, asGuest } from "../helpers/proposal-api";
 
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
-
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", VALID_SECRET);
 });
 afterEach(() => vi.unstubAllEnvs());
 

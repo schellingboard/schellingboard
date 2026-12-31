@@ -26,9 +26,6 @@ import { createDay, createEvent, createGuest } from "../helpers/factories";
 import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
 import { runJobs } from "../helpers/jobs";
 import { meetingApi } from "../helpers/meeting-api";
-import { siteAuthenticate } from "../helpers/site-auth";
-
-const VALID_SECRET = "0123456789abcdef0123456789abcdef";
 
 const DAY = isoDay(30);
 const DAY_START = new Date(`${DAY}T09:00:00.000Z`);
@@ -89,11 +86,9 @@ const request = (
 describe("requesting a 1-on-1", () => {
   beforeAll(() => setupTestDb());
 
-  beforeEach(async () => {
+  beforeEach(() => {
     resetTestDb();
     cookieJar.clear();
-    vi.stubEnv("AUTH_SECRET", VALID_SECRET);
-    await siteAuthenticate(cookieJar);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -388,7 +383,6 @@ describe("requesting a 1-on-1", () => {
   it("refuses when nobody is signed in", async () => {
     const { event, recipient } = await scenario();
     cookieJar.clear();
-    await siteAuthenticate(cookieJar);
 
     const result = await request(event, recipient);
 

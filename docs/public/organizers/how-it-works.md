@@ -11,13 +11,12 @@ type: concept
 Each event sets its **Identity** in the admin UI (see the [admin guide](admin-guide.md#events)). In
 a _Verified_ event, the default for new events, everyone taking part proves who they are with their
 personal join link, an emailed code or a password. In an _Open_ event there is no per-attendee
-login: after entering the site password (if set), attendees pick their own name from the guest list
-assigned to that event.
+login: attendees pick their own name from the guest list assigned to that event.
 
 :::warning "In an open event, the name picker is not authentication"
 
-Anyone who knows the site password can select any attendee's name and vote, RSVP, or edit proposals
-as them.
+Anyone who can open the event can select any attendee's name and vote, RSVP, or edit proposals as
+them.
 
 :::
 
@@ -28,7 +27,7 @@ it asks for a password or an emailed code, and acting as that person needs that 
 session. Turning protection off or changing the password needs either the current password or a
 fresh code, so a forgotten password is never a dead end.
 
-Protection needs `AUTH_SECRET` and working email
+Protection needs working email
 ([SMTP settings](../self-hosting/configuration.md#environment-variables)), so the attendee can
 receive a code.
 

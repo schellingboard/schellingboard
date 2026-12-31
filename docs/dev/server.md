@@ -29,9 +29,9 @@ read, tables computed in the use case, CSV and ZIP from the routes).
 
 `server/main.ts` runs the Hono app in `server/http/web.ts` on `@hono/node-server`, in its own Node
 process, and starts the mailer and the jobs loop. `scripts/build-server.ts` bundles it with esbuild
-into `dist/server/main.mjs`. The app gates `/api/v1` (site password; a guest cookie for
-`/api/v1/admin/`, whose use cases check the site-admin role), serves `/media`, the public files, the
-manifest and the SPA, and adds the security headers. Repositories stay in `db/`.
+into `dist/server/main.mjs`. The app gates `/api/v1/admin/` (a guest cookie; its use cases check the
+site-admin role), serves `/media`, the public files, the manifest and the SPA, and adds the security
+headers. Repositories stay in `db/`.
 
 `db/container.ts` opens the database in WAL mode with two connections. Repository methods named
 `find…` (but not `findOrCreate…`), `list…`, `search…`, `count…` or `get…` run on a read-only
@@ -53,9 +53,8 @@ several reads on one consistent view.
 ## Reading for pages
 
 Site pages do not call the repositories. `pageReads()` in `composition.ts` gives plain reads (no
-actor: the pages sit behind the site password only). Each is a function in a module's
-`application/page-reads.ts` taking a `Pick` of the repositories. `make arch` enforces it, with the
-auth flows allow-listed.
+actor). Each is a function in a module's `application/page-reads.ts` taking a `Pick` of the
+repositories. `make arch` enforces it, with the auth flows allow-listed.
 
 ## Choosing a name
 
@@ -63,9 +62,7 @@ auth flows allow-listed.
 acts as now (null for a protected name not yet logged in, the SPA's viewer); `PUT` sets the `guest`
 cookie, which the route adapter builds from the use case's `Identity`
 (`people/application/identity.ts`). A protected name answers `403 guest.protected`: the SPA sends
-the user to the sign-in. `POST /auth/site` takes the shared site password (open to visitors without
-the cookie; `site.passwordWrong`, and `auth.tooManyAttempts` per address) and sets the site cookie;
-`DELETE /auth/site` clears it and ends the login session (not rate limited).
+the user to the sign-in. `POST /auth/sign-out` ends the login session (not rate limited).
 
 ## Signing in
 

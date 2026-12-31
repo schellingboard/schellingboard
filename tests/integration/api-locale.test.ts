@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getRepositories } from "@/db/container";
 import { GET, PUT } from "@/tests/helpers/v1-route";
@@ -27,7 +27,6 @@ const whoAmI = (cookie: string) =>
 beforeAll(() => setupTestDb());
 beforeEach(() => {
   resetTestDb();
-  vi.stubEnv("AUTH_SECRET", "0123456789abcdef0123456789abcdef");
 });
 
 describe("/api/v1/me/locale", { tags: ["022-US1"] }, () => {

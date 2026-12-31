@@ -10,7 +10,7 @@ from importing it.
 - **Entry**: `server/demo/main.ts`, bundled to `dist/server/demo.mjs`. `server/main.ts` is
   unchanged. The `demo` Dockerfile target adds it and the seed avatars; it is never published to
   Docker Hub.
-- **Seed**: the `large` profile from `scripts/seed/seed.ts`. No `SITE_PASSWORD`, no SMTP.
+- **Seed**: the `large` profile from `scripts/seed/seed.ts`. No SMTP.
 - **Marker**: the table `demo_marker` (created by demo code, not in the drizzle schema) records when
   and by which version the database was seeded. Boot seeds an empty database, wipes and reseeds one
   whose marker is older than the last scheduled reset or from another version, and refuses to start
