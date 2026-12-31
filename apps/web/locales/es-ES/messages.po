@@ -103,12 +103,22 @@ msgstr "(antes: sin programar)"
 msgid "[none]"
 msgstr "[ninguno]"
 
+#. placeholder {0}: preview.meetings
+#: src/features/sign-in/delete-account.tsx
+msgid "{0, plural, one {# 1-on-1} other {# 1-on-1s}}"
+msgstr "{0, plural, one {# 1 a 1} other {# 1 a 1}}"
+
 #. placeholder {0}: label.guestIds.length
 #. placeholder {0}: rows.length
 #: src/features/admin/event-labels.tsx
 #: src/features/people/directory-screen.tsx
 msgid "{0, plural, one {# attendee} other {# attendees}}"
 msgstr "{0, plural, one {# asistente} other {# asistentes}}"
+
+#. placeholder {0}: preview.comments
+#: src/features/sign-in/delete-account.tsx
+msgid "{0, plural, one {# comment} other {# comments}}"
+msgstr "{0, plural, one {# comentario} other {# comentarios}}"
 
 #. placeholder {0}: preview.days
 #: src/features/admin/event-deletion-details.tsx
@@ -1756,6 +1766,7 @@ msgstr "Calendario"
 #: src/features/proposals/proposal-form.tsx
 #: src/features/sessions/session-form.tsx
 #: src/features/sign-in/account-security.tsx
+#: src/features/sign-in/delete-account.tsx
 #: src/ui/image-crop-dialog.tsx
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2316,6 +2327,10 @@ msgstr "No se pudo unir como anfitrión a {proposal}."
 msgid "Could not join the proposal as a host."
 msgstr "No se pudo unir como anfitrión a la propuesta."
 
+#: src/features/sign-in/delete-account.tsx
+msgid "Could not list what this deletes. Reload the page to try again."
+msgstr "No se pudo mostrar lo que se elimina. Recarga la página para intentarlo de nuevo."
+
 #: src/features/people/profile-panel.tsx
 msgid "Could not load the attendee list."
 msgstr "No se pudo cargar la lista de asistentes."
@@ -2679,6 +2694,10 @@ msgstr "Eliminar día {from} – {to} ({timezone})"
 msgid "Delete event"
 msgstr "Eliminar evento"
 
+#: src/features/sign-in/delete-account.tsx
+msgid "Delete my account"
+msgstr "Eliminar mi cuenta"
+
 #: src/features/notifications/notifications-screen.tsx
 msgid "Delete notifications"
 msgstr "Eliminar notificaciones"
@@ -2711,9 +2730,17 @@ msgstr "¿Eliminar este usuario?"
 msgid "Delete unavailable time {roomName} {from} – {until}"
 msgstr "Eliminar horario no disponible {roomName} {from} – {until}"
 
+#: src/features/sign-in/delete-account.tsx
+msgid "Deleted, because you host them alone:"
+msgstr "Se eliminan porque eres el único anfitrión:"
+
 #: src/features/admin/stats-text.ts
 msgid "Deleted, kept for replies"
 msgstr "Eliminado, conservado por las respuestas"
+
+#: src/features/sign-in/delete-account.tsx
+msgid "Deletes your profile, comments, votes, RSVPs and 1-on-1s at every event. There is no undo."
+msgstr "Elimina tu perfil, comentarios, votos, confirmaciones y 1 a 1 en todos los eventos. No se puede deshacer."
 
 #: src/features/admin/locations-screen.tsx
 msgid "Deleting “{name}” removes it from {sessionCount, plural, one {# session} other {# sessions}} and {eventCount, plural, one {# event} other {# events}}. Hosts and RSVPed guests of those sessions are told. This cannot be undone. Type the location name to confirm."
@@ -4052,6 +4079,7 @@ msgstr "Cargando propuestas..."
 #: src/features/schedule/session-panel.tsx
 #: src/features/settings/settings-screen.tsx
 #: src/features/sign-in/account-security.tsx
+#: src/features/sign-in/delete-account.tsx
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -5403,6 +5431,14 @@ msgstr "Propuestas que buscan coanfitrión"
 #: src/features/admin/stats-text.ts
 msgid "Proposals with more than one host"
 msgstr "Propuestas con más de un anfitrión"
+
+#: src/features/sign-in/delete-account.tsx
+msgid "Protect your name above first, so that only you can delete your account."
+msgstr "Primero protege tu nombre más arriba, para que solo tú puedas eliminar tu cuenta."
+
+#: src/commands/failure-message.ts
+msgid "Protect your name first, so that only you can delete your account."
+msgstr "Primero protege tu nombre, para que solo tú puedas eliminar tu cuenta."
 
 #: src/features/sign-in/account-security.tsx
 msgid "Protection"
@@ -7002,6 +7038,10 @@ msgstr "No se puede deshacer."
 msgid "This comment no longer exists."
 msgstr "Este comentario ya no existe."
 
+#: src/features/sign-in/delete-account.tsx
+msgid "This deletes your account and everything listed here. There is no undo."
+msgstr "Esto elimina tu cuenta y todo lo que aparece aquí. No se puede deshacer."
+
 #: src/features/settings/push-notifications.tsx
 msgid "This device"
 msgstr "Este dispositivo"
@@ -7326,6 +7366,10 @@ msgstr "Escribe el título de la sesión para confirmar"
 #: src/features/admin/event-stats.tsx
 msgid "Type to find, or pick from the list"
 msgstr "Escribe para buscar o elige de la lista"
+
+#: src/features/sign-in/delete-account.tsx
+msgid "Type your name to confirm"
+msgstr "Escribe tu nombre para confirmar"
 
 #: src/features/schedule/session-panel.tsx
 msgid "Un-RSVP"
@@ -7886,6 +7930,14 @@ msgstr "Ahora eres coanfitrión de: {title}"
 msgid "You are now the host of: {title}"
 msgstr "Ahora eres el anfitrión de: {title}"
 
+#: src/features/sign-in/delete-account.tsx
+msgid "You are the last site admin. Make someone else a site admin first, then delete your account."
+msgstr "Eres el último administrador del sitio. Nombra primero a otra persona administradora del sitio y luego elimina tu cuenta."
+
+#: src/commands/failure-message.ts
+msgid "You are the last site admin. Make someone else a site admin first."
+msgstr "Eres el último administrador del sitio. Nombra primero a otra persona administradora del sitio."
+
 #: src/features/sessions/session-form.tsx
 msgid "You can still schedule here; just expect a smaller group."
 msgstr "Aún puedes programar aquí; solo espera un grupo más pequeño."
@@ -7922,6 +7974,10 @@ msgstr "Has votado en {votedCount} / {votableCount} propuestas"
 #: src/features/proposals/quick-voting-screen.tsx
 msgid "You have voted on all proposals. Go to the overview to change your votes."
 msgstr "Has votado en todas las propuestas. Ve al resumen para cambiar tus votos."
+
+#: src/features/sign-in/delete-account.tsx
+msgid "You leave as a host; the other hosts keep them:"
+msgstr "Dejas de ser anfitrión; los demás anfitriones se quedan con ellas:"
 
 #: ../../utils/notices.ts
 msgid "You were added as a co-host of \"{title}\""

@@ -13,13 +13,13 @@ import { useEmailEnabled } from "../../queries/email-enabled";
 import { Button } from "../../ui/button";
 import { TextField } from "../../ui/form";
 import { PasswordManagerHint } from "../../ui/password-manager-hint";
+import { DeleteAccount } from "./delete-account";
+import { SECTION } from "./section";
 import { isRecentlySent, useCredentialForm } from "./use-credential-form";
 
 type Ready = Extract<AccountSecurityState, { status: "ready" }>;
 type Guest = { id: string };
 type Mode = "password" | "disable" | "first";
-
-const SECTION = "flex flex-col gap-2";
 
 /** Protection, username and signed-in browsers of the guest this browser acts as. */
 export function AccountSecuritySection({
@@ -27,11 +27,13 @@ export function AccountSecuritySection({
   calls,
   guest,
   reload,
+  onDeleted,
 }: {
   state: AccountSecurityState;
   calls: SignInCalls;
   guest: Guest;
   reload: () => void;
+  onDeleted: () => void;
 }) {
   const root = useRef<HTMLElement>(null);
   // Again once loaded: what lands above the section while it loads moves it.
@@ -71,6 +73,12 @@ export function AccountSecuritySection({
           />
           <Username state={state} calls={calls} reload={reload} />
           <LoginSessions state={state} calls={calls} reload={reload} />
+          <DeleteAccount
+            name={state.name}
+            authProtected={state.authProtected}
+            calls={calls}
+            onDeleted={onDeleted}
+          />
         </>
       )}
     </section>
