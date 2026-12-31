@@ -13,7 +13,7 @@
     "@heroicons/react": "^2.2.0",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.5",
-    "@hookform/resolvers": "^7.0.26",
+    "@hookform/resolvers": "^7.0.27",
     "@lingui/core": "6.13.0",
     "@lingui/message-utils": "6.13.0",
     "@react-email/render": "^2.3.2",
@@ -48,7 +48,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@docmd/core": "^0.10.3",
+    "@docmd/core": "^0.11.0",
     "@lingui/conf": "6.13.0",
     "@lingui/native-tools": "0.2.1",
     "@playwright/test": "^1.66.1",
