@@ -14,7 +14,12 @@ import { GET } from "@/tests/helpers/v1-route";
 
 import { createAdminAuthCookie } from "../helpers/admin-cookie";
 import { resetTestDb, setupTestDb } from "../helpers/db";
-import { createEvent, createGuest, createSession } from "../helpers/factories";
+import {
+  createEvent,
+  createGuest,
+  createProposal,
+  createSession,
+} from "../helpers/factories";
 import { GUEST_COOKIE_NAME, verifiedGuestValue } from "../helpers/guest-cookie";
 
 beforeAll(() => setupTestDb());
@@ -229,3 +234,71 @@ describe("the tier on the event list", { tags: ["023-US3"] }, () => {
     }
   );
 });
+
+describe(
+  "what an event's people routes send",
+  { tags: ["011-US1", "011-US3"] },
+  () => {
+    it("shows a member another's profile without email, pages the list and lists proposals with the event", async () => {
+      const { event, member, host, roles } = await world();
+      const locked = await createGuest({
+        eventId: event.id,
+        name: "Locked Lou",
+        email: "lou@example.com",
+      });
+      await getRepositories().guests.setAuthProtection(locked.id, {
+        authProtected: true,
+        passwordHash: null,
+      });
+      const proposal = await createProposal(event.id, [host.id], {
+        title: "Proposed talk",
+      });
+
+      const one = await get(
+        `/events/${event.slug}/people/${locked.id}`,
+        roles.member
+      );
+      const text = await one.text();
+      expect(JSON.parse(text)).toMatchObject({
+        id: locked.id,
+        name: "Locked Lou",
+      });
+      expect(text).not.toContain("lou@example.com");
+      expect(text).not.toContain("emailSettings");
+
+      const first = await get(
+        `/events/${event.slug}/people?limit=1`,
+        roles.member
+      );
+      const page = (await first.json()) as {
+        items: (Person & { authProtected: boolean })[];
+        nextCursor: string;
+      };
+      expect(page.items).toHaveLength(1);
+      const rest = await get(
+        `/events/${event.slug}/people?cursor=${encodeURIComponent(page.nextCursor)}`,
+        roles.member
+      );
+      const all = [
+        ...page.items,
+        ...(
+          (await rest.json()) as {
+            items: (Person & { authProtected: boolean })[];
+          }
+        ).items,
+      ];
+      expect(all.map((p) => p.id)).toContain(member.id);
+      expect(all.find((p) => p.id === locked.id)?.authProtected).toBe(true);
+
+      const activity = await get(
+        `/events/${event.slug}/people/${host.id}/activity`,
+        roles.member
+      );
+      expect(await activity.json()).toMatchObject({
+        proposals: [
+          { id: proposal.id, title: "Proposed talk", eventSlug: event.slug },
+        ],
+      });
+    });
+  }
+);

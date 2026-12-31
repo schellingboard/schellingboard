@@ -13,6 +13,3 @@ export const guestAuthProtection = async (
   const creds = await q.guests.getAuthCredentials(id);
   return creds ? { authProtected: creds.authProtected } : null;
 };
-
-export const attendees = (q: Pick<Repositories, "guests">, now: Date) =>
-  q.guests.listAttendees(now);

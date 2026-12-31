@@ -54,7 +54,6 @@ affects, or in an ADR.
    Recommendation: reword to "no longer has a location (was Room A)".
 4. **User menu** keyboard support: the roles copy the old markup without arrow keys. Recommendation:
    use the ARIA menu pattern when the menu is next changed.
-5. **Picking a name without being a member.** The SPA picker offers only the snapshot's guests
-   (members and hosts), because `GET /guests` is closed to anonymous visitors, so a non-member
-   cannot pick their name. Recommendation: a public guest-name list for the picker that exposes
-   names only.
+5. **Picking a name without being a member.** The SPA picker offers only the event's guests (members
+   and hosts); no route lists names across events, so a non-member cannot pick their name.
+   Recommendation: a public name list for the picker only if the need appears.
