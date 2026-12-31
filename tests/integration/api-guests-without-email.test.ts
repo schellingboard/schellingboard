@@ -232,6 +232,7 @@ describe("guests without an email", () => {
       const read = async (cookie: string): Promise<unknown> =>
         (await call("GET", "/me/credentials", undefined, cookie)).json();
       expect(await read(asGuest(await verifiedGuestValue(guest.id)))).toEqual({
+        name: guest.name,
         authProtected: false,
         username: null,
         hasEmail: false,

@@ -230,8 +230,9 @@ test("protect a name via emailed link, then log in with password and single-use 
   await expect(priyaOption).toContainText("(password)");
   await priyaOption.click();
   await expect(page.getByText(/has protected their account/i)).toBeVisible();
-  // The credential field says whose credential it wants.
-  await expect(page.getByLabel("Logging in as")).toHaveValue("Priya Sharma");
+  // The login link alone names no one.
+  await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+  await expect(page.getByText("Priya Sharma")).toHaveCount(0);
   await logInAs(page, "not-the-password");
   await expect(page.getByText(/wrong password or code/i)).toBeVisible();
   await logInAs(page, PRIYA_PASSWORD);

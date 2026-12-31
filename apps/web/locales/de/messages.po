@@ -2234,6 +2234,10 @@ msgstr "Das 1:1-Gespräch mit {name} ({day}, {time}) konnte nicht abgesagt werde
 msgid "Could not cancel the 1-on-1."
 msgstr "Das 1:1-Gespräch konnte nicht abgesagt werden."
 
+#: src/app/account-pages.tsx
+msgid "Could not check this link. Reload the page to try again."
+msgstr "Dieser Link konnte nicht geprüft werden. Lade die Seite neu, um es erneut zu versuchen."
+
 #: src/ui/copy-link-button.tsx
 msgid "Could not copy the link"
 msgstr "Der Link konnte nicht kopiert werden"
@@ -2295,10 +2299,6 @@ msgstr "Die Labels konnten nicht geladen werden."
 #: src/features/admin/locations-screen.tsx
 msgid "Could not load the locations."
 msgstr "Die Orte konnten nicht geladen werden."
-
-#: src/app/account-pages.tsx
-msgid "Could not load the names. Reload the page to try again."
-msgstr "Die Namen konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
 
 #: src/app/admin-pages.tsx
 msgid "Could not load the proposals."
@@ -4003,10 +4003,6 @@ msgctxt "Button: submit the login form"
 msgid "Log in"
 msgstr "Anmelden"
 
-#: src/features/sign-in/guest-login-form.tsx
-msgid "Log in as {guestName}"
-msgstr "Als {guestName} anmelden"
-
 #: ../../emails/auth-code.tsx
 msgid "Log in as {name}"
 msgstr "Als {name} anmelden"
@@ -4014,10 +4010,6 @@ msgstr "Als {name} anmelden"
 #: src/app/user-menu.tsx
 msgid "Log out"
 msgstr "Abmelden"
-
-#: src/features/sign-in/guest-login-form.tsx
-msgid "Logging in as"
-msgstr "Angemeldet als"
 
 #: src/app/admin-frame.tsx
 #: src/app/user-menu.tsx
@@ -6719,10 +6711,9 @@ msgstr "Der Proxy bestimmt, wer du auf dieser Seite bist; dieser Link für eine 
 msgid "The proxy sends the secret in the X-SchellingBoard-Proxy-Secret header. Requests without it are not signed in."
 msgstr "Der Proxy sendet das Geheimnis im Header X-SchellingBoard-Proxy-Secret. Anfragen ohne es werden nicht angemeldet."
 
-#. placeholder {0}: me.name
 #: src/app/account-pages.tsx
-msgid "The proxy signs you in as {0}. There is nothing to log in to here."
-msgstr "Der Proxy meldet dich als {0} an. Hier gibt es nichts anzumelden."
+msgid "The proxy signs you in as {proxyName}. There is nothing to log in to here."
+msgstr "Der Proxy meldet dich als {proxyName} an. Hier gibt es nichts anzumelden."
 
 #: src/app/account-pages.tsx
 msgid "The proxy signs you in. There is nothing to log in to here."
@@ -6898,10 +6889,6 @@ msgstr "Dieser Link funktioniert nicht mehr: Ein neuerer hat ihn ersetzt. Bitte 
 #: src/features/sign-in/reset-password-form.tsx
 msgid "This link no longer works. Request a new one, or ask an admin."
 msgstr "Dieser Link funktioniert nicht mehr. Fordere einen neuen an oder bitte einen Admin darum."
-
-#: src/features/sign-in/guest-login-form.tsx
-msgid "This login link is invalid. Request a new code from the name selector or your settings page."
-msgstr "Dieser Anmeldelink ist ungültig. Fordere über die Namensauswahl oder deine Einstellungen einen neuen Code an."
 
 #: src/commands/mutation.ts
 msgid "This might not have been saved. Check that it went through, then try again."
