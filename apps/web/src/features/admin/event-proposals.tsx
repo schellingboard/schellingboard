@@ -18,6 +18,7 @@ import {
   tableHandlers,
 } from "../../ui/list-paging";
 import type { Person } from "../../ui/people-picker";
+import { useAddToEvent } from "./add-to-event";
 import { type DayOption, EMPTY_SESSION } from "./admin-session-model";
 import { ConfirmByTyping } from "./confirm-by-typing";
 import { type EventLocation, SessionForm } from "./event-sessions";
@@ -56,6 +57,7 @@ function EditForm({
   const [hostIds, setHostIds] = useState(proposal.hosts.map((h) => h.id));
   const [checking, setChecking] = useState(false);
   const parsed = parseDuration(duration);
+  const add = useAddToEvent();
   const mutation = useFormMutation({
     call: (key) =>
       calls.updateProposal(
@@ -65,6 +67,7 @@ function EditForm({
           description,
           durationMinutes: parsed.value,
           hostIds,
+          addToEvent: add.addToEvent(),
         },
         version,
         key
@@ -79,11 +82,8 @@ function EditForm({
     ...mutation.fields,
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setChecking(true);
-    if (parsed.bad) return;
-    const result = await mutation.submit();
+  const save = async (confirmed = false) => {
+    const result = await add.attempt(mutation.submit, confirmed);
     if (!result) return;
     if (result.ok) {
       onChanged();
@@ -91,63 +91,77 @@ function EditForm({
     } else if (result.kind === "conflict") onChanged();
   };
 
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setChecking(true);
+    if (parsed.bad) return;
+    await save();
+  };
+
   return (
-    <form
-      ref={ref}
-      noValidate
-      onSubmit={(e) => void submit(e)}
-      className="space-y-3"
-    >
-      <TextField
-        label={t`Title`}
-        name="title"
-        required
-        value={title}
-        onChange={setTitle}
-        error={errors.title}
-      />
-      <TextAreaField
-        label={t`Description`}
-        name="description"
-        hint={t`Markdown supported`}
-        value={description}
-        onChange={setDescription}
-        error={errors.description}
-      />
-      <TextField
-        label={t`Duration (minutes) — leave empty for undecided`}
-        name="durationMinutes"
-        type="number"
-        min={0}
-        step={5}
-        value={duration}
-        onChange={setDuration}
-        error={errors.durationMinutes}
-      />
-      {candidates.length === 0 ? (
-        <p className="text-sm text-fg-subtle">
-          <Trans>No guests assigned to this event yet.</Trans>
-        </p>
-      ) : (
-        <PeopleField
-          label={t`Hosts`}
-          name="hostIds"
-          people={candidates}
-          selected={hostIds}
-          onChange={setHostIds}
-          error={errors.hostIds}
+    <>
+      <form
+        ref={ref}
+        noValidate
+        onSubmit={(e) => void submit(e)}
+        className="space-y-3"
+      >
+        <TextField
+          label={t`Title`}
+          name="title"
+          required
+          value={title}
+          onChange={setTitle}
+          error={errors.title}
         />
-      )}
-      <FormErrorSummary fields={errors} error={shown(mutation)} onJump={jump} />
-      <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.pending}>
-          {mutation.pending ? t`Saving...` : t`Save`}
-        </Button>
-        <Button variant="quiet" disabled={mutation.pending} onClick={onClose}>
-          <Trans>Cancel</Trans>
-        </Button>
-      </div>
-    </form>
+        <TextAreaField
+          label={t`Description`}
+          name="description"
+          hint={t`Markdown supported`}
+          value={description}
+          onChange={setDescription}
+          error={errors.description}
+        />
+        <TextField
+          label={t`Duration (minutes) — leave empty for undecided`}
+          name="durationMinutes"
+          type="number"
+          min={0}
+          step={5}
+          value={duration}
+          onChange={setDuration}
+          error={errors.durationMinutes}
+        />
+        {candidates.length === 0 ? (
+          <p className="text-sm text-fg-subtle">
+            <Trans>No guests yet.</Trans>
+          </p>
+        ) : (
+          <PeopleField
+            label={t`Hosts`}
+            name="hostIds"
+            people={candidates}
+            selected={hostIds}
+            onChange={setHostIds}
+            error={errors.hostIds}
+          />
+        )}
+        <FormErrorSummary
+          fields={errors}
+          error={shown(mutation)}
+          onJump={jump}
+        />
+        <div className="flex gap-2">
+          <Button type="submit" disabled={mutation.pending}>
+            {mutation.pending ? t`Saving...` : t`Save`}
+          </Button>
+          <Button variant="quiet" disabled={mutation.pending} onClick={onClose}>
+            <Trans>Cancel</Trans>
+          </Button>
+        </div>
+      </form>
+      {add.dialog(() => void save(true))}
+    </>
   );
 }
 
@@ -336,7 +350,7 @@ export function EventProposalsManager({
   ...scheduling
 }: Scheduling & {
   proposals: AdminProposal[];
-  /** The guests assigned to the event. */
+  /** Every guest; a host outside the event is added after a confirmation. */
   guests: Person[];
   params: URLSearchParams;
   onParams: OnParams;

@@ -31,6 +31,7 @@ import {
   tableHandlers,
 } from "../../ui/list-paging";
 import type { Person } from "../../ui/people-picker";
+import { useAddToEvent } from "./add-to-event";
 import {
   type DayOption,
   EMPTY_SESSION,
@@ -132,8 +133,13 @@ export function SessionForm({
   const startTime = clock(runs.start);
   const endsAt = clock(runs.end);
 
+  const add = useAddToEvent();
   const mutation = useFormMutation({
-    call: (key) => call(parsed.body as AdminSessionBody, key),
+    call: (key) =>
+      call(
+        { ...(parsed.body as AdminSessionBody), addToEvent: add.addToEvent() },
+        key
+      ),
     fieldNames: [
       "title",
       "description",
@@ -150,11 +156,8 @@ export function SessionForm({
     ...mutation.fields,
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setChecking(true);
-    if (!parsed.body) return;
-    const result = await mutation.submit();
+  const save = async (confirmed = false) => {
+    const result = await add.attempt(mutation.submit, confirmed);
     if (!result) return;
     if (result.ok) {
       onChanged();
@@ -162,158 +165,172 @@ export function SessionForm({
     } else if (result.kind === "conflict") onChanged();
   };
 
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setChecking(true);
+    if (!parsed.body) return;
+    await save();
+  };
+
   return (
-    <form
-      ref={ref}
-      noValidate
-      aria-label={label}
-      onSubmit={(e) => void submit(e)}
-      className="space-y-3"
-    >
-      <TextField
-        label={t`Title`}
-        name="title"
-        required
-        value={form.title}
-        onChange={(v) => setField("title", v)}
-        error={errors.title}
-      />
-      <TextAreaField
-        label={t`Description`}
-        name="description"
-        hint={t`Markdown supported`}
-        value={form.description}
-        onChange={(v) => setField("description", v)}
-        error={errors.description}
-      />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <SelectField
-          label={t({
-            message: "Day",
-            context: "Session form: the day it is on",
-          })}
-          value={form.dayKey}
-          onChange={(v) => setField("dayKey", v)}
-          options={[
-            { value: "", label: t`Not scheduled` },
-            ...days.map((d) => ({ value: d.key, label: d.label })),
-          ]}
+    <>
+      <form
+        ref={ref}
+        noValidate
+        aria-label={label}
+        onSubmit={(e) => void submit(e)}
+        className="space-y-3"
+      >
+        <TextField
+          label={t`Title`}
+          name="title"
+          required
+          value={form.title}
+          onChange={(v) => setField("title", v)}
+          error={errors.title}
         />
-        <DateTimeField
-          label={t({
-            message: `Start (${timezone})`,
-            context: "Time field: when it begins",
-          })}
-          name="startTime"
-          kind="time"
-          required={!!day}
-          disabled={!day}
-          value={form.startTime}
-          onChange={(v) => setField("startTime", v)}
-          error={errors.startTime}
+        <TextAreaField
+          label={t`Description`}
+          name="description"
+          hint={t`Markdown supported`}
+          value={form.description}
+          onChange={(v) => setField("description", v)}
+          error={errors.description}
         />
-        <DateTimeField
-          label={t({
-            message: `End (${timezone})`,
-            context: "Time field: when it ends",
-          })}
-          name="endTime"
-          kind="time"
-          required={!!day}
-          disabled={!day}
-          value={endTime}
-          onChange={(v) => {
-            setEndTyped(true);
-            setField("endTime", v);
-          }}
-          error={errors.endTime}
-        />
-      </div>
-      {offersBreak && slotBreak && (
-        <div className="space-y-1">
-          <CheckboxField
-            label={breakLabel(slotBreak)}
-            checked={withBreak}
-            onChange={setWithBreak}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <SelectField
+            label={t({
+              message: "Day",
+              context: "Session form: the day it is on",
+            })}
+            value={form.dayKey}
+            onChange={(v) => setField("dayKey", v)}
+            options={[
+              { value: "", label: t`Not scheduled` },
+              ...days.map((d) => ({ value: d.key, label: d.label })),
+            ]}
           />
-          {slotBreak.breakPlacement === "after"
-            ? runs.end && (
-                <p className="text-sm text-fg-subtle">
-                  <Trans>Ends at {endsAt}</Trans>
-                </p>
-              )
-            : runs.start && (
-                <p className="text-sm text-fg-subtle">
-                  <Trans>Starts at {startTime}</Trans>
-                </p>
-              )}
+          <DateTimeField
+            label={t({
+              message: `Start (${timezone})`,
+              context: "Time field: when it begins",
+            })}
+            name="startTime"
+            kind="time"
+            required={!!day}
+            disabled={!day}
+            value={form.startTime}
+            onChange={(v) => setField("startTime", v)}
+            error={errors.startTime}
+          />
+          <DateTimeField
+            label={t({
+              message: `End (${timezone})`,
+              context: "Time field: when it ends",
+            })}
+            name="endTime"
+            kind="time"
+            required={!!day}
+            disabled={!day}
+            value={endTime}
+            onChange={(v) => {
+              setEndTyped(true);
+              setField("endTime", v);
+            }}
+            error={errors.endTime}
+          />
         </div>
-      )}
-      <TextField
-        label={t`Capacity`}
-        name="capacity"
-        type="number"
-        min={0}
-        value={capacity}
-        onChange={(v) => setField("capacity", v)}
-        error={errors.capacity}
-      />
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm text-fg-muted">
-          <Trans>Flags</Trans>
-        </legend>
-        <CheckboxField
-          label={t`Blocker`}
-          checked={form.blocker}
-          onChange={(v) => setField("blocker", v)}
+        {offersBreak && slotBreak && (
+          <div className="space-y-1">
+            <CheckboxField
+              label={breakLabel(slotBreak)}
+              checked={withBreak}
+              onChange={setWithBreak}
+            />
+            {slotBreak.breakPlacement === "after"
+              ? runs.end && (
+                  <p className="text-sm text-fg-subtle">
+                    <Trans>Ends at {endsAt}</Trans>
+                  </p>
+                )
+              : runs.start && (
+                  <p className="text-sm text-fg-subtle">
+                    <Trans>Starts at {startTime}</Trans>
+                  </p>
+                )}
+          </div>
+        )}
+        <TextField
+          label={t`Capacity`}
+          name="capacity"
+          type="number"
+          min={0}
+          value={capacity}
+          onChange={(v) => setField("capacity", v)}
+          error={errors.capacity}
         />
-        <CheckboxField
-          label={t({ message: "Closed", context: "Session flag" })}
-          checked={form.closed}
-          onChange={(v) => setField("closed", v)}
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-sm text-fg-muted">
+            <Trans>Flags</Trans>
+          </legend>
+          <CheckboxField
+            label={t`Blocker`}
+            checked={form.blocker}
+            onChange={(v) => setField("blocker", v)}
+          />
+          <CheckboxField
+            label={t({ message: "Closed", context: "Session flag" })}
+            checked={form.closed}
+            onChange={(v) => setField("closed", v)}
+          />
+          <CheckboxField
+            label={t`Admin-managed`}
+            checked={form.adminManaged}
+            onChange={(v) => setField("adminManaged", v)}
+          />
+        </fieldset>
+        {hosts.length === 0 ? (
+          <p className="text-sm text-fg-subtle">
+            <Trans>No guests yet.</Trans>
+          </p>
+        ) : (
+          <PeopleField
+            label={t`Hosts`}
+            name="hostIds"
+            people={hosts}
+            selected={form.hostIds}
+            onChange={(v) => setField("hostIds", v)}
+            error={errors.hostIds}
+          />
+        )}
+        {locations.length === 0 ? (
+          <p className="text-sm text-fg-subtle">
+            <Trans>No locations assigned to this event yet.</Trans>
+          </p>
+        ) : (
+          <RoomCheckboxes
+            legend={t`Locations`}
+            rooms={locations}
+            selectedIds={form.locationIds}
+            onChange={(v) => setField("locationIds", v)}
+          />
+        )}
+        <FormErrorSummary
+          fields={errors}
+          error={shown(mutation)}
+          onJump={jump}
         />
-        <CheckboxField
-          label={t`Admin-managed`}
-          checked={form.adminManaged}
-          onChange={(v) => setField("adminManaged", v)}
-        />
-      </fieldset>
-      {hosts.length === 0 ? (
-        <p className="text-sm text-fg-subtle">
-          <Trans>No guests assigned to this event yet.</Trans>
-        </p>
-      ) : (
-        <PeopleField
-          label={t`Hosts`}
-          name="hostIds"
-          people={hosts}
-          selected={form.hostIds}
-          onChange={(v) => setField("hostIds", v)}
-          error={errors.hostIds}
-        />
-      )}
-      {locations.length === 0 ? (
-        <p className="text-sm text-fg-subtle">
-          <Trans>No locations assigned to this event yet.</Trans>
-        </p>
-      ) : (
-        <RoomCheckboxes
-          legend={t`Locations`}
-          rooms={locations}
-          selectedIds={form.locationIds}
-          onChange={(v) => setField("locationIds", v)}
-        />
-      )}
-      <FormErrorSummary fields={errors} error={shown(mutation)} onJump={jump} />
-      <div className="flex gap-2">
-        <Button type="submit" disabled={mutation.pending}>
-          {mutation.pending ? pendingLabel : submitLabel}
-        </Button>
-        <Button variant="quiet" disabled={mutation.pending} onClick={onClose}>
-          <Trans>Cancel</Trans>
-        </Button>
-      </div>
-    </form>
+        <div className="flex gap-2">
+          <Button type="submit" disabled={mutation.pending}>
+            {mutation.pending ? pendingLabel : submitLabel}
+          </Button>
+          <Button variant="quiet" disabled={mutation.pending} onClick={onClose}>
+            <Trans>Cancel</Trans>
+          </Button>
+        </div>
+      </form>
+      {add.dialog(() => void save(true))}
+    </>
   );
 }
 

@@ -1733,6 +1733,57 @@ test.describe("Admin UI sessions", () => {
     await expect(row).toHaveCount(0);
   });
 
+  test("hosting a session adds a guest from outside the event, after a confirmation @023-US4", async ({
+    page,
+  }) => {
+    await adminLogin(page);
+    await gotoUsers(page);
+    const unique = uniqueSuffix();
+    const name = `Outside Host ${unique}`;
+    await page.getByLabel("Name", { exact: true }).fill(name);
+    await page.getByLabel("Email").fill(`outside-${unique}@test.example`);
+    await page.getByRole("button", { name: "Add user" }).click();
+    await expect(
+      page.getByRole("listitem").filter({ hasText: name })
+    ).toBeVisible();
+
+    await page.goto("/admin/events");
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: "Hackathon" })
+      .getByRole("link", { name: "Manage" })
+      .click();
+    await openEventTab(page, "Sessions");
+    const sessions = page.getByRole("region", { name: "Sessions" });
+    const title = `Outside Hosted ${unique}`;
+
+    await sessions.getByRole("button", { name: "Add session" }).click();
+    await sessions.getByLabel("Title*").fill(title);
+    await sessions.getByLabel("Blocker").check();
+    await sessions.getByRole("combobox", { name: "Hosts" }).click();
+    await page.keyboard.type("Outside Host");
+    await page.getByRole("option", { name }).click();
+    await page.keyboard.press("Escape");
+    await sessions.getByRole("button", { name: "Create", exact: true }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Add to this event?" });
+    await expect(dialog).toContainText(`Add ${name} to this event?`);
+    await dialog.getByRole("button", { name: "Add", exact: true }).click();
+
+    await sessions
+      .getByRole("searchbox", { name: "Search", exact: true })
+      .fill(title);
+    const row = sessions.getByRole("listitem").filter({ hasText: title });
+    await expect(row).toContainText(name);
+
+    await row.getByRole("button", { name: /^Delete/ }).click();
+    await sessions.getByLabel("Type the session title to confirm").fill(title);
+    await sessions.getByRole("button", { name: "Confirm delete" }).click();
+    await expect(
+      sessions.getByRole("listitem").filter({ hasText: title })
+    ).toHaveCount(0);
+  });
+
   test("shows a rejected new session's error in its form @018-US2", async ({
     page,
   }) => {
