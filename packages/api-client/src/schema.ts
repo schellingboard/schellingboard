@@ -6166,6 +6166,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/events/{id}/rotate-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Replaces the event link or the kiosk link with a new secret. Everyone holding the old one loses access. */
+    post: {
+      parameters: {
+        query?: never;
+        header?: {
+          /** @description Retries with the same key get the first response (24 h) */
+          "idempotency-key"?: string;
+        };
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * @description link: the event link; kiosk: the program-only kiosk link
+             * @enum {string}
+             */
+            kind: "link" | "kiosk";
+          };
+        };
+      };
+      responses: {
+        /** @description The event with its new link */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Problem details (RFC 9457); clients branch on `code` */
+        default: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/problem+json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/events/{id}/days": {
     parameters: {
       query?: never;
