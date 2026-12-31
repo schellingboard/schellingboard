@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 
 // The server asks GitHub for the latest release, which a test run cannot rely
@@ -25,7 +24,6 @@ for (const [where, path] of [
     page,
   }) => {
     await adminIsBehind(page);
-    await login(page);
     await page.goto(path);
     if (where === "the schedule")
       await expect(
@@ -46,7 +44,6 @@ for (const [where, path] of [
 }
 
 test("a site that is up to date shows no flag @014-US6", async ({ page }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   await expect(page.getByRole("button", { name: /what's new/i })).toBeVisible();

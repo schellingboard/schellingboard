@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectOption } from "./helpers/session-form";
 import { toast } from "./helpers/toast";
@@ -8,8 +7,6 @@ import { selectUser } from "./helpers/user";
 test("a newly added session appears on the overview and can be opened @008-US1 @007-US5", async ({
   page,
 }) => {
-  await login(page);
-
   await page.goto("/Web-Unconference");
   await expect(page.getByRole("button", { name: "Grid" })).toBeVisible();
   await selectUser(page, /Alice Test/i);
@@ -60,7 +57,6 @@ test("a newly added session appears on the overview and can be opened @008-US1 @
 test("the session form asks before discarding, and opens again from its address @008-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   await page.getByRole("link", { name: "Add session" }).first().click();
@@ -82,7 +78,6 @@ test("the session form asks before discarding, and opens again from its address 
 test("the session form warns when a host is busy at the chosen time @008-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Charlie Test/i);
   await page.getByRole("link", { name: "Add session" }).first().click();

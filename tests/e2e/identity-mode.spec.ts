@@ -1,10 +1,9 @@
 import { adminLogin } from "./helpers/admin";
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 import { openNameSwitcher } from "./helpers/user";
 
-test("a verified event asks its attendees to sign in, an open one does not @015-US7", async ({
+test("a verified event asks its attendees to log in, an open one offers their names @015-US7", async ({
   page,
   browser,
 }) => {
@@ -44,15 +43,18 @@ test("a verified event asks its attendees to sign in, an open one does not @015-
 
   const attendee = await browser.newContext();
   const visitor = await attendee.newPage();
-  await visitor.goto("/");
-  await login(visitor);
+  await visitor.goto(`/${eventName.replace(/ /g, "-")}`);
   const pick = async () => {
     const nameBox = await openNameSwitcher(visitor);
     await nameBox.fill(guestName);
     await visitor.getByRole("option", { name: guestName }).click();
   };
-  await pick();
-  await expect(visitor.getByRole("heading", { name: "Log in" })).toBeVisible();
+  await expect(
+    visitor.getByRole("link", { name: "Log in", exact: true })
+  ).toBeVisible();
+  await expect(visitor.getByRole("button", { name: "Your name" })).toHaveCount(
+    0
+  );
 
   await page
     .getByRole("navigation", { name: "Event sections" })
@@ -62,7 +64,7 @@ test("a verified event asks its attendees to sign in, an open one does not @015-
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved!")).toBeVisible();
 
-  await visitor.goto("/");
+  await visitor.goto(`/${eventName.replace(/ /g, "-")}`);
   await pick();
   await expect(
     visitor.getByRole("button", { name: `Your name: ${guestName}` })
@@ -98,7 +100,6 @@ test("a verified event shows no names and signs the visitor in on their first ac
   });
   const visitor = await attendee.newPage();
   await visitor.goto("/");
-  await login(visitor);
   await visitor.getByRole("button", { name: "Open menu" }).click();
   await visitor.getByRole("link", { name: eventName }).first().click();
   await expect(visitor).toHaveURL(/\/proposals$/);

@@ -1,6 +1,5 @@
 import { Page } from "@playwright/test";
 
-import { login, loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { switchToView } from "./helpers/schedule";
 import { gammaDay } from "./helpers/seed";
@@ -63,7 +62,7 @@ async function openEditForm(page: Page, title: string) {
 test("a host can edit a session's title and the change persists @008-US2", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   const unique = uniqueSuffix();
   const title = `E2E Editable Session ${unique}`;
   const renamed = `E2E Renamed Session ${unique}`;
@@ -88,7 +87,7 @@ test("a host can edit a session's title and the change persists @008-US2", async
 test("cancelling a session edit keeps it unchanged @008-US2", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   const title = `E2E Cancelled Edit ${uniqueSuffix()}`;
 
   await createSessionViaForm(page, title, /Workshop Room/, "16:10");
@@ -114,7 +113,7 @@ test("cancelling a session edit keeps it unchanged @008-US2", async ({
 test("a host can delete a session and it disappears from the grid @008-US3", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   const title = `E2E Doomed Session ${uniqueSuffix()}`;
 
   await createSessionViaForm(page, title, /Garden Terrace/, "16:10");
@@ -142,7 +141,7 @@ test("a host can delete a session and it disappears from the grid @008-US3", asy
 test("a host can cap attendance below the room's own maximum @008-US4", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   const title = `E2E Capped Session ${uniqueSuffix()}`;
 
   await page.goto("/Web-Unconference");
@@ -182,7 +181,7 @@ test("a host can cap attendance below the room's own maximum @008-US4", async ({
 test("a session booked after midnight lands on the next calendar date @008-US1", async ({
   page,
 }) => {
-  await login(page);
+  await page.goto("/");
   const title = `E2E Late Night Session ${uniqueSuffix()}`;
 
   // Gamma's last day runs 09:00 → 03:00 the next morning (see the seed), so
@@ -202,7 +201,6 @@ test("a session booked after midnight lands on the next calendar date @008-US1",
 test("a day running past midnight says so, and its late slots name the day @008-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   await page.getByRole("link", { name: "Add session" }).first().click();
@@ -230,7 +228,6 @@ test("a day running past midnight says so, and its late slots name the day @008-
 test("occupied start times are not offered in the same location but are in others @008-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await selectUser(page, /Alice Test/i);
   await page.getByRole("link", { name: "Add session" }).first().click();
@@ -274,7 +271,7 @@ test("an already scheduled proposal says the schedule won't follow it @008-US1 @
 }) => {
   // Seeded in Gamma's Main Hall, hosted by Isabella Rossi.
   const title = "Design Systems: Creating Consistency at Scale";
-  await loginAndGoto(page, "/Web-Unconference/proposals");
+  await page.goto("/Web-Unconference/proposals");
   await selectUser(page, "Isabella Rossi");
   const row = page.getByRole("row", { name: new RegExp(title) });
 

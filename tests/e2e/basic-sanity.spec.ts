@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 
 test.describe("Health endpoint", () => {
@@ -13,7 +12,7 @@ test.describe("Health endpoint", () => {
 
 test.describe("Basic Sanity Checks", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page);
+    await page.goto("/");
   });
 
   test("homepage loads and shows multiple events @002-US2", async ({
@@ -102,7 +101,7 @@ test.describe("Basic Sanity Checks", () => {
 
 test("opens an event from the phone's menu @002-US2", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await login(page);
+  await page.goto("/");
 
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("link", { name: "Web Unconference" }).click();

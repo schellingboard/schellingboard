@@ -1,6 +1,5 @@
 import sharp from "sharp";
 
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 import { selectUser } from "./helpers/user";
@@ -39,7 +38,6 @@ test.describe("Edit profile", () => {
   test("lists guests and edits the current user's profile @011-US1", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     // Identify as Alice, then reach the attendees page via the header link.
@@ -96,7 +94,6 @@ test.describe("Edit profile", () => {
   test("pronoun combobox doesn't revert to one of the default options on enter @011-US1", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     // Identify as Alice, then reach the attendees page via the header link.
@@ -127,7 +124,6 @@ test.describe("Edit profile", () => {
   test("avatar doesn't change on profile about me edit @011-US1", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     // Identify as Alice, then reach the attendees page via the header link.
@@ -150,7 +146,6 @@ test.describe("Edit profile", () => {
   });
 
   test("renders markdown in About me, safely @011-US1", async ({ page }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     await selectUser(page, "Alice Test");
@@ -200,7 +195,6 @@ test.describe("Edit profile", () => {
   test("edits the extended profile fields and finds them in the directory @011-US1 @011-US3", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     await selectUser(page, "Alice Test");
@@ -340,7 +334,6 @@ test.describe("Edit profile", () => {
   test("shows no image when the user avatar is reset @011-US2", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     // Identify as Alice, then reach the attendees page via the header link.
@@ -364,7 +357,6 @@ test.describe("Edit profile", () => {
   test("formats About me with the markdown toolbar and previews it @011-US1", async ({
     page,
   }) => {
-    await login(page);
     await page.goto("/Hackathon/proposals");
 
     await selectUser(page, "Alice Test");
@@ -412,7 +404,6 @@ test.describe("Edit profile", () => {
 test("summarizes validation errors next to the Save button @011-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
 
   await selectUser(page, "Alice Test");
@@ -453,7 +444,6 @@ test("summarizes validation errors next to the Save button @011-US1", async ({
 test("shows an error on the edit page when no user is selected @011-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/guests/edit");
 
   await expect(
@@ -465,7 +455,6 @@ test("shows an error on the edit page when no user is selected @011-US1", async 
 test("the profile form asks before discarding changes, then closes @011-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, "Alice Test");
   await page.getByRole("link", { name: "Attendees", exact: true }).click();
@@ -487,7 +476,6 @@ test("the profile form asks before discarding changes, then closes @011-US1", as
 test("the profile form opens from its address and closes to the directory @011-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
   await selectUser(page, "Alice Test");
   await page.getByRole("link", { name: "Attendees", exact: true }).click();
@@ -504,7 +492,6 @@ test("the profile form opens from its address and closes to the directory @011-U
 test("lists every attendee on one page, with their bios @011-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   // Seed data is 40 guests sorted alphabetically; "Mateo Quispe" is 26th, so
@@ -528,7 +515,6 @@ test("lists every attendee on one page, with their bios @011-US3", async ({
 test("filters the directory to filled-in profiles @011-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   const shown = async () =>
@@ -568,7 +554,6 @@ const firstOfAliceOrAhmad = (attendees: import("@playwright/test").Locator) =>
 test("searches, filters and sorts without going back to the server @011-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   const attendees = page
@@ -621,7 +606,6 @@ const firstOfSamuelOrPriya = (attendees: import("@playwright/test").Locator) =>
 test("sorts the attendee directory by recently updated @011-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/proposals");
 
   await selectUser(page, "Samuel Adeyemi");
@@ -664,7 +648,6 @@ const expectReordered = (before: string[], after: string[]) =>
 test("shuffles the attendee directory anew on every load @011-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon/people");
 
   const attendees = page

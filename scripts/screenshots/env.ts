@@ -1,6 +1,5 @@
 import { type Browser, BrowserContext, expect, Page } from "@playwright/test";
 
-import { login } from "../../tests/e2e/helpers/auth";
 import { selectUser } from "../../tests/e2e/helpers/user";
 
 export const ATTENDEE = "Hana Kobayashi";
@@ -17,7 +16,7 @@ const VIEWPORTS = {
   mobile: { viewport: { width: 360, height: 736 }, deviceScaleFactor: 2.5 },
 };
 
-/** A fresh visitor, signed in to the site and — unless `anonymous` — as the screenshot attendee. */
+/** A fresh visitor on the home page, as the screenshot attendee unless `anonymous`. */
 export async function openSite(
   env: Env,
   kind: Viewport = "desktop",
@@ -32,9 +31,11 @@ export async function openSite(
   });
   const page = await context.newPage();
   page.setDefaultTimeout(30_000);
+  if (!opts.anonymous) {
+    await page.goto("/Hackathon");
+    await selectUser(page, ATTENDEE);
+  }
   await page.goto("/");
-  await login(page);
-  if (!opts.anonymous) await selectUser(page, ATTENDEE);
   await setTheme(page, "Light");
   return { page, context };
 }

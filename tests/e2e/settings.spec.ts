@@ -2,7 +2,6 @@ import { Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { adminLogin } from "./helpers/admin";
-import { loginAndGoto } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { uniqueSuffix } from "./helpers/unique";
 
@@ -54,7 +53,7 @@ test.describe("Admin site settings", () => {
     // No map by default: the schedule nav has no map button.
     // Leaving before the proposals page has loaded aborts the next goto.
     const site = page.waitForResponse("**/api/v1/site");
-    await loginAndGoto(page, "/Hackathon");
+    await page.goto("/Hackathon");
     await site;
     await expect(
       page.getByRole("heading", { name: /Session Proposals/ })

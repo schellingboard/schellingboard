@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-import { login } from "./helpers/auth";
 import {
   openReplyForm,
   postedComment,
@@ -41,7 +40,6 @@ async function actAs(page: Page, name: RegExp) {
 test("posts a comment on a session and renders it as markdown @010-US2", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   // Bob hasn't RSVP'd here, so his only link in the modal will be as the
   // comment's author.
@@ -77,7 +75,6 @@ test("posts a comment on a session and renders it as markdown @010-US2", async (
 test("edits a comment, showing when it was edited, then deletes it @010-US4", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Alice Test/i);
 
@@ -112,7 +109,6 @@ test("edits a comment, showing when it was edited, then deletes it @010-US4", as
 test("replies to a comment, collapses the thread, and permalinks to a reply @010-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Alice Test/i);
 
@@ -173,7 +169,6 @@ test("keeps replies readable when their parent is deleted @010-US4", async ({
   page,
   browser,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Alice Test/i);
 
@@ -186,7 +181,6 @@ test("keeps replies readable when their parent is deleted @010-US4", async ({
   // second context, not a second page: pages share the identity cookie.
   const bobContext = await browser.newContext();
   const bob = await bobContext.newPage();
-  await login(bob);
   await bob.goto("/Web-Unconference");
   await actAs(bob, /Bob Test/i);
   const bobModal = await openSession(bob, TOMBSTONE_SESSION);
@@ -225,7 +219,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
   // parallel workers compete for the server.
   test.slow();
 
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Alice Test/i);
 
@@ -245,7 +238,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
   // A second context, not a second page: pages share the identity cookie.
   const bobContext = await browser.newContext();
   const bob = await bobContext.newPage();
-  await login(bob);
   await bob.goto("/Web-Unconference");
   await actAs(bob, /Bob Test/i);
   const bobModal = await openSession(bob, LIKE_SESSION);
@@ -275,7 +267,6 @@ test("likes a comment and shows who liked it @010-US6", async ({
 test("asks visitors without a name to select one before commenting @010-US2 @003-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
 
   const modal = await openSession(page, CLOSING_SESSION);
@@ -289,7 +280,6 @@ test("asks visitors without a name to select one before commenting @010-US2 @003
 test("nests sibling replies under the comment they answer @010-US5", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Alice Test/i);
 
@@ -321,7 +311,6 @@ test("nests sibling replies under the comment they answer @010-US5", async ({
 test("asks before Escape discards an unsent comment @010-US7", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await actAs(page, /Bob Test/i);
 

@@ -4058,6 +4058,7 @@ msgid "Locations to leave out"
 msgstr ""
 
 #: src/app/account-pages.tsx
+#: src/app/home-page.tsx
 #: src/app/user-menu.tsx
 #: src/features/sign-in/guest-login-form.tsx
 msgid "Log in"

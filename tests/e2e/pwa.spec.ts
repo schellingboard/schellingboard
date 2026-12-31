@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
 
@@ -42,8 +41,7 @@ test("the app is installable before logging in @014-US2", async ({
 test("settings offers notifications on this device @013-US3", async ({
   page,
 }) => {
-  await login(page);
-  await page.goto("/settings");
+  await page.goto("/Hackathon");
   await selectUser(page, /Anna Kowalska/i);
   await page.goto("/settings");
 
@@ -57,7 +55,7 @@ test("settings offers notifications on this device @013-US3", async ({
 });
 
 test("an old root link reaches its page @014-US4", async ({ page }) => {
-  await login(page);
+  await page.goto("/");
   await page.evaluate(() => window.location.assign("/admin"));
 
   await expect(page).toHaveURL(/\/auth\/login\?redirect=%2Fadmin$/);

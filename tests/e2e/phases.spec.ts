@@ -1,4 +1,3 @@
-import { login } from "./helpers/auth";
 import { expect, test } from "./helpers/fixtures";
 import { selectUser } from "./helpers/user";
 
@@ -18,7 +17,6 @@ import { selectUser } from "./helpers/user";
 test("proposal phase: proposing is open, voting is not yet available @006-US1 @006-US3", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Hackathon");
   // The schedule is not available yet — the event page routes to proposals
   await expect(page).toHaveURL(/\/Hackathon\/proposals$/);
@@ -53,7 +51,6 @@ test("proposal phase: proposing is open, voting is not yet available @006-US1 @0
 test("voting phase: proposing and voting are open, the schedule is read-only @006-US1 @007-US14", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Open-Source-Summit");
   await expect(page).toHaveURL(/\/Open-Source-Summit\/proposals$/);
 
@@ -82,7 +79,6 @@ test("voting phase: proposing and voting are open, the schedule is read-only @00
 test("dev fake clock: time travel moves a proposal-phase event into voting @006-US1 @020-US1", async ({
   page,
 }) => {
-  await login(page);
   // ?dev=1 reveals the dev clock toolbar (enabled by SB_ENABLE_DEV_TOOLS).
   await page.goto("/Hackathon/proposals?dev=1");
   // Bob is not a host of Alpha's Lightning Talks, so the only thing gating his
@@ -109,7 +105,6 @@ test("dev fake clock: time travel moves a proposal-phase event into voting @006-
 test("scheduling phase: grid is interactive, proposing and voting are over @006-US1", async ({
   page,
 }) => {
-  await login(page);
   await page.goto("/Web-Unconference");
   await expect(page.getByRole("button", { name: "Grid" })).toBeVisible();
   // The grid offers free slots for adding sessions
