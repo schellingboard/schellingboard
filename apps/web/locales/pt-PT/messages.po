@@ -110,6 +110,11 @@ msgstr "[nenhum]"
 msgid "{0, plural, one {# attendee} other {# attendees}}"
 msgstr "{0, plural, one {# participante} other {# participantes}}"
 
+#. placeholder {0}: preview.days
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# day} other {# days}}"
+msgstr "{0, plural, one {# dia} other {# dias}}"
+
 #. placeholder {0}: summary.hosts
 #: src/features/admin/stats-text.ts
 msgid "{0, plural, one {# host} other {# hosts}}"
@@ -120,6 +125,21 @@ msgstr "{0, plural, one {# anfitrião} other {# anfitriões}}"
 msgid "{0, plural, one {# location} other {# locations}}"
 msgstr "{0, plural, one {# local} other {# locais}}"
 
+#. placeholder {0}: preview.proposals
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# proposal} other {# proposals}}"
+msgstr "{0, plural, one {# proposta} other {# propostas}}"
+
+#. placeholder {0}: preview.sessions
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {# session} other {# sessions}}"
+msgstr "{0, plural, one {# sessão} other {# sessões}}"
+
+#. placeholder {0}: preview.locationsDeleted
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0, plural, one {Cleared, # location that no other event uses is deleted too.} other {Cleared, # locations that no other event uses are deleted too.}}"
+msgstr "{0, plural, one {Desmarcado: # local que nenhum outro evento usa também é eliminado.} other {Desmarcado: # locais que nenhum outro evento usa também são eliminados.}}"
+
 #. placeholder {0}: chosen.length
 #: src/features/notifications/notifications-screen.tsx
 msgid "{0, plural, one {Delete this notification? This cannot be undone.} other {Delete these # notifications? This cannot be undone.}}"
@@ -129,6 +149,12 @@ msgstr "{0, plural, one {Eliminar esta notificação? Esta ação não pode ser 
 #: src/features/admin/stats-charts.tsx
 msgid "{0, plural, one {Predicted against reported attendance, # session} other {Predicted against reported attendance, # sessions}}"
 msgstr "{0, plural, one {Previsto face à presença registada, # sessão} other {Previsto face à presença registada, # sessões}}"
+
+#. placeholder {0}: preview.membersDeleted
+#. placeholder {1}: preview.members
+#: src/features/admin/event-deletion-details.tsx
+msgid "{0} of {1} members are deleted with their data; the others are in another event or are site admins."
+msgstr "{0} de {1} membros são eliminados com os seus dados; os restantes estão noutro evento ou são administradores do site."
 
 #. placeholder {0}: i18n._(NAMES[phase])
 #: src/ui/phase-bar.tsx
@@ -2270,6 +2296,10 @@ msgstr "Não foi possível copiar a ligação"
 msgid "Could not copy the secret"
 msgstr "Não foi possível copiar o segredo"
 
+#: src/features/admin/event-deletion-details.tsx
+msgid "Could not count what this deletes."
+msgstr "Não foi possível contar o que é eliminado."
+
 #: src/commands/session-mark.ts
 msgid "Could not hide {session}."
 msgstr "Não foi possível ocultar {session}."
@@ -3837,6 +3867,10 @@ msgstr "Mantém abaixo de {COHOST_WANTED_NOTE_MAX} caracteres"
 #: src/commands/field-message.ts
 msgid "Keep language names under 50 characters"
 msgstr "Mantém os nomes das línguas abaixo de 50 caracteres"
+
+#: src/features/admin/event-deletion-details.tsx
+msgid "Keep locations"
+msgstr "Manter locais"
 
 #: src/commands/field-message.ts
 msgid "Keep prompt answers under 500 characters"
@@ -7134,8 +7168,8 @@ msgid "This user has protected their account. Enter their password. Forgot it? A
 msgstr "Este utilizador protegeu a sua conta. Introduz a respetiva palavra-passe. Esqueceste-te dela? Pede a um administrador uma ligação de palavra-passe."
 
 #: src/features/admin/event-config.tsx
-msgid "This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified."
-msgstr "Isto eliminará permanentemente o evento e todos os seus dias, propostas, sessões, confirmações e atribuições. Ninguém é avisado."
+msgid "This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified. There is no undo."
+msgstr "Isto elimina permanentemente o evento e todos os seus dias, propostas, sessões, confirmações e atribuições. Ninguém é notificado. Não é possível anular."
 
 #: src/features/admin/event-proposals.tsx
 msgid "This will permanently delete the proposal, its {votesCount, plural, one {# vote} other {# votes}} and {hostLinks, plural, one {# host link} other {# host links}}."

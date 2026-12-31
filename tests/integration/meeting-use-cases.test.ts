@@ -9,6 +9,7 @@ import { createMeetingUseCases } from "@/server/modules/meetings/module";
 
 import { isoDay } from "../helpers/dates";
 import { resetTestDb, setupTestDb } from "../helpers/db";
+import { eventFiles } from "../helpers/event-files";
 import { createDay, createEvent, createGuest } from "../helpers/factories";
 
 const NOBODY: Actor = { admin: false, guest: null };
@@ -421,6 +422,7 @@ describe("declaring availability", () => {
           now()
         ),
         createEventUseCases({
+          ...eventFiles(),
           repos: getRepositories(),
           uow: unitOfWork,
         }).updateEvent(

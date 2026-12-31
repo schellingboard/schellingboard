@@ -195,8 +195,27 @@ export const updateEventPhasesAction = ({ id, ...input }: EventPhasesInput) =>
     expectedVersion: input.expectedVersion,
   });
 
-export const deleteEventAction = ({ id }: { id: string }) =>
-  send("DELETE", `/admin/events/${id}`);
+export const deleteEventAction = ({
+  id,
+  keepLocations,
+}: {
+  id: string;
+  keepLocations?: boolean;
+}) =>
+  send(
+    "DELETE",
+    `/admin/events/${id}${keepLocations === undefined ? "" : `?keepLocations=${keepLocations}`}`
+  );
+
+export const eventDeletionPreview = ({ id }: { id: string }) =>
+  sendRaw<{
+    days: number;
+    sessions: number;
+    proposals: number;
+    members: number;
+    membersDeleted: number;
+    locationsDeleted: number;
+  }>("GET", `/admin/events/${id}/deletion`);
 
 export type EventMeetingsInput = WithId & {
   meetingsEnabled: boolean;

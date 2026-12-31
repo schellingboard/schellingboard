@@ -49,6 +49,7 @@ import {
 } from "./access-text";
 import { ConfirmByTyping } from "./confirm-by-typing";
 import { EventDaysManager } from "./event-days";
+import { DeletionDetails } from "./event-deletion-details";
 import { EventIconPicker } from "./event-icon-picker";
 import { EventLinks } from "./event-links";
 import { EventMeetingsForm } from "./event-meetings";
@@ -515,6 +516,7 @@ function DangerZone({
   onDeleted: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [keepLocations, setKeepLocations] = useState(true);
 
   return (
     <section
@@ -533,8 +535,15 @@ function DangerZone({
           <ConfirmByTyping
             label={t`Type the event name to confirm`}
             expected={event.name}
-            warning={t`This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified.`}
-            call={(key) => calls.remove(event.id, key)}
+            warning={t`This will permanently delete the event and all associated days, proposals, sessions, RSVPs, and assignments. No one is notified. There is no undo.`}
+            details={
+              <DeletionDetails
+                load={() => calls.deletionPreview(event.id)}
+                keepLocations={keepLocations}
+                onKeepLocations={setKeepLocations}
+              />
+            }
+            call={(key) => calls.remove(event.id, keepLocations, key)}
             onDeleted={onDeleted}
             onCancel={() => setConfirming(false)}
           />

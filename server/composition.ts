@@ -190,7 +190,12 @@ export function notificationUseCases(): NotificationUseCases {
 }
 
 export function eventUseCases(): EventUseCases {
-  return createEventUseCases({ repos: getRepositories(), uow: unitOfWork });
+  return createEventUseCases({
+    repos: getRepositories(),
+    uow: unitOfWork,
+    avatars: getImageRepositories().avatars,
+    locationImages: getImageRepositories().locations,
+  });
 }
 
 export function venueUseCases(): VenueUseCases {
