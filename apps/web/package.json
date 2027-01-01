@@ -14,7 +14,7 @@
     "@schellingboard/api-client": "workspace:*",
     "@schellingboard/contracts": "workspace:*",
     "@schellingboard/domain": "workspace:*",
-    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-router": "1.172.1",
     "fuse.js": "^7.5.0",
     "luxon": "^3.7.2",
     "react": "^19",
@@ -40,7 +40,7 @@
     "fast-check": "5.0.1",
     "happy-dom": "21.0.4",
     "tailwindcss": "^4.3.5",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
